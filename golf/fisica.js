@@ -85,7 +85,7 @@ export class Campo{
 }
 
 export function lancia(c,b,o){ // o: mazza,potenza(0-1.1),ang,su,lato,st:{pot,eff,vento},lie,vento[2]
- const M=MAZZE[o.mazza],s={x:b.x,y:b.y,z:c.alt(b.x,b.y),vx:0,vy:0,vz:0,n:0,m:'air',su:o.su||0,lato:o.lato||0,eff:o.st.eff,w:o.vento||[0,0],kw:.2*(1-o.st.vento),mag:o.mag,t:0};
+ const M=MAZZE[o.mazza],s={x:b.x,y:b.y,z:c.alt(b.x,b.y),vx:0,vy:0,vz:0,n:0,m:'air',su:o.su||0,lato:o.lato||0,eff:o.st.eff,w:o.vento||[0,0],kw:.2*(1-o.st.vento),mag:o.mag,presa:o.presa,tree:o.fantasma?1:0,t:0};
  s.dx=Math.sin(o.ang);s.dy=Math.cos(o.ang);let v,a=0;
  if(M.putt){v=Math.sqrt(2*SUP.green.mu*o.potenza*o.corsa);s.m='roll';s.su=s.lato=0}
  else{a=(M.a-(o.su||0)*4)*Math.PI/180;v=Math.sqrt(M.c*o.potenza*o.st.pot*o.lie*G/Math.sin(2*M.a*Math.PI/180))}
@@ -111,10 +111,10 @@ export function passo(c,s,cup=true){ // avanza DT; restituisce un evento o undef
   const f=S.mu*DT;if(v<=f||(v<.09&&Math.hypot(gx,gy)*7<S.mu)){s.vx=s.vy=0;s.m='stop';return'ferma'}
   s.vx-=s.vx/v*f;s.vy-=s.vy/v*f;s.x+=s.vx*DT;s.y+=s.vy*DT;s.z=c.alt(s.x,s.y);
   if(s.t>40){s.m='stop';return'ferma'}}
- if(cup&&s.m!=='stop'){const d=Math.hypot(s.x-c.asta.x,s.y-c.asta.y),v=Math.hypot(s.vx,s.vy);if(d<(s.mag?.34:.15)&&v<(s.mag?5:2.9)&&s.z-c.alt(s.x,s.y)<.25){s.m='stop';return'buca'}}
+ if(cup&&s.m!=='stop'){const d=Math.hypot(s.x-c.asta.x,s.y-c.asta.y),v=Math.hypot(s.vx,s.vy);if(d<(s.mag?.34:s.presa||.15)&&v<(s.mag?5:2.9)&&s.z-c.alt(s.x,s.y)<.25){s.m='stop';return'buca'}}
  return ev}
 
-export function traiettoria(c,b,o){const s=lancia(c,b,{...o,vento:[0,0]}),p=[];let i=0;while(s.m==='air'&&i++<2400){if(i%10===1)p.push([s.x,s.y,s.z]);const e=passo(c,s,false);if(e==='rimbalzo'||e==='acqua'||e==='ob')break}p.push([s.x,s.y,s.z]);return p}
+export function traiettoria(c,b,o){const s=lancia(c,b,o.vedeVento?o:{...o,vento:[0,0]}),p=[];let i=0;while(s.m==='air'&&i++<2400){if(i%10===1)p.push([s.x,s.y,s.z]);const e=passo(c,s,false);if(e==='rimbalzo'||e==='acqua'||e==='ob')break}p.push([s.x,s.y,s.z]);return p}
 
 // Linea ideale del putt: cerca angolo e corsa che portano la palla in buca con un filo di velocità
 export function linea(c,b){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y),a0=Math.atan2(A.x-b.x,A.y-b.y);
@@ -126,7 +126,7 @@ export function linea(c,b){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y),a0=Math.
 export const corsaMax=d=>cl(d*1.8,5,55);
 export function mazzaPer(d,st,lie){if(lie<.75&&d<60)return 7;for(let i=7;i>=0;i--)if(MAZZE[i].c*st.pot*lie*.98>=d*.9)return i;return 0}
 // Punto consigliato lungo il percorso: l'asta se è a tiro, altrimenti il fairway
-export function bersaglio(c,b,max){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y);const asciutto=(x,y)=>!['water','bunker'].includes(c.sup(b.x+(x-b.x)*.9,b.y+(y-b.y)*.9));const pulito=(x,y)=>{const e=Math.hypot(x-b.x,y-b.y),st={pot:max/MAZZE[0].c,eff:0,vento:0};let m=mazzaPer(e,st,1),p=e*.92/(MAZZE[m].c*st.pot);const s=lancia(c,b,{mazza:m,potenza:Math.min(1,p),ang:Math.atan2(x-b.x,y-b.y),lie:1,st});for(let i=0;i<3000&&s.m!=='stop';i++){const v=passo(c,s,false);if(v==='albero')return false;if(v)break}return true};
+export function bersaglio(c,b,max,traRami){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y);const asciutto=(x,y)=>!['water','bunker'].includes(c.sup(b.x+(x-b.x)*.9,b.y+(y-b.y)*.9));const pulito=(x,y)=>{if(traRami)return true;const e=Math.hypot(x-b.x,y-b.y),st={pot:max/MAZZE[0].c,eff:0,vento:0};let m=mazzaPer(e,st,1),p=e*.92/(MAZZE[m].c*st.pot);const s=lancia(c,b,{mazza:m,potenza:Math.min(1,p),ang:Math.atan2(x-b.x,y-b.y),lie:1,st});for(let i=0;i<3000&&s.m!=='stop';i++){const v=passo(c,s,false);if(v==='albero')return false;if(v)break}return true};
  if(d*.93<=max&&(d<130||asciutto(A.x,A.y))&&(d<60||pulito(A.x,A.y)))return{x:A.x,y:A.y,asta:1};
  // tra i colpi che atterrano in fairway e si fermano all'asciutto vince quello che avanza di più
  const L=c.h.line,avanza=(x,y)=>{let m=1e9,o=0,t=0;for(let i=0;i+1<L.length;i++){const[p,q]=L[i],[u,v]=L[i+1],n=Math.hypot(u-p,v-q),f=cl(((x-p)*(u-p)+(y-q)*(v-q))/n/n,0,1),e=Math.hypot(x-p-f*(u-p),y-q-f*(v-q));if(e<m){m=e;o=t+f*n}t+=n}return o-m*.6};
