@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>I 5 Abissi</title>
+<meta name="description" content="I 5 Abissi: gioco di ruolo d'azione, cinque eroi e cinque abissi.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ios.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<link rel="icon" href="icone/icona-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="I 5 Abissi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050406">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head><body>
+<canvas id="gl"></canvas><canvas id="ov"></canvas><div id="vig"></div><div id="hurt"></div>
+<div id="touch"></div>
+<div id="stick"><i></i></div>
+<div id="hud" hidden>
+  <div id="tl"><b id="fname"></b><span id="gold"></span><span id="goal"></span></div>
+  <div id="boss" hidden><b></b><div><i></i></div></div>
+  <div id="tr"><button id="bBag" aria-label="Borsa e personaggio"></button><button id="bPause" aria-label="Pausa"></button><button id="bMap" aria-label="Apri la mappa"><canvas id="map" width="240" height="240"></canvas></button></div>
+  <div id="orbs"><div class="orb hp"><i></i><span></span></div><div id="mid"><div id="buffs"></div><div id="lv"></div><div id="xp"><i></i></div></div><div class="orb mp"><i></i><span></span></div></div>
+  <div id="btns"><button id="act" hidden></button><button id="s3" class="sk"></button><button id="s2" class="sk"></button><button id="s1" class="sk"></button><button id="s0" class="sk"></button><button id="pot" class="sk"></button><button id="atk" aria-label="Attacca"></button></div>
+</div>
+<div id="toasts"></div><div id="banner"></div>
+<div id="panel" hidden></div>
+<div id="rotate"><p>Ruota il telefono in orizzontale</p></div>
+<div id="fade"></div>
+<script type="module" src="game.js"></script>
+<script type="module" src="ios.js"></script>
+</body></html>
