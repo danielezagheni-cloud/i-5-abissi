@@ -39,9 +39,9 @@ export const BONUS={
  carta:{n:'Carta',d:'Una carta subito nella raccolta',col:'#ffc400',p:'M6 2h12v20H6z'}};
 export const CAMPO={k:'brianza',n:'Golf Brianza',dove:'Usmate Velate, Monza e Brianza'};
 export const RIVALI=[
- {k:'pino',b:'Pino',err:{ang:.16,forza:.17,putt:.1},n:'Pino Slice',lv:'Facile',col:'#3aa0ff',vento:2},
- {k:'gina',b:'Gina',err:{ang:.09,forza:.1,putt:.055},n:'Gina Birdie',lv:'Medio',col:'#8f3df0',vento:3.5},
- {k:'commenda',b:'Commenda',err:{ang:.045,forza:.05,putt:.025},n:'Il Commenda',lv:'Difficile',col:'#12784f',vento:5}];
+ {k:'pino',b:'Pino',err:{ang:.115,forza:.12,putt:.06},n:'Pino Slice',lv:'Facile',col:'#3aa0ff',vento:3,aiuto:2},
+ {k:'gina',b:'Gina',err:{ang:.085,forza:.09,putt:.038},n:'Gina Birdie',lv:'Medio',col:'#8f3df0',vento:4.5,aiuto:1},
+ {k:'commenda',b:'Commenda',err:{ang:.052,forza:.056,putt:.021},n:'Il Commenda',lv:'Difficile',col:'#12784f',vento:6,aiuto:0}];
 // un suggerimento del caddie per ogni buca, al primo colpo
 export const CADDIE=['In discesa verso il lago: tieniti corto','Fairway stretto, occhio al bunker a destra','Due bunker ai lati: mira al centro','Gomito secco a destra dopo 200 metri','Il green è un’isola: o dentro o in acqua','Si parte sopra il lago, poi si sale a sinistra','Fuori limite a destra, bosco a sinistra','Par 3 in discesa: basta meno forza','Salita stretta fra due bunker','Il lago difende il green','Lungo par 5, bunker a sinistra','Green piccolo e rialzato','La più dura: lago a destra e gomito a sinistra','Lago a sinistra sul primo colpo','Primo colpo in salita fra gli alberi','Cinque bunker davanti al green','Gomito a destra: stai largo a sinistra','Ultima salita, due bunker a sinistra del green'];
 const st=(c,k)=>`<svg viewBox="0 0 80 80" aria-hidden="true">${k}</svg>`;

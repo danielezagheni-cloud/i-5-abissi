@@ -88,7 +88,7 @@ diffuseColor.rgb=k;`)};
  mira(x,y,z,r){this.segno.visible=this.anello.visible=x!=null;if(x!=null){const p=V(x,y,z+.15);this.anello.position.copy(p);this.anello.scale.setScalar(Math.max(r,p.distanceTo(this.cam.position)*.022));this.segno.position.copy(p);this.segno.scale.setScalar(Math.max(.5,p.distanceTo(this.cam.position)*.022)*(1+.12*Math.sin(this.t*6)));this.segno.rotation.y=this.t*2}}
  // camera: eye/look in coordinate golf
  punta(e,l,k=1,up){const E=V(...e),L=V(...l);this.eye.lerp(E,k);this.look.lerp(L,k);this.up.lerp(up?V(...up).normalize():new T.Vector3(0,1,0),k).normalize()}
- giocatore(k,manc){if(this.gk===k)return;this.gk=k;this.manc=manc;if(this.golf)this.s.remove(this.golf.g);this.golf=golfista(LOOK[k]);this.s.add(this.golf.g)}
+ giocatore(k,manc){if(this.gk===k)return;this.gk=k;this.manc=manc;if(this.golf)this.s.remove(this.golf.g);this.figs??={};this.golf=this.figs[k]??=golfista(LOOK[k]);this.s.add(this.golf.g)}
  rivale(k){if(this.riv)this.s.remove(this.riv.g);this.riv=k?golfista(LOOK[k]):null;if(k)this.s.add(this.riv.g)}
  posaRiv(x,y,ang,vis){if(!this.riv)return;const g=this.riv.g;g.visible=vis;if(!vis)return;g.position.copy(V(x,y,this.c.alt(x,y)));g.rotation.y=Math.PI/2-ang;this.riv.posa(Math.sin(this.t*1.3)*.07);this.riv.testa.rotation.y=Math.sin(this.t*.5)*.25}
  // ritratto della figura, per le scatole nei menu

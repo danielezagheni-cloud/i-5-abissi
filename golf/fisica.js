@@ -111,7 +111,7 @@ export function passo(c,s,cup=true){ // avanza DT; restituisce un evento o undef
   const f=S.mu*DT;if(v<=f||(v<.09&&Math.hypot(gx,gy)*7<S.mu)){s.vx=s.vy=0;s.m='stop';return'ferma'}
   s.vx-=s.vx/v*f;s.vy-=s.vy/v*f;s.x+=s.vx*DT;s.y+=s.vy*DT;s.z=c.alt(s.x,s.y);
   if(s.t>40){s.m='stop';return'ferma'}}
- if(cup&&s.m!=='stop'){const d=Math.hypot(s.x-c.asta.x,s.y-c.asta.y),v=Math.hypot(s.vx,s.vy);if(d<(s.mag?.34:s.presa||.15)&&v<(s.mag?5:2.9)&&s.z-c.alt(s.x,s.y)<.25){s.m='stop';return'buca'}}
+ if(cup&&s.m!=='stop'){const d=Math.hypot(s.x-c.asta.x,s.y-c.asta.y),v=Math.hypot(s.vx,s.vy);if(d<(s.mag?.34:s.presa||.105)&&v<(s.mag?5:2.1)&&s.z-c.alt(s.x,s.y)<.25){s.m='stop';return'buca'}}
  return ev}
 
 export function traiettoria(c,b,o){const s=lancia(c,b,o.vedeVento?o:{...o,vento:[0,0]}),p=[];let i=0;while(s.m==='air'&&i++<2400){if(i%10===1)p.push([s.x,s.y,s.z]);const e=passo(c,s,false);if(e==='rimbalzo'||e==='acqua'||e==='ob')break}p.push([s.x,s.y,s.z]);return p}
@@ -144,3 +144,6 @@ export function colpoRivale(c,b,w,e,R=Math.random){const g=()=>(R()+R()+R()-1.5)
  const B=bersaglio(c,b,MAZZE[0].c*lie),o={mazza:mazzaPer(Math.hypot(B.x-b.x,B.y-b.y),st,lie),lie,st,ang:Math.atan2(B.x-b.x,B.y-b.y)+g()*e.ang,vento:w};
  let D=dosa(c,b,B,{...o,potenza:1});while(D.manca>3&&o.mazza>0){o.mazza--;D=dosa(c,b,B,{...o,potenza:1})}
  o.potenza=cl(D.p*(1+g()*e.forza),.04,1.05);return o}
+
+// Quanto ondeggiano mira (radianti) e forza (frazione) mentre si tira indietro: le mazze e i giocatori precisi tremano meno
+export function tremore(putt,p,pre,ab){const k=(1-pre*.75)*(ab==='fermo'?.5:ab==='grinta'?1.6:1);return putt?{ang:.062*k,forza:.22*k}:{ang:(.1+Math.max(0,p-1)*.7)*k,forza:.17*k}}

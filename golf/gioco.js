@@ -1,4 +1,4 @@
-import{GEO}from'./geo.js';import{Campo,lancia,passo,traiettoria,linea,bersaglio,mazzaPer,corsaMax,dosa,colpoRivale,MAZZE,SUP,DT,rng}from'./fisica.js';
+import{GEO}from'./geo.js';import{Campo,lancia,passo,traiettoria,linea,bersaglio,mazzaPer,corsaMax,dosa,colpoRivale,tremore,MAZZE,SUP,DT,rng}from'./fisica.js';
 import{Scena}from'./scena.js';import{RAR,OGG,STAT,BONUS,CAMPO,RIVALI,CADDIE,icona,simbolo}from'./dati.js';
 const $=q=>document.querySelector(q),cl=(v,a,b)=>v<a?a:v>b?b:v,R=Math.random,hyp=Math.hypot;
 const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -7,7 +7,7 @@ const K='bucapop.v1',S=Object.assign({carte:{},uso:{palla:'p0',mazze:'m0',sacca:
 const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
 S.uso.pers??='g0';
 if(S.partita?.v!==3)S.partita=null;
-const og=id=>OGG.find(o=>o.id===id),liv=o=>Math.min(5,(o.base?1:0)+Math.floor((S.carte[o.id]||0)/3)),uso=t=>og(t==='pers'&&P?.pers||S.uso[t]),abil=k=>uso('pers').ab===k;
+const og=id=>OGG.find(o=>o.id===id),liv=o=>Math.min(5,(o.base?1:0)+Math.floor((S.carte[o.id]||0)/3)),uso=t=>og(t==='pers'&&P?.due?'g0':t==='pers'&&P?.pers||S.uso[t]),abil=k=>uso('pers').ab===k;
 const val=(o,k)=>k==='tas'?o.tas:Math.min(100,(o[k]||0)*(1+.1*(Math.max(1,liv(o))-1)));
 // palla e mazze danno la base, il giocatore aggiunge il suo
 const stat=()=>{const p=uso('palla'),m=uso('mazze'),g=uso('pers');return{pot:1+(val(p,'pot')+val(m,'pot')+val(g,'pot'))*.0006,eff:.6+(val(p,'eff')+val(m,'eff')+val(g,'eff'))*.0045,vento:Math.min(.92,val(p,'ven')*.0065+val(g,'ven')*.003),pre:1-(1-val(m,'pre')/100)*(1-val(g,'pre')*.006)}};
@@ -35,17 +35,24 @@ function posti(c,sem){const r=rng(sem),o=[],T=['turbo','calma','magnete','rifai'
 /* ---------- partita ---------- */
 function estrai(pr){let r=R()*pr.reduce((a,p)=>a+p[1],0);for(const[k,w]of pr)if((r-=w)<=0)return k;return 0}
 // ri = indice dell'avversario, null per la prova di una buca sola
-function nuova(ri,lista,pers){P={v:3,ri,lista,pers,b:0,mio:[],suo:[],sem:R()*1e6|0};if(ri!=null&&abil('mulligan')&&!S.tasche.includes('rifai')){S.tasche.push('rifai');salva()}iniziaBuca()}
-const RV=()=>RIVALI[P.ri??0];
-function iniziaBuca(res){const C=RV();P.c=campo(P.lista[P.b]);sc.rivale(P.ri==null?null:C.k);const r=rng(P.sem+P.b*31);
+function nuova(ri,lista,pers,due){P={v:3,ri,lista,pers,due,b:0,mio:[],suo:[],sem:R()*1e6|0};if(ri!=null&&abil('mulligan')&&!S.tasche.includes('rifai')){S.tasche.push('rifai');salva()}iniziaBuca()}
+const RV=()=>P.due?{...RIVALI[P.ri],n:nome(1),b:nome(1),vento:4,aiuto:1}:RIVALI[P.ri??0];
+/* due persone sullo stesso telefono: P tiene chi sta giocando, P.r l'altro; P.turno dice chi dei due è P */
+const nome=i=>S.nomi?.[i]||'Giocatore '+(i+1),netto=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),POSTO=['pos','colpi','tiri','fatto','presi','prima','mid'];
+const scambia=()=>{for(const k of POSTO)[P[k],P.r[k]]=[P.r[k],P[k]];P.turno=1-P.turno};
+const colPalla=i=>i?{col:RIVALI[P.ri].col}:og(S.uso.palla),vestiDue=()=>{const o=og(S.uso.pers);P.turno?sc.giocatore(RIVALI[P.ri].k):sc.giocatore(o.look,o.manc);sc.golf.legno.material.color.set(uso('mazze').col);sc.colora(colPalla(P.turno))};
+function prossimoDue(){const r=P.r;if(P.fatto&&r.fatto){if(P.turno)scambia();P.rd=r.mid;return P.spar?fineSpareggio():chiudiBuca()}
+ const cambia=P.fatto||!r.fatto&&(r.tiri<P.tiri||r.tiri===P.tiri&&P.turno!==P.b%2);if(cambia)scambia();vestiDue();sc.mettiPalla(P.pos.x,P.pos.y,P.c.alt(P.pos.x,P.pos.y));mira();if(cambia||!P.tiri)grido('Tocca a',nome(P.turno))}
+function sceltaDue(){pan(`<h2>Due giocatori</h2><p>Stesso telefono, un colpo a testa in 3 buche. Mazze e palla uguali, senza abilità, bonus o carte.</p><div class="nomi"><label><img src="${FIG[og(S.uso.pers).look]}" alt=""><input maxlength="10" aria-label="Nome del primo giocatore" autocomplete="off"></label><label><img src="${FIG[RIVALI[S.riv].k]}" alt=""><input maxlength="10" aria-label="Nome del secondo giocatore" autocomplete="off"></label></div><div class="riga"><button class="cta" id="ok">Gioca</button><button class="cta g" id="no">Annulla</button></div>`);const I=[...document.querySelectorAll('.nomi input')];I.forEach((e,i)=>e.value=nome(i));$('#no').onclick=()=>$('#pannello').hidden=true;$('#ok').onclick=()=>{S.nomi=I.map((e,i)=>e.value.trim()||'Giocatore '+(i+1));salva();nuova(S.riv,PARTITA,null,true)}}
+function iniziaBuca(res){const C=RV();P.c=campo(P.lista[P.b]);sc.rivale(P.ri==null||P.due?null:C.k);P.turno??=0;P.aiuto=P.ri==null?2:C.aiuto;const r=rng(P.sem+P.b*31);
  const w=C.vento*(.4+r()*.6),a=r()*6.283;P.w=[Math.cos(a)*w,Math.sin(a)*w];P.wv=w;
- P.bonus=P.spar?[]:posti(P.c,P.sem+P.b*17);if(!res){P.pos={x:0,y:0};P.colpi=0;P.presi=[];P.prima=null;P.r=null;P.tiri=0;P.fatto=false}P.tiri??=0;P.r??={pos:{x:0,y:0},colpi:0,tiri:0,fatto:false};P.att={};
- sc.carica(P.c,P.bonus);P.bonus.forEach((b,i)=>P.presi.includes(i)&&sc.togliBonus(b));vesti();
+ P.bonus=P.spar||P.due?[]:posti(P.c,P.sem+P.b*17);if(!res){P.pos={x:0,y:0};P.colpi=0;P.presi=[];P.prima=null;P.r=null;P.turno=0;P.tiri=0;P.fatto=false}P.tiri??=0;P.r??={pos:{x:0,y:0},colpi:0,tiri:0,fatto:false,presi:[],prima:null};P.att={};
+ sc.carica(P.c,P.bonus);P.bonus.forEach((b,i)=>P.presi.includes(i)&&sc.togliBonus(b));P.due?vestiDue():vesti();
  $('#menu').hidden=true;$('#pannello').hidden=true;$('#hud').hidden=false;$('#basso').hidden=true;$('#dist').textContent=$('#consiglio').textContent=$('#aiuto').textContent='';
  info();P.t=0;P.alto=false;fase=quieto||res?'x':'intro';sc.mettiPalla(P.pos.x,P.pos.y,P.c.alt(P.pos.x,P.pos.y));sc.altra();if(fase==='x')prossimo();else grido(P.spar?'Spareggio':'Buca '+P.c.h.n,P.spar?'Vince chi va più vicino':`Par ${P.c.h.par}, ${P.c.h.m} metri, hcp ${P.c.h.hcp}`)}
-const conserva=()=>{S.partita=P&&!P.spar&&P.ri!=null?{v:3,rug:P.rug,ri:P.ri,lista:P.lista,b:P.b,mio:P.mio,suo:P.suo,sem:P.sem,pos:P.pos,colpi:P.colpi,presi:P.presi,tiri:P.tiri,fatto:P.fatto,r:{pos:P.r.pos,colpi:P.r.colpi,tiri:P.r.tiri,fatto:P.r.fatto}}:null;salva()};
+const conserva=()=>{if(P?.due||P?.ri==null)return;S.partita=!P.spar?{v:3,rug:P.rug,ri:P.ri,lista:P.lista,b:P.b,mio:P.mio,suo:P.suo,sem:P.sem,pos:P.pos,colpi:P.colpi,presi:P.presi,tiri:P.tiri,fatto:P.fatto,r:{pos:P.r.pos,colpi:P.r.colpi,tiri:P.r.tiri,fatto:P.r.fatto}}:null;salva()};
 // a chi tocca: un colpo a testa; chi ha già imbucato aspetta l'altro
-function prossimo(){if(!P||fase==='menu')return;const solo=P.ri==null,r=P.r;
+function prossimo(){if(!P||fase==='menu')return;if(P.due)return prossimoDue();const solo=P.ri==null,r=P.r;
  if(P.spar&&P.fatto&&r.fatto)return fineSpareggio();
  if(P.fatto&&(solo||r.fatto))return chiudiBuca();
  if(!solo&&!r.fatto&&(P.fatto||r.tiri<P.tiri))return turnoRivale();mira()}
@@ -66,23 +73,23 @@ function mira(auto=true){const c=P.c,b=P.pos,A=c.asta;P.su=c.sup(b.x,b.y);P.d=hy
  if(P.putt){P.m=8;P.corsa=corsaMax(P.d);P.lin=linea(c,b);P.ang=P.lin.dritto;P.q=cl(P.lin.R/P.corsa,.03,1.05)}
  else{const max=MAZZE[0].c*P.st.pot*P.lie;P.B=bersaglio(c,b,max,abil('alberi'));P.ang=Math.atan2(P.B.x-b.x,P.B.y-b.y);const e=hyp(P.B.x-b.x,P.B.y-b.y);P.m=mazzaPer(e,P.st,P.lie);while(calcQ()>3&&P.m>0)P.m--}
  // se il bersaglio è il green si guarda dall'alto, altrimenti da dietro il giocatore
- P.cade=null;P.alGreen=!P.putt&&!!P.B.asta;P.alto=P.alGreen;$('#vista').classList.toggle('on',P.alto);sc.colora(uso('palla'));P.ri!=null&&P.r.tiri&&!P.r.fatto?sc.altra(P.r.pos.x,P.r.pos.y,RV().col):sc.altra();
+ P.cade=null;P.alGreen=!P.putt&&!!P.B.asta;P.alto=P.alGreen;$('#vista').classList.toggle('on',P.alto);sc.colora(P.due?colPalla(P.turno):uso('palla'));P.ri!=null&&P.r.tiri&&!P.r.fatto?sc.altra(P.r.pos.x,P.r.pos.y,P.due?colPalla(1-P.turno).col:RV().col):sc.altra();
  fase='mira';$('#basso').hidden=false;conserva();agg();
- if(!S.visto)$('#aiuto').textContent='Scorri indietro con il dito e lascia per tirare. Scorri di lato per girare la mira.';
- else if(P.putt&&!S.vistoP)$('#aiuto').textContent='Porta la linea bianca sui punti gialli, poi tira indietro fino alla tacca gialla.'}
+ if(!S.visto)$('#aiuto').textContent='Scorri di lato per mirare e indietro per caricare. Mira e forza ondeggiano: lascia al momento giusto.';
+ else if(P.putt&&!S.vistoP)$('#aiuto').textContent='Porta la linea bianca sui punti gialli, poi tira indietro'+(P.aiuto?' fino alla tacca gialla.':'.')+' Lascia quando la mira è ferma sul punto giusto.'}
 function calcQ(){const D=dosa(P.c,P.pos,P.B,opz(1,P.ang));P.q=D.p;return D.manca}
 const forzaTot=()=>P.st.pot*(P.att.turbo?1.15:1)*P.spinta*(abil('drive')&&P.m<2?1.07:1)*(abil('grinta')&&P.colpi===0?1.1:1);
-const opz=(p,ang=P.ang+P.ofs)=>({mazza:P.m,potenza:p,ang,su:P.ey,lato:P.ex,fantasma:abil('alberi'),presa:P.putt&&abil('putt')?.24:0,vedeVento:abil('calcolo'),st:{...P.st,pot:forzaTot()},lie:P.lie,corsa:P.corsa,mag:P.att.magnete,vento:P.att.calma?[0,0]:P.w});
-function info(){const e=$('#info'),h=P.c.h;e.replaceChildren();const b=document.createElement('b');b.textContent=P.spar?'Spareggio':`Buca ${h.n}, par ${h.par}`;e.append(b,P.spar?'Un colpo a testa':`Colpo ${P.colpi+(P.fatto?0:1)}`+(P.ri==null?'':`. ${RV().b}: ${P.r.colpi}`))}
+const opz=(p,ang=P.ang+P.ofs)=>({mazza:P.m,potenza:p,ang,su:P.ey,lato:P.ex,fantasma:abil('alberi'),presa:P.putt&&abil('putt')?.17:0,vedeVento:abil('calcolo'),st:{...P.st,pot:forzaTot()},lie:P.lie,corsa:P.corsa,mag:P.att.magnete,vento:P.att.calma?[0,0]:P.w});
+function info(){const e=$('#info'),h=P.c.h;e.replaceChildren();const b=document.createElement('b');b.textContent=P.spar?'Spareggio':`Buca ${h.n}, par ${h.par}`;e.append(b,P.spar?(P.due?nome(P.turno)+', un colpo':'Un colpo a testa'):P.due?`${nome(P.turno)}, colpo ${P.colpi+(P.fatto?0:1)}`:`Colpo ${P.colpi+(P.fatto?0:1)}`+(P.ri==null?'':`. ${RV().b}: ${P.r.colpi}`))}
 function agg(){info();const M=MAZZE[P.m],dh=P.c.alt(P.c.asta.x,P.c.asta.y)-P.c.alt(P.pos.x,P.pos.y);
  $('#dist').innerHTML=`<b>${P.d<20?P.d.toFixed(1):Math.round(P.d)} m</b> alla buca, ${SUP[P.su].nome.toLowerCase()}`;
  const w=P.att.calma?0:P.wv;$('#vento').innerHTML=`<svg viewBox="0 0 24 24" style="opacity:${w?1:.3}"><path d="M12 2 5 12h4v10h6V12h4z" fill="currentColor"/></svg><span><b>${(w*3.6).toFixed(0)}</b> km/h</span>`;
  $('#ferro div').innerHTML=`<b>${M.n}</b>${M.putt?'max '+Math.round(P.corsa)+' m':Math.round(M.c*forzaTot()*P.lie)+' m'}`;$('#ferro').style.visibility=P.putt?'hidden':'visible';$('#eff').style.visibility=P.putt?'hidden':'visible';
  $('#eff').style.cssText+=`;--x:${P.ex};--y:${P.ey}`;
- let t='';if(P.putt){const l=P.lin,cm=Math.round(Math.abs(l.scarto)*100),g=l.disl;t=(cm<4?'Mira dritto in buca':`Mira ${cm>99?(cm/100).toFixed(1)+' m':cm+' cm'} a ${l.scarto>0?'destra':'sinistra'}`)+`, forza ${Math.round(P.q*100)}%`+(Math.abs(g)<.03?'':g>0?'. In salita':'. In discesa')}
+ let t='';if(P.putt){const l=P.lin,cm=Math.round(Math.abs(l.scarto)*100),g=l.disl;t=P.aiuto<1?(cm<4?'Quasi dritto':`Pende: mira ${cm>25?'parecchio':'un po’'} a ${l.scarto>0?'destra':'sinistra'}`)+(Math.abs(g)<.03?'':g>0?', in salita':', in discesa'):(cm<4?'Mira dritto in buca':`Mira ${cm>99?(cm/100).toFixed(1)+' m':cm+' cm'} a ${l.scarto>0?'destra':'sinistra'}`)+(P.aiuto>1?`, forza ${Math.round(P.q*100)}%`:'')+(Math.abs(g)<.03?'':g>0?'. In salita':'. In discesa')}
  else if(P.spinta>1)t='Ruggito! Questo colpo va il 10% più lungo';else if(P.colpi===0)t=CADDIE[P.c.h.n-1];else if(P.lie<1)t=P.su==='bunker'?'Sei in bunker: la palla parte più corta':P.lie<1?`${SUP[P.su].nome}: perdi il ${Math.round((1-P.lie)*100)}% di distanza`:'';else if(Math.abs(dh)>3)t=`Il green è ${Math.round(Math.abs(dh))} metri più ${dh>0?'in alto':'in basso'}`;
  $('#consiglio').textContent=t;
- const n=Math.max(uso('sacca').tas,S.tasche.length);$('#tasche').innerHTML=Array.from({length:n},(_,i)=>{const k=S.tasche[i];return k?`<button data-i="${i}" class="${P.att[k]?'on':''}" style="background:${BONUS[k].col}" aria-label="${BONUS[k].n}">${simbolo(k)}</button>`:'<i></i>'}).join('')}
+ const n=P.due?0:Math.max(uso('sacca').tas,S.tasche.length);$('#tasche').innerHTML=Array.from({length:n},(_,i)=>{const k=S.tasche[i];return k?`<button data-i="${i}" class="${P.att[k]?'on':''}" style="background:${BONUS[k].col}" aria-label="${BONUS[k].n}">${simbolo(k)}</button>`:'<i></i>'}).join('')}
 /* ---------- colpo ---------- */
 function tira(p,err){S[P.putt?'vistoP':'visto']=1;const o=opz(p,P.ang+P.ofs+err);P.prima={pos:{...P.pos},colpi:P.colpi,tiri:P.tiri};P.tiri++;
  for(const k in P.att)if(P.att[k])S.tasche.splice(S.tasche.indexOf(k),1);
@@ -97,15 +104,15 @@ function fine(ev){const s=P.s,c=P.c;
 function prendi(k){suona.bonus();if(k==='carta'){const o=pesca(1)[0];S.carte[o.id]=(S.carte[o.id]||0)+1;grido('Carta!',o.n)}else if(S.tasche.length<uso('sacca').tas){S.tasche.push(k);grido(BONUS[k].n+'!',BONUS[k].d)}else grido('Sacca piena',BONUS[k].n+' non entra');salva()}
 function tabella(n){const base=P.lista.length>9&&n>9?9:0,ix=Array.from({length:Math.min(9,P.lista.length-base)},(_,i)=>i+base),s=a=>a.slice(0,n).reduce((x,y)=>x+y,0),riga=(nome,f,tot,c='')=>`<span class="${c}">${nome}</span>${ix.map(i=>`<span class="${c}">${f(i)}</span>`).join('')}<span class="${c||'tot'}">${tot}</span>`;
  const segno=(v,i)=>i<n?`<i class="${v[i]<BUCHE[P.lista[i]].par?'sotto':v[i]>BUCHE[P.lista[i]].par?'sopra':''}">${v[i]}</i>`:'·';
- return`<div class="tab" style="--n:${ix.length}">${riga('Buca',i=>P.lista[i]+1,'Tot','h')}${riga('Par',i=>BUCHE[P.lista[i]].par,P.lista.slice(0,n).reduce((a,i)=>a+BUCHE[i].par,0),'h')}${riga('Tu',i=>segno(P.mio,i),s(P.mio))}${riga('Lui',i=>segno(P.suo,i),s(P.suo)).replace('>Lui<',P.ri===1?'>Lei<':'>Lui<')}</div>`}
+ return`<div class="tab${P.due?' due':''}" style="--n:${ix.length}">${riga('Buca',i=>P.lista[i]+1,'Tot','h')}${riga('Par',i=>BUCHE[P.lista[i]].par,P.lista.slice(0,n).reduce((a,i)=>a+BUCHE[i].par,0),'h')}${riga(P.due?netto(nome(0)):'Tu',i=>segno(P.mio,i),s(P.mio))}${riga(P.due?netto(nome(1)):P.ri===1?'Lei':'Lui',i=>segno(P.suo,i),s(P.suo))}</div>`}
 function chiudiBuca(){if(!P||fase==='menu')return;fase='x';const h=P.c.h;
  if(P.ri==null){const q=P.lista[0],pp=P.pers;pan(`<h2>Buca ${h.n} finita</h2><p>${P.colpi} colpi su un par ${h.par}. La prova non dà carte: per quelle serve battere un avversario.</p><div class="riga"><button class="cta" id="rig">Rigioca</button><button class="cta g" id="succ">Buca ${(q+1)%18+1}</button><button class="cta g" id="men">Menu</button></div>`);$('#rig').onclick=()=>nuova(null,[q],pp);$('#succ').onclick=()=>nuova(null,[(q+1)%18],pp);$('#men').onclick=()=>menu();return}
  P.mio.push(P.colpi);P.suo.push(P.r.colpi);const C=RV(),n=P.mio.length,s=a=>a.slice(0,n).reduce((x,y)=>x+y,0),ult=n===P.lista.length,a=s(P.mio),b=s(P.suo);
- S.partita=ult?null:{v:3,rug:P.rug,ri:P.ri,lista:P.lista,b:P.b+1,mio:P.mio,suo:P.suo,sem:P.sem,pos:{x:0,y:0},colpi:0,presi:[]};salva();
- pan(`<h2>${a<b?`Avanti di ${b-a}`:a>b?`Sotto di ${a-b}`:'Pari'}</h2><p>${C.n} ha chiuso la ${h.n} in ${P.suo[n-1]}, tu in ${P.colpi}.</p>${tabella(n)}<button class="cta" id="avanti">${ult?(a===b?'Vai allo spareggio':'Risultato'):'Buca '+(P.lista[n]+1)}</button>`);
+ if(!P.due)S.partita=ult?null:{v:3,rug:P.rug,ri:P.ri,lista:P.lista,b:P.b+1,mio:P.mio,suo:P.suo,sem:P.sem,pos:{x:0,y:0},colpi:0,presi:[]};salva();
+ pan(`<h2>${a===b?'Pari':P.due?`${netto(nome(a<b?0:1))} avanti di ${Math.abs(a-b)}`:a<b?`Avanti di ${b-a}`:`Sotto di ${a-b}`}</h2><p>${P.due?`Buca ${h.n}: ${netto(nome(0))} ${P.colpi}, ${netto(nome(1))} ${P.suo[n-1]}.`:`${C.n} ha chiuso la ${h.n} in ${P.suo[n-1]}, tu in ${P.colpi}.`}</p>${tabella(n)}<button class="cta" id="avanti">${ult?(a===b?'Vai allo spareggio':'Risultato'):'Buca '+(P.lista[n]+1)}</button>`);
  $('#avanti').onclick=()=>{if(!ult){P.b++;iniziaBuca()}else if(a===b){P.spar=1;P.b=0;P.giro=P.lista;P.lista=[4];P.sem++;iniziaBuca()}else finePartita(a<b?1:-1)}}
 function fineSpareggio(){if(P.mid>900&&P.rd>900){grido('Pari','si ripete');P.sem++;P.riposo=setTimeout(()=>iniziaBuca(),1500);return}finePartita(P.mid<P.rd?1:-1,P.mid)}
-function finePartita(v,d){if(!P||fase==='menu')return;const C=RV(),lista=P.giro||P.lista,ri=P.ri,q=d==null?'':[['La tua palla',d],[`quella di ${C.n}`,P.rd]].map(([a,m])=>m>900?a+' è in penalità':m?`${a} è a ${m.toFixed(1)} m`:a+' è in buca').join(', ')+'. ';fase='x';S.partita=null;salva();
+function finePartita(v,d){if(!P||fase==='menu')return;if(P.due){fase='x';const w=v>0?0:1,m=x=>x>900?'in penalità':x?x.toFixed(1)+' m':'in buca';suona.buca();pan(`<img class="fig" src="${FIG[w?RIVALI[P.ri].k:og(S.uso.pers).look]}" alt=""><h2>Vince ${netto(nome(w))}!</h2><p>${d==null?'':`Spareggio: ${netto(nome(0))} ${m(d)}, ${netto(nome(1))} ${m(P.rd)}.`}</p><div class="riga"><button class="cta" id="rig">Rivincita</button><button class="cta g" id="men">Menu</button></div>`);$('#rig').onclick=()=>nuova(P.ri,PARTITA,null,true);$('#men').onclick=()=>menu();return}const C=RV(),lista=P.giro||P.lista,ri=P.ri,q=d==null?'':[['La tua palla',d],[`quella di ${C.n}`,P.rd]].map(([a,m])=>m>900?a+' è in penalità':m?`${a} è a ${m.toFixed(1)} m`:a+' è in buca').join(', ')+'. ';fase='x';S.partita=null;salva();
  if(v>0){suona.buca();S.vinte++;salva();carte(q,lista.length>9?6:3)}else{suona.male();pan(`<img class="fig" src="${FIG[C.k]}" alt=""><h2>Vince ${C.n}</h2><p>${q}Le carte arrivano solo con la vittoria, ma i bonus in sacca restano tuoi.</p><div class="riga"><button class="cta" id="rig">Rivincita</button><button class="cta g" id="men">Menu</button></div>`);$('#rig').onclick=()=>nuova(ri,lista);$('#men').onclick=()=>menu()}}
 /* ---------- carte ---------- */
 function pesca(n){const f=val(uso('sacca'),'for')/100,o=[];while(o.length<n){const L=OGG.filter(x=>liv(x)<5&&!o.includes(x)&&!(x.base));if(!L.length)return o.length?o:[OGG[0]];
@@ -129,11 +136,11 @@ function mappa(cv){const g=cv.getContext('2d'),M=GEO[CAMPO.k].mappa,W=cv.width,H
  g.textAlign='center';g.textBaseline='middle';g.font='400 38px "Lilita One",sans-serif';const N=M.buche.map(L=>[X(L[0][0]),Y(L[0][1])]);for(let q=0;q<40;q++)for(const a of N)for(const b of N){const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(a!==b&&d<56){const u=d?(a[0]-b[0])/d:1,v=d?(a[1]-b[1])/d:0;a[0]+=u*3;a[1]+=v*3;b[0]-=u*3;b[1]-=v*3}}
  N.forEach((p,i)=>{g.fillStyle='#2b1150';g.beginPath();g.arc(p[0],p[1],27,0,7);g.fill();g.fillStyle='#fff';g.fillText(i+1,p[0],p[1]+2)})}
 function disegnaMenu(){$('#tab-gioca').className=tab==='gioca'?'on':'';$('#tab-sacca').className=tab==='sacca'?'on':'';$('#tab-pers').className=tab==='pers'?'on':'';$('#foglio').className=tab==='sacca'?'alto':'';$('#suono').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9z" fill="currentColor"/><path d="${S.suono?'M16 8q4 4 0 8M19 5q6 7 0 14':'M16 9l6 6M22 9l-6 6'}" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;const C=$('#corpo');C.scrollTop=0;
- if(tab==='gioca'){C.innerHTML=(S.partita?`<button class="cta g" id="rip">Riprendi alla buca ${S.partita.lista[S.partita.b]+1} contro ${RIVALI[S.partita.ri].n}</button>`:'')+`<div class="scatole">${RIVALI.map((r,i)=>`<button class="scatola ${i===S.riv?'on':''}" data-r="${i}" style="--r:${r.col}" aria-pressed="${i===S.riv}"><em>${r.lv}</em><img src="${FIG[r.k]}" alt=""><strong>${r.n}</strong></button>`).join('')}</div><button class="cta" id="via">Sfida ${RIVALI[S.riv].n} in 3 buche</button>
+ if(tab==='gioca'){C.innerHTML=(S.partita?`<button class="cta g" id="rip">Riprendi alla buca ${S.partita.lista[S.partita.b]+1} contro ${RIVALI[S.partita.ri].n}</button>`:'')+`<div class="scatole">${RIVALI.map((r,i)=>`<button class="scatola ${i===S.riv?'on':''}" data-r="${i}" style="--r:${r.col}" aria-pressed="${i===S.riv}"><em>${r.lv}</em><img src="${FIG[r.k]}" alt=""><strong>${r.n}</strong></button>`).join('')}</div><button class="cta" id="via">Sfida ${RIVALI[S.riv].n} in 3 buche</button><button class="cta g" id="due">Due giocatori, stesso telefono</button>
   <h2>${CAMPO.n}</h2><p class="sotto">${CAMPO.dove}. 18 buche, par 72, ${BUCHE.reduce((a,h)=>a+h.m,0).toLocaleString('it')} metri. Vittorie: ${S.vinte}.</p><canvas id="mp" width="1200" height="750"></canvas><h2>Prova una buca</h2><div class="buche">${BUCHE.map((h,i)=>`<button data-b="${i}"><b>${h.n}</b>Par ${h.par}<br>${h.m} m</button>`).join('')}</div><p class="note">Forme del campo © contributori <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), via Overture Maps. Rilievo da Terrain Tiles (AWS Open Data). Par, metri e hcp dal sito del circolo. Il micro-rilievo dei green è di fantasia. Gioco non affiliato al Golf Brianza.</p>`;
   mappa($('#mp'));document.fonts?.ready.then(()=>$('#mp')&&mappa($('#mp')));const su=()=>{const y=C.scrollTop;salva();disegnaMenu();C.scrollTop=y};
   C.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{S.riv=+e.dataset.r;sc.rivale(RIVALI[S.riv].k);suona.carta();su()});C.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>nuova(null,[+e.dataset.b]));
-  $('#via').onclick=()=>nuova(S.riv,PARTITA);if(S.partita)$('#rip').onclick=()=>{P={...S.partita};iniziaBuca(1)}}
+  $('#due').onclick=sceltaDue;$('#via').onclick=()=>nuova(S.riv,PARTITA);if(S.partita)$('#rip').onclick=()=>{P={...S.partita};iniziaBuca(1)}}
  else if(tab==='pers'){const L=OGG.filter(o=>o.t==='pers'),o=vista?og(vista):uso('pers'),l=liv(o),q=(S.carte[o.id]||0),on=S.uso.pers===o.id;vesti(o);
   C.innerHTML=`<div class="scheda" style="--r:${RAR[o.r].col}"><div class="testo"><em>${RAR[o.r].n}${l?', livello '+l:''}</em><h2>${o.n}</h2><p>${o.an?`<b>${o.an}.</b> `:''}${o.d}</p></div><div class="barre">${['pot','pre','eff','ven'].map(k=>`<span class="bar">${STAT[k]}<i style="--w:${val(o,k)}%"></i></span>`).join('')}</div><div class="riga">${l?`<button class="cta" id="usa" ${on?'disabled':''}>${on?'In campo':'Gioca con lui'}</button>`:`<button class="cta g" id="prova">Provalo su una buca</button>`}<span class="pip">${o.base?'':l>=5?'Livello massimo':[0,1,2].map(i=>`<u class="${i<q%3?'s':''}"></u>`).join('')+` ${q%3} di 3 carte`}</span></div></div>
   <div class="scatole">${L.map(x=>`<button class="scatola ${x.id===o.id?'on':''} ${liv(x)?'':'chiusa'}" data-p="${x.id}" style="--r:${RAR[x.r].col}" aria-pressed="${x.id===o.id}"><em>${RAR[x.r].n}</em>${figura(x)}<strong>${x.n}</strong></button>`).join('')}</div><p class="note">Caricature affettuose di campioni celebri, senza alcuna affiliazione. Si sbloccano con 3 carte uguali vinte nelle sfide.</p>`;
@@ -155,7 +162,7 @@ cv.addEventListener('pointerdown',e=>{if(fase==='intro'){P.t=99;return}if(fase==
 cv.addEventListener('pointermove',e=>{if(!ogg||e.pointerId!==ogg.id||fase!=='mira')return;const dx=e.clientX-ogg.x,dy=e.clientY-ogg.y;if(!ogg.m&&hyp(dx,dy)>9)ogg.m=dy>Math.abs(dx)*.8?'forza':'lato';
  if(ogg.m==='lato')P.ang=ogg.a+dx*(P.putt?.0011:P.alto?(P.alGreen&&P.mpx?P.mpx/P.d:.004):.0024);
  if(ogg.m==='forza'){P.forza=cl((dy-9)/Math.min(250,innerHeight*.3),0,1.1);P.ofs=-dx*(P.putt?.0003:.0007)}});
-const su=e=>{if(!ogg||e.pointerId!==ogg.id)return;const m=ogg.m;ogg=null;if(fase!=='mira')return;if(m==='forza'&&e.type==='pointerup'&&P.forza>.035)tira(P.forza,P.osc||0);else{P.forza=null;P.ofs=0;$('#forza').hidden=true}};cv.addEventListener('pointerup',su);cv.addEventListener('pointercancel',su);
+const su=e=>{if(!ogg||e.pointerId!==ogg.id)return;const m=ogg.m;ogg=null;if(fase!=='mira')return;if(m==='forza'&&e.type==='pointerup'&&P.forza>.035)tira(Math.min(1.12,P.forza*(1+(P.osf||0))),P.osc||0);else{P.forza=null;P.ofs=0;$('#forza').hidden=true}};cv.addEventListener('pointerup',su);cv.addEventListener('pointercancel',su);
 /* ---------- ciclo ---------- */
 let ult=performance.now(),tt=0;
 const daDietro=(b,ang,k,l=sc.manc?-1:1)=>{const X=Math.sin(ang),Y=Math.cos(ang),z=P.c.alt(b.x,b.y);sc.punta([b.x-X*5-Y*.32*l,b.y-Y*5+X*.32*l,z+2.3],[b.x+X*16-Y*.1*l,b.y+Y*16+X*.1*l,z-3],k)};
@@ -175,16 +182,16 @@ function ciclo(t){requestAnimationFrame(ciclo);sc.fronte.intensity=fase==='menu'
  if(fase==='rivale')cicloRivale(dt,k);
  if(fase==='mira'){const b=P.pos,z=c.alt(b.x,b.y),pre=P.st.pre,p=P.forza;
   // sopra il 100% la mira oscilla: le mazze precise tremano meno
-  P.osc=p==null?0:Math.sin(tt*5.2)*(P.putt?.004:.009+Math.max(0,p-1)*.7)*(1-pre*.75)*(abil('fermo')?.5:abil('grinta')?1.6:1);const ang=P.ang+P.ofs+P.osc,s=Math.sin(ang),co=Math.cos(ang),vis=p??P.q;
+  const T0=tremore(P.putt,p||0,pre,uso('pers').ab);P.osc=p==null?0:Math.sin(tt*3.3)*T0.ang;P.osf=p==null?0:Math.sin(tt*2.3+1)*T0.forza;const ang=P.ang+P.ofs+P.osc,s=Math.sin(ang),co=Math.cos(ang),vis=p==null?(P.putt&&P.aiuto<1?Math.min(1,P.d/P.corsa):P.q):p*(1+P.osf);
   if(P.alGreen&&P.alto&&P.d>45){ // green dall'alto: si inquadra la bandiera e il punto dove si sta mirando
    const X=Math.sin(P.ang),Y=Math.cos(P.ang),L=P.cade||[A.x,A.y],vx=L[0]-A.x,vy=L[1]-A.y,q=hyp(vx,vy),f=Math.min(1,90/(q||1)),mx=A.x+vx*f/2,my=A.y+vy*f/2,H=Math.max(30,q*f*.5/.52+9,(q*f*.5+9)/sc.cam.aspect*.8),g=c.alt(A.x,A.y);P.mpx=2*H/innerHeight;sc.punta([mx,my-.01,g+H/Math.tan(sc.cam.fov*Math.PI/360)],[mx,my,g],k,[(A.x-b.x)/P.d,(A.y-b.y)/P.d,0])}
   else if(P.alto){P.mpx=0;const mx=(b.x+A.x)/2,my=(b.y+A.y)/2,D=Math.max(P.d,14),h=(P.putt?D*.62:D*.85+3)/Math.tan(sc.cam.fov*Math.PI/360)*1.12+4,ux=(A.x-b.x)/P.d,uy=(A.y-b.y)/P.d;sc.punta([mx,my-.01,h],[mx,my,0],k,[ux,uy,0])}
   else if(P.putt){const a=P.lin.dritto+(P.ang-P.lin.dritto)*.4,X=Math.sin(a),Y=Math.cos(a),D=2.1+P.d*.2;sc.punta([b.x-X*D,b.y-Y*D,z+1.15+P.d*.13],[b.x+X*P.d*.55,b.y+Y*P.d*.55,z-.1],k)}
   else daDietro(b,P.ang,k);
   P.k=-(p||0)*(P.putt?.75:2.5);sc.golf.posa(P.k);sc.posa(b,ang,!P.alto);sc.posaRiv(0,0,0,false);sc.mettiPalla(b.x,b.y,z);sc.fr.visible=P.putt;sc.bandierina(P.alto?Math.atan2(A.x-b.x,A.y-b.y):null,P.d>45&&P.alGreen?1:cl(P.d/45,.45,5));
-  if(P.putt){const l=vis*P.corsa,n=Math.min(40,Math.ceil(l/.35)+1);sc.linea(sc.punti,Array.from({length:n},(_,i)=>[b.x+s*l*(i+1)/n,b.y+co*l*(i+1)/n]),.018);const g=P.lin.path,st=Math.max(1,Math.ceil(g.length/45));sc.linea(sc.guida,g.filter((_,i)=>i%st===0),.026,.07);sc.mira()}
+  if(P.putt){const l=vis*P.corsa,n=Math.min(40,Math.ceil(l/.35)+1);sc.linea(sc.punti,Array.from({length:n},(_,i)=>[b.x+s*l*(i+1)/n,b.y+co*l*(i+1)/n]),.018);const g=P.lin.path.slice(0,Math.ceil(P.lin.path.length*[.3,.6,1][P.aiuto])),st=Math.max(1,Math.ceil(g.length/45));sc.linea(sc.guida,g.filter((_,i)=>i%st===0),.026,.07);sc.mira()}
   else{const T=traiettoria(c,b,opz(vis,ang)),e=T.at(-1),cd=p==null&&(P.cade=e),st=Math.max(1,Math.ceil(T.length/44));sc.linea(sc.punti,T.filter((_,i)=>i%st===0&&i),.03);sc.mira(e[0],e[1],e[2],3.2);sc.guida.count=0}
-  const F=$('#forza');F.hidden=p==null;if(p!=null){F.style.setProperty('--p',p/1.1*100+'%');F.style.setProperty('--q',P.q/1.1*100+'%');F.children[1].textContent=Math.round(p*100)+'%'}
+  const F=$('#forza');F.hidden=p==null;if(p!=null){F.style.setProperty('--p',Math.min(1,vis/1.1)*100+'%');F.style.setProperty('--q',P.aiuto<1?'-900%':P.q/1.1*100+'%');F.children[1].textContent=Math.round(vis*100)+'%'}
   // la freccia del vento ruota rispetto a dove guardi
   const v=$('#vento svg');if(v)v.style.transform=`rotate(${Math.atan2(P.w[0],P.w[1])-(P.alto?Math.atan2(A.x-b.x,A.y-b.y):P.ang)}rad)`}
  if(fase==='swing'){P.sw+=dt;const d=P.putt?.16:.13,u=Math.max(0,P.sw/d);if(P.sw<0)daDietro(P.pos,P.ang,1);sc.mettiPalla(P.pos.x,P.pos.y,c.alt(P.pos.x,P.pos.y));sc.golf.posa(u<1?P.kb*(1-u*u):-P.kb*Math.min(1,(u-1)*.8));if(u>=1){suona.colpo(P.o.potenza);if(P.o.potenza>.97&&P.o.potenza<=1.01&&!P.putt)grido('Pop!','colpo pieno');fase='volo';P.tv=0}}
