@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Buca Pop Lombardia</title>
+<meta name="claude:search" content="Gioco di golf arcade in 3D dai colori pop, da giocare con il dito: si trascina indietro per tirare. Tre campi lombardi con forme reali di fairway, laghi e bunker, avversari del computer, effetto sulla palla, linea suggerita sul putt, bonus da raccogliere e carte comuni, rare, epiche e leggendarie per sbloccare palle, mazze e sacche.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1fa9dc"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="stile.css">
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script>
+</head><body>
+<canvas id="cv"></canvas>
+<main id="menu">
+ <header><h1>Buca Pop <span>Lombardia</span></h1><button id="suono" class="tondo" aria-label="Suono"></button></header>
+ <div class="vuoto"></div>
+ <section id="foglio">
+  <nav><button id="tab-gioca" class="on">Gioca</button><button id="tab-sacca">La mia sacca</button></nav>
+  <div id="corpo"></div>
+ </section>
+</main>
+<div id="hud" hidden>
+ <div id="alto"><button id="esci" class="tondo" aria-label="Torna al menu"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="info"></div><div id="vento"></div></div>
+ <div id="dist"></div>
+ <div id="consiglio"></div>
+ <div id="forza" hidden><i></i><b></b><span></span></div>
+ <div id="basso"><button id="eff" aria-label="Effetto sulla palla"><i></i><small>Effetto</small></button><div id="tasche"></div><div id="ferro"><button id="piu" aria-label="Mazza più lunga">+</button><div></div><button id="meno" aria-label="Mazza più corta">−</button></div><button id="vista" aria-label="Vista dall’alto"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><small>Mappa</small></button></div>
+ <div id="aiuto"></div>
+</div>
+<div id="pannello" hidden></div>
+<div id="grido" aria-live="polite"></div>
+<script type="module" src="gioco.js"></script>
+</body></html>

@@ -1,0 +1,141 @@
+import{GEO}from'./geo.js';import{Campo,lancia,passo,traiettoria,linea,bersaglio,mazzaPer,corsaMax,MAZZE,SUP,DT,rng}from'./fisica.js';
+import{Scena}from'./scena.js';import{RAR,OGG,STAT,BONUS,CAMPI,icona,simbolo,faccia}from'./dati.js';
+const $=q=>document.querySelector(q),cl=(v,a,b)=>v<a?a:v>b?b:v,R=Math.random,hyp=Math.hypot;
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- salvataggio (solo su questo dispositivo) ---------- */
+const K='bucapop.v1',S=Object.assign({carte:{},uso:{palla:'p0',mazze:'m0',sacca:'s0'},vinte:0,suono:true,tasche:[],partita:null},(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch{return{}}})());
+const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const og=id=>OGG.find(o=>o.id===id),liv=o=>Math.min(5,(o.base?1:0)+Math.floor((S.carte[o.id]||0)/3)),uso=t=>og(S.uso[t]);
+const val=(o,k)=>k==='tas'?o.tas:Math.min(100,(o[k]||0)*(1+.1*(Math.max(1,liv(o))-1)));
+const stat=()=>{const p=uso('palla'),m=uso('mazze');return{pot:1+(val(p,'pot')+val(m,'pot'))*.0007,eff:.6+(val(p,'eff')+val(m,'eff'))*.0055,vento:val(p,'ven')*.0075,pre:val(m,'pre')/100}};
+/* ---------- suoni ---------- */
+let ac;const nota=(f,d=.12,t='sine',v=.2,q=0,f2)=>{if(!S.suono||!ac)return;const a=ac.currentTime+q,o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.setValueAtTime(f,a);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a+d);g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d)};
+const suona={colpo:p=>{nota(1500,.05,'square',.12);nota(240,.13,'triangle',.3*p+.1,0,70)},tocco:()=>nota(170,.07,'triangle',.16,0,90),acqua:()=>{nota(700,.35,'sine',.25,0,110);nota(420,.4,'triangle',.12,.08,80)},albero:()=>nota(120,.12,'square',.12,0,60),buca:()=>[523,659,784,1047].forEach((f,i)=>nota(f,.24,'triangle',.22,i*.09)),bonus:()=>[880,1175,1568].forEach((f,i)=>nota(f,.14,'square',.08,i*.07)),carta:()=>nota(620,.09,'triangle',.2,0,980),male:()=>nota(300,.4,'sawtooth',.08,0,140)};
+addEventListener('pointerdown',()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext);ac.resume()}catch{}},true);
+/* ---------- scena ---------- */
+const cv=$('#cv'),sc=new Scena(cv);addEventListener('resize',()=>sc.dim());
+const campi={};const campo=(k,i)=>campi[k+i]??=new Campo(GEO[k][i],i+k.length*7);
+let P=null,fase='menu',ogg=null; // P = partita in corso
+const grido=(a,b='')=>{const g=$('#grido');g.className='';g.replaceChildren(a);if(b){const s=document.createElement('small');s.textContent=b;g.append(s)}void g.offsetWidth;g.className='v'};
+/* ---------- bonus sul campo ---------- */
+function posti(c,sem){const r=rng(sem),o=[],T=['turbo','calma','magnete','rifai','carta'];let t=r()*5|0;const metti=(x,y,q)=>{const s=c.sup(x,y);if(!['fairway','green','rough'].includes(s))return false;const k=T[t++%5];o.push({x,y,r:q,k,col:BONUS[k].col});return true};
+ const A=c.asta,L=c.h.line;
+ if(c.h.par>3){const B=bersaglio(c,{x:0,y:0},205),d=hyp(B.x,B.y),l=r()<.5?-1:1;for(const w of[11,8,5,0])if(metti(B.x+B.y/d*w*l,B.y-B.x/d*w*l,8))break}
+ if(c.h.par>4)for(let i=0;i<30;i++){const p=L[L.length-2];if(metti(p[0]+(r()-.5)*26,p[1]+(r()-.5)*26,8))break}
+ for(let i=0,a=r()*6.28;i<16;i++,a+=.4){const x=A.x+Math.cos(a)*7.5,y=A.y+Math.sin(a)*7.5;if(c.sup(x,y)==='green'){metti(x,y,3);break}}
+ return o}
+/* ---------- partita ---------- */
+function estrai(pr){let r=R()*pr.reduce((a,p)=>a+p[1],0);for(const[k,w]of pr)if((r-=w)<=0)return k;return 0}
+function nuova(i){const C=CAMPI[i];P={ci:i,b:0,mio:[],suo:C.riv.pr&&GEO[C.k].map(h=>h.par+estrai(C.riv.pr)),sem:R()*1e6|0};iniziaBuca()}
+function iniziaBuca(res){const C=CAMPI[P.ci];P.c=campo(C.k,P.b);const r=rng(P.sem+P.b*31);
+ const w=C.vento*(.4+r()*.6),a=r()*6.283;P.w=[Math.cos(a)*w,Math.sin(a)*w];P.wv=w;
+ P.bonus=P.spar?[]:posti(P.c,P.sem+P.b*17);if(!res){P.pos={x:0,y:0};P.colpi=0;P.presi=[];P.prima=null}P.att={};
+ sc.carica(P.c,P.bonus);P.bonus.forEach((b,i)=>P.presi.includes(i)&&sc.togliBonus(b));sc.colora(uso('palla'));sc.golf.legno.material.color.set(uso('mazze').col);
+ $('#menu').hidden=true;$('#pannello').hidden=true;$('#hud').hidden=false;$('#basso').hidden=true;$('#dist').textContent=$('#consiglio').textContent=$('#aiuto').textContent='';
+ info();P.t=0;P.alto=false;fase=quieto||res?'x':'intro';sc.mettiPalla(P.pos.x,P.pos.y,P.c.alt(P.pos.x,P.pos.y));if(fase==='x')mira();else grido(P.spar?'Spareggio':'Par '+P.c.h.par,P.spar?'Vince chi va più vicino':P.c.h.m+' metri')}
+const conserva=()=>{S.partita=P&&!P.spar?{ci:P.ci,b:P.b,mio:P.mio,suo:P.suo,sem:P.sem,pos:P.pos,colpi:P.colpi,presi:P.presi}:null;salva()};
+function mira(auto=true){const c=P.c,b=P.pos,A=c.asta;P.su=c.sup(b.x,b.y);P.d=hyp(A.x-b.x,A.y-b.y);P.st=stat();P.att={};P.lie=SUP[P.su].lie;P.forza=null;P.ofs=0;P.ex=P.ey=0;
+ P.putt=P.su==='green';
+ if(P.putt){P.m=8;P.corsa=corsaMax(P.d);P.lin=linea(c,b);P.ang=P.lin.dritto;P.q=cl(P.lin.R/P.corsa,.03,1.05)}
+ else{const max=MAZZE[0].c*P.st.pot*P.lie;P.B=bersaglio(c,b,max);P.ang=Math.atan2(P.B.x-b.x,P.B.y-b.y);const e=hyp(P.B.x-b.x,P.B.y-b.y);P.m=mazzaPer(e,P.st,P.lie);calcQ()}
+ fase='mira';P.alto=false;$('#vista').classList.remove('on');$('#basso').hidden=false;conserva();agg();
+ if(!S.visto)$('#aiuto').textContent='Scorri indietro con il dito e lascia per tirare. Scorri di lato per girare la mira.';
+ else if(P.putt&&!S.vistoP)$('#aiuto').textContent='Porta la linea bianca sui punti gialli, poi tira indietro fino alla tacca gialla.'}
+function calcQ(){const e=hyp(P.B.x-P.pos.x,P.B.y-P.pos.y);P.q=cl(e*.92/(MAZZE[P.m].c*P.st.pot*P.lie*(P.att.turbo?1.15:1)),.05,1)}
+const opz=(p,ang=P.ang+P.ofs)=>({mazza:P.m,potenza:p,ang,su:P.ey,lato:P.ex,st:{...P.st,pot:P.st.pot*(P.att.turbo?1.15:1)},lie:P.lie,corsa:P.corsa,mag:P.att.magnete,vento:P.att.calma?[0,0]:P.w});
+function info(){const C=CAMPI[P.ci],s=P.mio.reduce((a,v)=>a+v,0),q=P.suo.slice(0,P.mio.length).reduce((a,v)=>a+v,0);const e=$('#info');e.replaceChildren();const b=document.createElement('b');b.textContent=P.spar?'Spareggio':`${C.n}, ${P.b+1}ª di 3`;e.append(b,P.spar?`${C.riv.n}: ${P.rd.toFixed(1)} m`:`Par ${P.c.h.par}, colpo ${P.colpi+1}. Totale ${s} a ${q}`)}
+function agg(){info();const M=MAZZE[P.m],dh=P.c.alt(P.c.asta.x,P.c.asta.y)-P.c.alt(P.pos.x,P.pos.y);
+ $('#dist').innerHTML=`<b>${P.d<20?P.d.toFixed(1):Math.round(P.d)} m</b> alla buca, ${SUP[P.su].nome.toLowerCase()}`;
+ const w=P.att.calma?0:P.wv;$('#vento').innerHTML=`<svg viewBox="0 0 24 24" style="opacity:${w?1:.3}"><path d="M12 2 5 12h4v10h6V12h4z" fill="currentColor"/></svg><span><b>${(w*3.6).toFixed(0)}</b> km/h</span>`;
+ $('#ferro div').innerHTML=`<b>${M.n}</b>${M.putt?'max '+Math.round(P.corsa)+' m':Math.round(M.c*P.st.pot*P.lie*(P.att.turbo?1.15:1))+' m'}`;$('#ferro').style.visibility=P.putt?'hidden':'visible';$('#eff').style.visibility=P.putt?'hidden':'visible';
+ $('#eff').style.cssText+=`;--x:${P.ex};--y:${P.ey}`;
+ let t='';if(P.putt){const l=P.lin,cm=Math.round(Math.abs(l.scarto)*100),g=l.disl;t=(cm<4?'Mira dritto in buca':`Mira ${cm>99?(cm/100).toFixed(1)+' m':cm+' cm'} a ${l.scarto>0?'destra':'sinistra'}`)+`, forza ${Math.round(P.q*100)}%`+(Math.abs(g)<.03?'':g>0?'. In salita':'. In discesa')}
+ else if(P.colpi===0||P.B.asta||P.lie<1)t=P.su==='bunker'?'Sei in bunker: la palla parte più corta':P.lie<1?`${SUP[P.su].nome}: perdi il ${Math.round((1-P.lie)*100)}% di distanza`:'';
+ $('#consiglio').textContent=t;
+ const n=Math.max(uso('sacca').tas,S.tasche.length);$('#tasche').innerHTML=Array.from({length:n},(_,i)=>{const k=S.tasche[i];return k?`<button data-i="${i}" class="${P.att[k]?'on':''}" style="background:${BONUS[k].col}" aria-label="${BONUS[k].n}">${simbolo(k)}</button>`:'<i></i>'}).join('')}
+/* ---------- colpo ---------- */
+function tira(p,err){S[P.putt?'vistoP':'visto']=1;const o=opz(p,P.ang+P.ofs+err);P.prima={pos:{...P.pos},colpi:P.colpi};
+ for(const k in P.att)if(P.att[k])S.tasche.splice(S.tasche.indexOf(k),1);
+ P.s=lancia(P.c,P.pos,o);P.o=o;P.colpi++;P.terra={...P.pos};P.sw=0;P.kb=P.k;fase='swing';P.acc=0;P.hit=0;$('#basso').hidden=true;$('#consiglio').textContent=$('#aiuto').textContent='';$('#forza').hidden=true;sc.mira();sc.punti.count=sc.guida.count=0}
+function fine(ev){const s=P.s,c=P.c;
+ if(P.spar){const d=ev==='buca'?0:ev==='ferma'?hyp(s.x-c.asta.x,s.y-c.asta.y):999;fase='x';return setTimeout(()=>finePartita(d<P.rd?1:-1,d),1200)}
+ if(ev==='buca'){suona.buca();const d=P.colpi-c.h.par,n=P.colpi===1?'Hole in one':({[-3]:'Albatross',[-2]:'Eagle',[-1]:'Birdie',0:'Par',1:'Bogey',2:'Doppio bogey'})[d]||`+${d}`;grido(n+(d<1?'!':''),P.colpi+(P.colpi===1?' colpo':' colpi'));fase='festa';P.t=0;return setTimeout(chiudiBuca,2300)}
+ if(ev==='acqua'||ev==='ob'){suona[ev==='acqua'?'acqua':'male']();P.colpi++;grido(ev==='acqua'?'In acqua':'Fuori','un colpo di penalità');P.pos=ev==='acqua'?P.terra:{...P.prima.pos}}
+ else{P.pos={x:s.x,y:s.y};P.bonus.forEach((b,i)=>{if(!P.presi.includes(i)&&hyp(b.x-s.x,b.y-s.y)<=b.r){P.presi.push(i);sc.togliBonus(b);prendi(b.k)}})}
+ fase='x';if(P.colpi>=c.h.par+5){grido('Basta così','massimo dei colpi');P.colpi=c.h.par+5;return setTimeout(chiudiBuca,1800)}
+ P.riposo=setTimeout(()=>mira(),ev==='ferma'?650:1500)}
+function prendi(k){suona.bonus();if(k==='carta'){const o=pesca(1)[0];S.carte[o.id]=(S.carte[o.id]||0)+1;grido('Carta!',o.n)}else if(S.tasche.length<uso('sacca').tas){S.tasche.push(k);grido(BONUS[k].n+'!',BONUS[k].d)}else grido('Sacca piena',BONUS[k].n+' non entra');salva()}
+function chiudiBuca(){if(!P||fase==='menu')return;P.mio.push(P.colpi);const C=CAMPI[P.ci],n=P.mio.length,s=a=>a.slice(0,n).reduce((x,y)=>x+y,0),ult=n===3,a=s(P.mio),b=s(P.suo);
+ const riga=(nome,v,t)=>`<span>${nome}</span>${[0,1,2].map(i=>`<span>${i<n?v[i]:'·'}</span>`).join('')}<span class="tot">${t}</span>`;
+ fase='x';if(ult)S.partita=null;else S.partita={ci:P.ci,b:P.b+1,mio:P.mio,suo:P.suo,sem:P.sem,pos:{x:0,y:0},colpi:0,presi:[]};salva();
+ pan(`<h2>${a<b?'Sei in vantaggio':a>b?'Sei sotto':'Pari'}</h2><p>${C.riv.n} ha chiuso la buca in ${P.suo[n-1]}, tu in ${P.colpi}.</p><div class="tab"><span class="h"></span>${GEO[C.k].map(h=>`<span class="h">Par ${h.par}</span>`).join('')}<span class="h">Totale</span>${riga('Tu',P.mio,a)}${riga(C.riv.n.split(' ').pop(),P.suo,b)}</div><button class="cta" id="avanti">${ult?(a===b?'Vai allo spareggio':'Risultato'):'Prossima buca'}</button>`);
+ $('#avanti').onclick=()=>{if(!ult){P.b++;iniziaBuca()}else if(a===b){P.spar=1;P.b=0;P.rd=[9,6,4][P.ci]*(.6+R()*.9);P.sem++;iniziaBuca()}else finePartita(a<b?1:-1)}}
+function finePartita(v,d){if(!P||fase==='menu')return;const C=CAMPI[P.ci],q=d==null?'':d>900?'La palla è finita in penalità. ':`La tua palla è a ${d.toFixed(1)} m, quella di ${C.riv.n} a ${P.rd.toFixed(1)} m. `;fase='x';S.partita=null;salva();
+ if(v>0){suona.buca();S.vinte++;salva();carte(q)}else{suona.male();pan(`<h2>Vince ${C.riv.n}</h2><p>${q}Le carte arrivano solo con la vittoria, ma i bonus in sacca restano tuoi.</p><div class="riga"><button class="cta" id="rig">Rivincita</button><button class="cta g" id="men">Menu</button></div>`);$('#rig').onclick=()=>nuova(P.ci);$('#men').onclick=menu}}
+/* ---------- carte ---------- */
+function pesca(n){const f=val(uso('sacca'),'for')/100,o=[];while(o.length<n){const L=OGG.filter(x=>liv(x)<5&&!o.includes(x)&&!(x.base));if(!L.length)return o.length?o:[OGG[0]];
+ // la sacca fortunata sposta peso verso le carte rare; quelle già iniziate escono più spesso
+ const W=L.map(x=>({c:RAR.c.p*(1-.45*f),r:RAR.r.p*(1+.3*f),e:RAR.e.p*(1+f),l:RAR.l.p*(1+1.6*f)})[x.r]/L.filter(y=>y.r===x.r).length*((S.carte[x.id]||0)%3?1.8:1));o.push(L[estrai(W.map((w,i)=>[i,w]))])}return o}
+function carte(pre=''){const prima=S.vinte===1,tipi=pesca(3),conta={},m=[];for(let i=0;i<9;i++)m.push(tipi[i%tipi.length]);m.sort(()=>R()-.5);let n=0;const nuove=[];
+ pan(`<h2>Hai vinto!</h2><p id="msg">${pre}${prima?'Prima vittoria: gira carte finché ne trovi 3 uguali.':'Gira 3 carte. Con 3 uguali l’oggetto è tuo.'}</p><div class="carte">${m.map((_,i)=>`<button class="card" data-c="${i}" aria-label="Carta coperta ${i+1}"></button>`).join('')}</div><div id="dopo" hidden><button class="cta" id="men">Continua</button></div>`);
+ const mostra=(e,o,x)=>{e.className='card su'+(x?' persa':'');e.style.setProperty('--r',RAR[o.r].col);e.innerHTML=icona(o)+`<small>${o.n}</small>${x?'':`<small>${RAR[o.r].n}, ${(S.carte[o.id]-1)%3+1} di 3</small>`}`;e.disabled=true};
+ document.querySelectorAll('.card').forEach(e=>e.onclick=()=>{if(n<0||e.disabled)return;n++;const o=m[e.dataset.c],l=liv(o);conta[o.id]=(conta[o.id]||0)+1;S.carte[o.id]=(S.carte[o.id]||0)+1;salva();mostra(e,o);suona.carta();
+  if(liv(o)>l){nuove.push(o);suona.bonus();if(liv(o)===1){S.uso[o.t]=o.id;salva()}}
+  if(prima?conta[o.id]===3:n===3){n=-1;$('#msg').textContent=nuove.length?nuove.map(o=>liv(o)===1?`${o.n} è tua, ed è già in uso.`:`${o.n} sale al livello ${liv(o)}.`).join(' '):'Carte aggiunte alla raccolta: a 3 uguali sblocchi l’oggetto.';setTimeout(()=>{document.querySelectorAll('.card:not(.su)').forEach(c=>mostra(c,m[c.dataset.c],1));if($('#dopo'))$('#dopo').hidden=false},650)}});
+ $('#men').onclick=()=>menu(nuove.length?'sacca':'gioca')}
+function pan(h){const p=$('#pannello');p.innerHTML=`<div class="box">${h}</div>`;p.hidden=false}
+/* ---------- menu ---------- */
+let tab='gioca';
+function menu(t='gioca'){clearTimeout(P?.riposo);P=null;fase='menu';tab=t==='sacca'?t:'gioca';$('#hud').hidden=true;$('#pannello').hidden=true;$('#menu').hidden=false;const c=campo('robinie',2);if(sc.c!==c||sc.bonus.length)sc.carica(c,[]);sc.mira();sc.punti.count=sc.guida.count=0;sc.colora(uso('palla'));sc.golf.legno.material.color.set(uso('mazze').col);sc.mettiPalla(0,0,c.alt(0,0));disegnaMenu()}
+function mappa(cv,h){const g=cv.getContext('2d'),n=cv.width;let a=h.line.map(p=>p[0]),b=h.line.map(p=>p[1]);const x0=(Math.min(...a)+Math.max(...a))/2,y0=(Math.min(...b)+Math.max(...b))/2,s=n/(Math.max(...b)-Math.min(...b)+60);g.fillStyle='#46a83a';g.fillRect(0,0,n,n);
+ for(const[k,c]of[['forest','#2c7d3a'],['path','#e2cfa8'],['fairway','#86d63f'],['tee','#5fc23c'],['green','#d8ff7a'],['bunker','#ffe7a6'],['water','#1fb4e6']]){g.fillStyle=c;for(const r of h[k]){g.beginPath();for(const q of r){for(let i=0;i<q.length;i+=2)g[i?'lineTo':'moveTo'](n/2+(q[i]-x0)*s,n/2-(q[i+1]-y0)*s);g.closePath()}g.fill('evenodd')}}
+ const A=campo.A;g.strokeStyle='#fff';g.lineWidth=n/50;g.setLineDash([n/30,n/26]);g.beginPath();h.line.forEach((p,i)=>g[i?'lineTo':'moveTo'](n/2+(p[0]-x0)*s,n/2-(p[1]-y0)*s));g.stroke()}
+function disegnaMenu(){$('#tab-gioca').className=tab==='gioca'?'on':'';$('#tab-sacca').className=tab==='sacca'?'on':'';$('#foglio').className=tab==='sacca'?'alto':'';$('#suono').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9z" fill="currentColor"/><path d="${S.suono?'M16 8q4 4 0 8M19 5q6 7 0 14':'M16 9l6 6M22 9l-6 6'}" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;const C=$('#corpo');C.scrollTop=0;
+ if(tab==='gioca'){C.innerHTML=(S.partita?`<button class="cta" id="rip" style="width:100%;margin-bottom:12px">Riprendi a ${CAMPI[S.partita.ci].n}, ${S.partita.b+1}ª buca</button>`:'')+CAMPI.map((c,i)=>`<button class="campo" data-g="${i}"><canvas width="184" height="184"></canvas><span><h3>${c.n}</h3><p>${c.dove}<br>${GEO[c.k].map(h=>`par ${h.par}`).join(', ')}</p><span class="riv">${faccia(c.riv.col,c.riv.cap,i)}<span>${c.riv.n}<br>${c.riv.lv}</span></span></span><span class="freccia"><svg viewBox="0 0 24 24"><path d="M7 3l13 9-13 9z" fill="currentColor"/></svg></span></button>`).join('')+`<p class="note">Vittorie: ${S.vinte}. Forme dei campi © contributori <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), via Overture Maps. Pendenze e parte degli alberi sono di fantasia. Gioco non affiliato ai circoli.</p>`;
+  C.querySelectorAll('.campo').forEach((e,i)=>{mappa(e.querySelector('canvas'),GEO[CAMPI[i].k][1+(i>0)]);e.onclick=()=>nuova(i)});if(S.partita)$('#rip').onclick=()=>{P={...S.partita};iniziaBuca(1)}}
+ else C.innerHTML=[['palla','Palle'],['mazze','Mazze'],['sacca','Sacche']].map(([t,n])=>`<h2>${n}</h2><div class="og">${OGG.filter(o=>o.t===t).map(o=>{const l=liv(o),q=S.carte[o.id]||0;return`<button class="it ${l?'':'no'} ${S.uso[t]===o.id?'uso':''}" data-o="${o.id}" style="--r:${RAR[o.r].col}"><div><em>${RAR[o.r].n}${l?', liv. '+l:''}</em>${icona(o)}</div><section><strong>${o.n}</strong>${Object.keys(STAT).filter(k=>k in o).map(k=>`<span class="bar">${STAT[k]}<i style="--w:${k==='tas'?o.tas*25:val(o,k)}%"></i></span>`).join('')}<span class="pip">${o.base?'In dotazione':l>=5?'Livello massimo':[0,1,2].map(i=>`<u class="${i<q%3?'s':''}"></u>`).join('')+(S.uso[t]===o.id?' In uso':l?' Tocca per usare':'')}</span></section></button>`}).join('')}</div>`).join('')}
+$('#corpo').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=og(b.dataset.o);if(!liv(o))return suona.male();S.uso[o.t]=o.id;salva();suona.carta();sc.colora(uso('palla'));sc.golf.legno.material.color.set(uso('mazze').col);const y=$('#corpo').scrollTop;disegnaMenu();$('#corpo').scrollTop=y});
+$('#tab-gioca').onclick=()=>{tab='gioca';disegnaMenu()};$('#tab-sacca').onclick=()=>{tab='sacca';disegnaMenu()};$('#suono').onclick=()=>{S.suono=!S.suono;salva();disegnaMenu()};$('#esci').onclick=()=>menu();
+$('#vista').onclick=()=>{if(fase==='mira'){P.alto=!P.alto;$('#vista').classList.toggle('on',P.alto)}};
+$('#piu').onclick=()=>{if(fase==='mira'&&P.m>0){P.m--;calcQ();agg()}};$('#meno').onclick=()=>{if(fase==='mira'&&P.m<7){P.m++;calcQ();agg()}};
+$('#tasche').onclick=e=>{const b=e.target.closest('button');if(!b||fase!=='mira')return;const k=S.tasche[b.dataset.i];if(k==='rifai'){if(!P.prima)return grido('Mulligan','serve dopo un colpo');S.tasche.splice(b.dataset.i,1);P.pos=P.prima.pos;P.colpi=P.prima.colpi;P.prima=null;suona.bonus();mira();sc.mettiPalla(P.pos.x,P.pos.y,P.c.alt(P.pos.x,P.pos.y));return}
+ P.att[k]=!P.att[k];suona.carta();if(!P.putt)calcQ();agg();if(P.att[k])$('#aiuto').textContent=BONUS[k].n+': '+BONUS[k].d.toLowerCase()};
+/* effetto */
+$('#eff').onclick=()=>{if(fase!=='mira')return;pan(`<h2>Effetto</h2><p id="et"></p><div class="gp" id="gp"></div><div class="riga"><button class="chip" data-e="0,-1">Backspin</button><button class="chip" data-e="0,1">Topspin</button><button class="chip" data-e="-1,0">Draw</button><button class="chip" data-e="1,0">Fade</button><button class="chip" data-e="0,0">Azzera</button></div><p></p><button class="cta" id="ok">Fatto</button>`);const g=$('#gp');
+ const set=(x,y)=>{const n=Math.max(1,hyp(x,y));P.ex=Math.abs(x/n)<.12?0:x/n;P.ey=Math.abs(y/n)<.12?0:y/n;g.style.setProperty('--x',P.ex);g.style.setProperty('--y',P.ey);$('#et').textContent=[P.ey<0?'Torna indietro dopo il rimbalzo':P.ey>0?'Corre in avanti dopo il rimbalzo':'',P.ex<0?'curva a sinistra in volo':P.ex>0?'curva a destra in volo':''].filter(Boolean).join(', ')||'Sposta il punto rosa: colpo dritto e pulito'};set(P.ex,P.ey);
+ const mv=e=>{const r=g.getBoundingClientRect();set((e.clientX-r.left-r.width/2)/(r.width*.38),-(e.clientY-r.top-r.height/2)/(r.height*.38))};g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);mv(e)};g.onpointermove=e=>{if(e.buttons)mv(e)};document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>set(...b.dataset.e.split(',').map(Number)));$('#ok').onclick=()=>{$('#pannello').hidden=true;agg()}};
+/* ---------- il gesto: indietro = forza, di lato = mira ---------- */
+cv.addEventListener('pointerdown',e=>{if(fase==='intro'){P.t=99;return}if(fase!=='mira'||ogg)return;try{cv.setPointerCapture(e.pointerId)}catch{}ogg={id:e.pointerId,x:e.clientX,y:e.clientY,a:P.ang,m:null}});
+cv.addEventListener('pointermove',e=>{if(!ogg||e.pointerId!==ogg.id||fase!=='mira')return;const dx=e.clientX-ogg.x,dy=e.clientY-ogg.y;if(!ogg.m&&hyp(dx,dy)>9)ogg.m=dy>Math.abs(dx)*.8?'forza':'lato';
+ if(ogg.m==='lato')P.ang=ogg.a+dx*(P.putt?.0011:P.alto?.004:.0024);
+ if(ogg.m==='forza'){P.forza=cl((dy-9)/Math.min(250,innerHeight*.3),0,1.1);P.ofs=-dx*(P.putt?.0003:.0007)}});
+const su=e=>{if(!ogg||e.pointerId!==ogg.id)return;const m=ogg.m;ogg=null;if(fase!=='mira')return;if(m==='forza'&&e.type==='pointerup'&&P.forza>.035)tira(P.forza,P.osc||0);else{P.forza=null;P.ofs=0;$('#forza').hidden=true}};cv.addEventListener('pointerup',su);cv.addEventListener('pointercancel',su);
+/* ---------- ciclo ---------- */
+let ult=performance.now(),tt=0;
+function ciclo(t){requestAnimationFrame(ciclo);const dt=Math.min(.05,(t-ult)/1000);ult=t;tt+=dt;const k=1-Math.exp(-dt*5);
+ if(fase==='menu'){const a=quieto?.5:.5+Math.sin(tt*.12)*.5,c=sc.c;const z=c.alt(0,0);sc.mettiPalla(0,0,z);sc.posa({x:0,y:0},.25,true);sc.golf.posa(Math.sin(tt*1.6)*.12);sc.punta([-2.1+a*.7,-5.2,z+1.5],[-1.75+a*.2,3,z+(tab==='sacca'?-3.2:-1.5)+(sc.cam.aspect>.8?.75:0)],1);sc.disegna(dt);return}
+ if(!P)return;const c=P.c,A=c.asta;
+ if(fase==='intro'){P.t+=dt/3.4;const L=c.h.line,u=cl(1-P.t,0,1),q=u*(L.length-1),i=Math.min(L.length-2,q|0),f=q-i,x=L[i][0]+(L[i+1][0]-L[i][0])*f,y=L[i][1]+(L[i+1][1]-L[i][1])*f;sc.posa(P.pos,0,true);sc.punta([x,y-34-22*u,c.alt(x,y)+15+12*u],[x,y+14,c.alt(x,y)],P.t<.03?1:k);if(P.t>=1)mira()}
+ if(fase==='mira'){const b=P.pos,z=c.alt(b.x,b.y),pre=P.st.pre,p=P.forza;
+  // sopra il 100% la mira oscilla: le mazze precise tremano meno
+  P.osc=p==null?0:Math.sin(tt*5.2)*(P.putt?.004:.009+Math.max(0,p-1)*.7)*(1-pre*.75);const ang=P.ang+P.ofs+P.osc,s=Math.sin(ang),co=Math.cos(ang),vis=p??P.q;
+  if(P.alto){const mx=(b.x+A.x)/2,my=(b.y+A.y)/2,D=Math.max(P.d,14),h=D*.62/Math.tan(sc.cam.fov*Math.PI/360)*1.12+4,ux=(A.x-b.x)/P.d,uy=(A.y-b.y)/P.d;sc.punta([mx,my-.01,h],[mx,my,0],k,[ux,uy,0])}
+  else if(P.putt){const a=P.lin.dritto+(P.ang-P.lin.dritto)*.4,X=Math.sin(a),Y=Math.cos(a),D=2.1+P.d*.2;sc.punta([b.x-X*D,b.y-Y*D,z+1.15+P.d*.13],[b.x+X*P.d*.55,b.y+Y*P.d*.55,z-.1],k)}
+  else{const X=Math.sin(P.ang),Y=Math.cos(P.ang);sc.punta([b.x-X*5-Y*.32,b.y-Y*5+X*.32,z+2.3],[b.x+X*16-Y*.1,b.y+Y*16+X*.1,z-3],k)}
+  P.k=-(p||0)*(P.putt?.75:2.5);sc.golf.posa(P.k);sc.posa(b,ang,!P.alto);sc.mettiPalla(b.x,b.y,z);sc.fr.visible=P.putt;
+  if(P.putt){const l=vis*P.corsa,n=Math.min(40,Math.ceil(l/.35)+1);sc.linea(sc.punti,Array.from({length:n},(_,i)=>[b.x+s*l*(i+1)/n,b.y+co*l*(i+1)/n]),.018);const g=P.lin.path,st=Math.max(1,Math.ceil(g.length/45));sc.linea(sc.guida,g.filter((_,i)=>i%st===0),.026,.07);sc.mira()}
+  else{const T=traiettoria(c,b,opz(vis,ang)),e=T.at(-1),st=Math.max(1,Math.ceil(T.length/44));sc.linea(sc.punti,T.filter((_,i)=>i%st===0&&i),.03);sc.mira(e[0],e[1],e[2],3.2);sc.guida.count=0}
+  const F=$('#forza');F.hidden=p==null;if(p!=null){F.style.setProperty('--p',p/1.1*100+'%');F.style.setProperty('--q',P.q/1.1*100+'%');F.children[1].textContent=Math.round(p*100)+'%'}
+  // la freccia del vento ruota rispetto a dove guardi
+  const v=$('#vento svg');if(v)v.style.transform=`rotate(${Math.atan2(P.w[0],P.w[1])-(P.alto?Math.atan2(A.x-b.x,A.y-b.y):P.ang)}rad)`}
+ if(fase==='swing'){P.sw+=dt;const d=P.putt?.16:.13,u=P.sw/d;sc.golf.posa(u<1?P.kb*(1-u*u):-P.kb*Math.min(1,(u-1)*.8));if(u>=1){suona.colpo(P.o.potenza);if(P.o.potenza>.97&&P.o.potenza<=1.01&&!P.putt)grido('Pop!','colpo pieno');fase='volo';P.tv=0}}
+ if(fase==='volo'){const s=P.s;P.tv+=dt;const vel=P.putt?1.15:quieto?2.4:1.55;P.acc+=dt*vel;let ev,F;while(P.acc>=DT&&!F){P.acc-=DT;ev=passo(c,s);if(ev==='rimbalzo')suona.tocco();if(ev==='albero')suona.albero();if(s.sup&&!['water','ob'].includes(s.sup))P.terra={x:s.x,y:s.y};if(s.m==='stop')F=ev}
+  sc.golf.posa(-P.kb*Math.min(1,.4+P.tv*3));sc.mettiPalla(s.x,s.y,s.z,true);
+  if(P.putt){sc.punta([sc.eye.x,-sc.eye.z,sc.eye.y],[s.x,s.y,s.z],k*.6)}
+  else if(P.tv>.35){const v=hyp(s.vx,s.vy),X=Math.sin(P.o.ang),Y=Math.cos(P.o.ang),D=s.m==='air'&&v>6?15:9;sc.punta([s.x-X*D,s.y-Y*D,Math.max(s.z,c.alt(s.x,s.y))+(D>10?5:4.2)],[s.x+X*4,s.y+Y*4,s.z],k*.75)}
+  if(F){if(F==='acqua')sc.ombra.scale.setScalar(.001);fine(F)}}
+ if(fase==='festa'){P.t+=dt;const a=P.t*.7+P.o.ang;sc.fr.visible=false;sc.palla.scale.setScalar(.001);sc.scia.count=0;const x=A.x-1.1,y=A.y+.6;sc.punta([A.x+Math.sin(a+3)*5,A.y+Math.cos(a+3)*5,c.alt(A.x,A.y)+1.9],[A.x-.4,A.y,c.alt(A.x,A.y)+.9],k);sc.posa({x:x+Math.cos(a+3.1)*.9,y:y-Math.sin(a+3.1)*.9},a+3.1,true);sc.golf.g.position.y+=Math.abs(Math.sin(P.t*7))*.35;sc.golf.posa(-2.6)}
+ if(fase!=='mira')sc.fr.visible=false;sc.disegna(dt)}
+menu();requestAnimationFrame(ciclo);
+document.addEventListener('visibilitychange',()=>{ult=performance.now()});
+window.__pop={get P(){return P},get fase(){return fase},S,sc,mira,carte,nuova}; // per i test
