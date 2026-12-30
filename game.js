@@ -1,7 +1,7 @@
 // I 5 Abissi: ciclo di gioco, combattimento, IA, salvataggi.
 import * as THREE from 'three';
 import {Bassotto} from './cane.js';
-import {rnd,ri,pick,clamp,CLASSES,SKILLS,ENEMIES,ELITE,xpNeed,hpScale,dmgScale,makeItem,RAR,POWERS,SLOTS,score,biomeOf,fixSave,lookOf,ORB,ORO,CANE,caneSt,makeEpic,makeMis,reveal,rc,LAST,FLOORS,local} from './data.js';
+import {rnd,ri,pick,clamp,CLASSES,SKILLS,ENEMIES,ELITE,xpNeed,hpScale,dmgScale,orda,bossK,mischia,EPICO,makeItem,RAR,POWERS,SLOTS,score,biomeOf,fixSave,lookOf,ORB,ORO,CANE,caneSt,makeEpic,makeMis,reveal,rc,LAST,FLOORS,local} from './data.js';
 import {Rig,Wolf,MAT,prop,B} from './models.js';
 import {N,generate,bfs,buildMesh} from './dungeon.js';
 import * as F from './fx.js';
@@ -88,7 +88,7 @@ function spawnOro(){const h=G.hero;let x=h.x,z=h.z;for(let i=0;i<80;i++){const a
   const e=spawn('dorato',x,z);e.max=e.hp=clamp(e.max,G.D.dps*(12+G.S.lvl*1.4),G.D.dps*(20+G.S.lvl*2));e.awake=true;e.left=ORO.t;e.cd=1.2;e.yaw=ang(e,h);G.oro=e;sfx('oro');vib(150);G.shake=.5;F.shock(x,z,5,0xffd040,.9);F.burst(x,1.2,z,60,'#ffd040',6,.35,1.1,3);UI.banner('Razziatore d\'Oro!',`Abbattilo entro ${ORO.t} secondi: lascia 5 oggetti leggendari o epici`)}
 function stepOro(dt){const e=G.oro;if(!e)return;if(e.hp<=0){G.oro=null;return}e.left-=dt;if(rnd()<dt*30)F.part(e.x+rnd(-.9,.9),rnd(.2,2.6),e.z+rnd(-.9,.9),0,rnd(.3,1),0,'#ffe070',rnd(.12,.26),.7);
   if(e.left<=0){F.shock(e.x,e.z,4,0xffd040,.7);F.burst(e.x,1.3,e.z,60,'#ffd040',5,.35,1,0);sfx('fuga');UI.toast('Il Razziatore d\'Oro è svanito','#ffd040');e.rig.dispose();G.en.splice(G.en.indexOf(e),1);G.oro=null}}
-function lootOro(e){const S=G.S,K=SKEYS.filter(k=>{const n=new Set(pieces(k)).size;return n&&n<7});for(let i=0;i<5;i++){const a=i*1.257,x=e.x+Math.cos(a)*1.5,z=e.z+Math.sin(a)*1.5,ok=free(x,z,.3);drop('item',ok?x:e.x,ok?z:e.z,i===0||rnd()<.3?epicOf(pick(K.length?K:SKEYS)):makeItem(G.depth()+2,S.cls,0,3))}
+function lootOro(e){const S=G.S,K=SKEYS.filter(k=>{const n=new Set(pieces(k)).size;return n&&n<7});for(let i=0;i<5;i++){const a=i*1.257,x=e.x+Math.cos(a)*1.5,z=e.z+Math.sin(a)*1.5,ok=free(x,z,.3);drop('item',ok?x:e.x,ok?z:e.z,rnd()<EPICO?epicOf(pick(K.length?K:SKEYS)):makeItem(G.depth()+2,S.cls,0,3))}
   for(let i=0;i<12;i++)drop('oro',e.x,e.z,Math.round(rnd(8,16)*(1+G.depth()*.45)));F.burst(e.x,1.4,e.z,80,'#ffd040',7,.4,1.3,5);F.shock(e.x,e.z,6,0xffd040,1);G.shake=.8;G.slow=.7}
 Object.assign(G,{pullLever,spawnOro,pulled});
 const loot=(f,luck,force=-1)=>rnd()<.02?makeMis(f):makeItem(f,G.S.cls,luck,force);G.loot=loot;
@@ -117,7 +117,7 @@ function loadFloor(keep){const sec=G.sec;
     if(r.start)continue;
     if(L.boss&&r.end){G.boss=spawn(sec||local(S.floor)===FLOORS?L.biome.boss:L.biome.mid,r.cx,r.cz);continue}
     const inside=(x,z)=>!solid(x,z)&&free(x,z,.5);
-    const n=Math.round(clamp(r.w*r.h/22+Math.min(S.floor,10)*.25,3,9));
+    const n=Math.round(clamp(r.w*r.h/22+Math.min(S.floor,10)*.25,3,9)*orda(S.floor));
     const pool=L.biome.mobs.map(k=>[k,ENEMIES[k]]).filter(([,d])=>sec||local(S.floor)>=d.min);
     for(let i=0;i<n;i++){let t=rnd(pool.reduce((a,p)=>a+p[1].w,0)),k;for(const p of pool){k=p[0];if((t-=p[1].w)<0)break}
       const q=spot(r);if(!q)continue;const c=ENEMIES[k].pack||1;for(let j=0;j<c;j++){const x=q.x+(j?rnd(-1,1):0),z=q.z+(j?rnd(-1,1):0);if(inside(x,z))spawn(k,x,z)}i+=c>1?1:0}
@@ -132,8 +132,8 @@ function fade(f){const e=$('#fade');e.style.opacity=1;G.busy=true;setTimeout(()=
 
 function spawn(k,x,z,elite=-1){
   const d=ENEMIES[k],f=G.depth(),E=ELITE[elite],sc=G.sec,sb=sc&&d.boss,rig=new Rig(k,E?1.25:sb?1.2:1);world.add(rig.obj);
-  const e={k,d,rig,x,z,r:d.r,yaw:rnd(6),hp:0,max:0,lvl:sc?sc.lvl:0,dmg:d.dmg*dmgScale(f)*(E?1.3:1)*(sc?sb?1.35:1.6:1),speed:d.speed*rnd(.93,1.07)*(E?.k==='veloce'?1.45:1),E,name:sb?`${sc.bn}, Lv ${sc.lvl}`:E?`${d.name} ${E.n}${sc?`, Lv ${sc.lvl}`:''}`:d.name,st:0,t:rnd(1),cd:rnd(.5),awake:false,fz:0,fl:0,kx:0,kz:0,ab:3,ph:0};
-  e.max=e.hp=d.hp*hpScale(f)*(E?(E.k==='corazzato'?5.5:3.4):1)*(sc?sb?2:2.5:1);e.base=E?MAT.elite[elite]:sb?MAT.elite[sc.elite]:MAT.base;rig.setMat(e.base);rig.obj.visible=false;G.en.push(e);return e}
+  const e={k,d,rig,x,z,r:d.r,yaw:rnd(6),hp:0,max:0,lvl:sc?sc.lvl:0,dmg:d.dmg*dmgScale(f)*(E?1.3:1)*(sc?sb?1.15:1.2:1)*(d.boss?bossK(f):1),speed:d.speed*rnd(.93,1.07)*(E?.k==='veloce'?1.45:1),E,name:sb?`${sc.bn}, Lv ${sc.lvl}`:E?`${d.name} ${E.n}${sc?`, Lv ${sc.lvl}`:''}`:d.name,st:0,t:rnd(1),cd:rnd(.5),awake:false,fz:0,fl:0,kx:0,kz:0,ab:3,ph:0};
+  e.max=e.hp=d.hp*hpScale(f)*(E?(E.k==='corazzato'?5.5:3.4):1)*(sc?sb?1.6:1.9:1)*(d.boss?.8:1);e.base=E?MAT.elite[elite]:sb?MAT.elite[sc.elite]:MAT.base;rig.setMat(e.base);rig.obj.visible=false;G.en.push(e);return e}
 
 // ───── danni ─────
 const buff=n=>G.hero.buffs.find(b=>b.k===n);
@@ -157,21 +157,21 @@ function chain(e,m){let a=e;const hit=new Set([e]);sfx('zap');for(let i=0;i<3;i+
 function wake(e){if(e.awake)return;e.awake=true;if(e.d.boss){sfx('roar');G.shake=.5;UI.banner(e.name)}for(const o of G.en)if(!o.awake&&dist(o,e)<4.5)o.awake=true}
 function die(e){
   const S=G.S,D=G.D,h=G.hero,f=G.depth();S.kills++;e.dead=0;if(S.cls==='negromante'){G.corpi=(G.corpi||[]).filter(c=>c.t>G.time);G.corpi.push({x:e.x,z:e.z,t:G.time+14,L:G.L})}sfx('die');F.blood(e.x,e.z,e.d.bl?new THREE.Color(e.d.bl).multiplyScalar(.2):0x4a0607,e.r*2.2);F.burst(e.x,.9,e.z,14,e.E?'#'+e.E.c.toString(16).padStart(6,'0'):'#7a1512',4,.22,.7);
-  gainXp(e.d.xp*Math.pow(1.19,f-1)*(e.E?3.5:1)*(G.sec?2:1));if(G.L.segr>0&&--G.L.segr===0)openPortal(e.x,e.z);if(G.L.dor>0&&--G.L.dor===0)spawnOro();if(e.d.oro)lootOro(e);
+  gainXp(e.d.xp*Math.pow(1.19,f-1)/(e.d.boss||e.E?1:orda(S.floor))*(e.E?3.5:1)*(G.sec?2:1));if(G.L.segr>0&&--G.L.segr===0)openPortal(e.x,e.z);if(G.L.dor>0&&--G.L.dor===0)spawnOro();if(e.d.oro)lootOro(e);
   if(D.pow.has('sete'))h.hp=Math.min(D.hp,h.hp+D.hp*.04);
   if(D.pow.has('scoppio')){F.shock(e.x,e.z,2.6,0xff7a2b);F.burst(e.x,.6,e.z,14,'#ff7a2b',5,.35,.4,0);for(const o of G.en)if(o!==e&&o.hp>0&&dist(o,e)<2.6)strike(o,.4,{from:e,col:'#ffb066',chain:1})}
   if(e.E?.k==='ardente')zone(e.x,e.z,2.6,1,0xff5a1a,()=>{boom(e.x,e.z,2.6);if(dist(h,e)<2.6)hurt(e.dmg*1.3)});
-  const n=e.d.oro?0:e.d.boss?6:e.E?ri(2,3):rnd()<.17?1:0;
+  const n=e.d.oro?0:e.d.boss?6:e.E?ri(2,3):rnd()<.17/orda(S.floor)?1:0;
   for(let i=0;i<n;i++)drop('item',e.x,e.z,e.d.boss&&i===0?makeItem(f,S.cls,0,G.sec||rnd()<.55?3:2):loot(f,e.d.boss?.18:e.E?.1:0));
-  if(G.sec){const s=G.sec.set;for(let i=e.d.boss?3:rnd()<(e.E?.35:.012)?1:0;i--;)drop('item',e.x,e.z,epicOf(s))}
-  if(rnd()<.42||e.E||e.d.boss)for(let i=e.d.boss?6:1;i--;)drop('oro',e.x,e.z,Math.round(rnd(4,10)*(1+f*.45)*(e.E||e.d.boss?3:1)*(1+D.oro/100)));
+  if(G.sec){const s=G.sec.set;if(e.d.boss)drop('item',e.x,e.z,makeItem(f+1,S.cls,0,3));if(rnd()<EPICO)drop('item',e.x,e.z,epicOf(s))}
+  if(rnd()<.42/orda(S.floor)||e.E||e.d.boss)for(let i=e.d.boss?6:1;i--;)drop('oro',e.x,e.z,Math.round(rnd(4,10)*(1+f*.45)*(e.E||e.d.boss?3:1)*(1+D.oro/100)));
   if(rnd()<.07||e.d.boss)drop('pozione',e.x,e.z);
   if(e.d.boss){G.shake=1;G.slow=1.1;vib(200);sfx('boom');for(const o of G.en)if(o!==e&&o.hp>0){o.hp=0;o.dead=0}const p=G.things.find(t=>t.k==='scala');p.off=false;p.m.visible=true;sfx('portal');
     if(!G.sec&&S.floor===LAST&&!S.fine){S.fine=1;setTimeout(()=>{if(G.screen===null&&!G.dead)UI.winScreen()},2600)}}}
 function gainXp(x){const S=G.S,l0=S.lvl;S.xp+=Math.round(x);let up=false;while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;S.pts+=3;S.sp++;up=true}
   if(up){G.recalc();const h=G.hero;h.hp=G.D.hp;h.res=100;sfx('level');vib(60);UI.banner('Livello '+S.lvl,'Nuovi punti da assegnare');F.shock(h.x,h.z,3.5,0xffd070,.8);for(let i=0;i<40;i++)F.part(h.x+rnd(-.6,.6),rnd(.4),h.z+rnd(-.6,.6),0,rnd(1,4),0,'#ffd070',.25,1)
     CLASSES[S.cls].skills.forEach((k,i)=>{if(SKILLS[k].lvl>l0&&SKILLS[k].lvl<=S.lvl){UI.banner('Nuova abilità: '+SKILLS[k].name,S.slots.includes(i)?'Livello '+S.lvl+': è già pronta tra i tuoi pulsanti':'Livello '+S.lvl+': assegnala nella Borsa, scheda Abilità');UI.toast('Sbloccata: '+SKILLS[k].name,'#ffb070')}})}}
-function hurt(d,src){const h=G.hero;if(G.dead||h.inv>0||h.mode==='roll'||h.mode==='jump')return;d*=1-G.reduct();if(buff('grido'))d*=.7;if(buff('scudo'))d*=.6;if(buff('titano'))d*=.7;d=Math.max(1,d);const eg=buff('egida');if(eg){const q=Math.min(eg.v,d);eg.v-=q;d-=q;F.shock(h.x,h.z,1.2,0x8fb4ff,.25);if(eg.v<=0)eg.t=0;if(d<=0){F.text(h.x,2.1,h.z,'Assorbito','#8fb4ff');return}}
+function hurt(d,src){const h=G.hero;if(G.dead||h.inv>0||h.mode==='roll'||h.mode==='jump')return;d*=(1-G.reduct())*mischia(G.S.floor,G.S.cls);if(buff('grido'))d*=.7;if(buff('scudo'))d*=.6;if(buff('titano'))d*=.7;d=Math.max(1,d);const eg=buff('egida');if(eg){const q=Math.min(eg.v,d);eg.v-=q;d-=q;F.shock(h.x,h.z,1.2,0x8fb4ff,.25);if(eg.v<=0)eg.t=0;if(d<=0){F.text(h.x,2.1,h.z,'Assorbito','#8fb4ff');return}}
   h.hp-=d;h.hurtT=.12;F.text(h.x,2.1,h.z,'−'+UI.fmt(d),'#ff5a4a');sfx('hurt');if(src?.d?.el==='gelo')addBuff('gelo','Gelo',2,0);if(src?.d?.el==='veleno')addBuff('veleno','Veleno',3,d*.12);if(d>G.D.hp*.12){G.shake=Math.max(G.shake,.3);vib(35)}
   if(src?.E?.k==='vampiro')src.hp=Math.min(src.max,src.hp+src.max*.06);
   if(h.hp<=0){h.hp=0;G.dead=1;h.dt=0;sfx('dead');vib(250);const lost=Math.round(G.S.gold*.1);G.S.gold-=lost;G.save();setTimeout(()=>UI.deathScreen(lost),1500)}}
@@ -290,7 +290,7 @@ function stepHero(dt){const h=G.hero,D=G.D,S=G.S;
   if(buff('egida')&&rnd()<dt*40){const a=rnd(6.28);F.part(h.x+Math.cos(a)*.75,rnd(.2,1.8),h.z+Math.sin(a)*.75,-Math.sin(a),.2,Math.cos(a),'#8fb4ff',.25,.4)}
   const c=Math.floor(h.z)*N+Math.floor(h.x);if(c!==flowC){flowC=c;bfs(G.L.g,Math.floor(h.x),Math.floor(h.z),flow,40);const s=G.L.seen;for(let i=0;i<N*N;i++)if(flow[i]>=0&&flow[i]<11&&!s[i]){s[i]=1;for(const q of[1,-1,N,-N,N+1,N-1,-N+1,-N-1])if(G.L.g[i+q])s[i+q]=1}}
   G.near=null;for(const t of G.things){if(!t.reach||t.off)continue;const d=dist(h,t);if(d<t.reach){if(t.k==='cassa')openChest(t);else G.near=t}}}
-function openChest(t){t.off=true;t.open=0;t.reach=0;sfx('open');for(let i=ri(1,3);i--;)drop('item',t.x,t.z,loot(G.depth(),.02));if(G.sec&&rnd()<.4)drop('item',t.x,t.z,epicOf(G.sec.set));drop('oro',t.x,t.z,Math.round(rnd(8,20)*(1+G.depth()*.45)));if(rnd()<.4)drop('pozione',t.x,t.z);F.burst(t.x,.6,t.z,20,'#ffd070',3,.25,.8)}
+function openChest(t){t.off=true;t.open=0;t.reach=0;sfx('open');for(let i=ri(1,3);i--;)drop('item',t.x,t.z,loot(G.depth(),.02));if(G.sec&&rnd()<EPICO)drop('item',t.x,t.z,epicOf(G.sec.set));drop('oro',t.x,t.z,Math.round(rnd(8,20)*(1+G.depth()*.45)));if(rnd()<.4)drop('pozione',t.x,t.z);F.burst(t.x,.6,t.z,20,'#ffd070',3,.25,.8)}
 function interact(){const t=G.near;if(!t||G.paused||G.dead||G.busy)return;initAudio();
   if(t.k==='mercante'){sfx('click');UI.openShop()}
   if(t.k==='segreto'){sfx('portal');G.paused=true;fade(()=>{enterSecret(t);G.paused=false});return}

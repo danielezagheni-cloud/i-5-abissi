@@ -124,8 +124,17 @@ export const LAST=BIOMES.length*FLOORS,local=f=>(f-1)%FLOORS+1;
 export const biomeOf=f=>BIOMES[Math.floor((f-1)/FLOORS)%BIOMES.length];
 export const xpNeed=l=>Math.round(90*Math.pow(1.26,l-1));
 // la crescita rallenta dopo il decimo piano, come quella dell'eroe
-export const hpScale=f=>1.2*Math.pow(1.25,Math.min(f,10)-1)*Math.pow(1.215,Math.max(0,f-10));
-export const dmgScale=f=>1.75*Math.pow(1.2,Math.min(f,10)-1)*Math.pow(1.058,Math.max(0,f-10));
+const dopo=(f,n)=>Math.max(0,f-n);
+export const hpScale=f=>1.2*Math.pow(1.25,Math.min(f,10)-1)*Math.pow(1.215,dopo(f,10))*(1+dopo(f,3)*.035);
+export const dmgScale=f=>1.75*Math.pow(1.2,Math.min(f,10)-1)*Math.pow(1.058,dopo(f,10))*(1+dopo(f,3)*.015);
+// i boss picchiano già forte: la loro crescita è più dolce
+export const bossK=f=>1/(1+dopo(f,3)*.01);
+// orde: quanti nemici in più rispetto al primo piano (fino a +70% al cinquantesimo)
+export const orda=f=>1+Math.min(49,f-1)*.7/49;
+// chi combatte in mischia sta in mezzo all'orda: ne assorbe in parte i colpi
+export const mischia=(f,cls)=>1/(1+(orda(f)-1)*({guerriero:.5,ladro:.75}[cls]||0));
+// probabilità di un oggetto epico, ovunque possa uscire
+export const EPICO=.01;
 
 export const SLOTS={arma:'Arma',elmo:'Elmo',armatura:'Armatura',guanti:'Guanti',stivali:'Stivali',anello:'Anello',amuleto:'Amuleto'};
 export const RAR=[{n:'Comune',c:'#cfc8ba'},{n:'Magico',c:'#7fa2ff'},{n:'Raro',c:'#f2d454'},{n:'Leggendario',c:'#ff8a2b'},{n:'Epico',c:'#d873ff'}];
@@ -179,7 +188,7 @@ export function makeEpic(ilvl,cls,set,slot){const T=SETS[set],C=CLASSES[cls],it=
 // oggetto misterioso: il contenuto si decide quando Orsolo lo identifica
 export const MIS='#8ff0d4',PERG=5000,rc=it=>it.mis?MIS:RAR[it.q].c;
 export const makeMis=ilvl=>({id:++uid,slot:pick(Object.keys(SLOTS)),q:3,mis:1,ilvl,aff:{},name:'Oggetto misterioso',val:Math.round((4+ilvl*3)*6)});
-export const reveal=(it,ilvl,cls)=>{const l=Math.max(it.ilvl,ilvl);return rnd()<.3?makeEpic(l,cls,pick(Object.keys(SETS)),it.slot):makeItem(l,cls,0,3,it.slot)};
+export const reveal=(it,ilvl,cls)=>{const l=Math.max(it.ilvl,ilvl);return rnd()<EPICO?makeEpic(l,cls,pick(Object.keys(SETS)),it.slot):makeItem(l,cls,0,3,it.slot)};
 export const affText=(k,v)=>`+${v}${AFF[k].p?'%':''} ${AFF[k].n}`;
 export function score(it,cls){ // stima grezza per confrontare due oggetti
   if(!it||it.mis)return 0;const m=CLASSES[cls].main,l=it.ilvl;let s=(it.min?((it.min+it.max)/2)*9/Math.pow(1.15,l-1)*(1+l*.35):0)+(it.arm||0)*.8+(it.pow?25+l:0)+(it.set?40+l*2:0);
