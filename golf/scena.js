@@ -9,7 +9,7 @@ export class Scena{
  constructor(cv){
   this.r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});this.r.setPixelRatio(Math.min(devicePixelRatio||1,2));
   this.s=new T.Scene;this.cam=new T.PerspectiveCamera(52,1,.05,2600);this.s.fog=new T.Fog('#bfeef2',260,1500);
-  this.s.add(new T.HemisphereLight('#e9fbff','#6fa050',2.1));const d=new T.DirectionalLight('#fff0c8',2.2);d.position.set(-60,90,40);this.s.add(d);
+  this.s.add(new T.HemisphereLight('#f4fbff','#a9b98a',2.2));const d=new T.DirectionalLight('#fff0c8',2.2);d.position.set(-60,90,40);this.s.add(d);this.fronte=new T.DirectionalLight('#fff4e0',.35);this.fronte.position.set(20,25,90);this.s.add(this.fronte);
   this.eye=V(0,-6,3);this.look=V(0,30,0);this.up=new T.Vector3(0,1,0);this.t=0;this.gruppo=null;
   this.palla=new T.Mesh(new T.SphereGeometry(1,20,14),lam('#fff'));this.s.add(this.palla);
   this.ombra=new T.Mesh(new T.CircleGeometry(1,20).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#123018',transparent:true,opacity:.35,depthWrite:false}));this.s.add(this.ombra);
@@ -17,7 +17,7 @@ export class Scena{
   this.punti=dot(90,'#ffffff',.92);this.guida=dot(90,'#ffd21f');this.scia=dot(60,'#ffffff',.6);this.storia=[];
   this.anello=new T.Mesh(new T.RingGeometry(.72,1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ff2e74',transparent:true,opacity:.95,depthTest:false,fog:false}));this.anello.visible=false;this.anello.renderOrder=5;this.s.add(this.anello);
   this.segno=new T.Mesh(new T.ConeGeometry(.55,1.1,4).rotateX(Math.PI).translate(0,1,0),new T.MeshBasicMaterial({color:'#ff2e74',depthTest:false,fog:false}));this.segno.renderOrder=6;this.segno.visible=false;this.s.add(this.segno);
-  this.golf=golfista();this.s.add(this.golf.g);this.cielo();this.dim()}
+  this.golf=golfista(LOOK.tu);this.s.add(this.golf.g);this.riv=null;this.cielo();this.dim()}
  dim(){const c=this.r.domElement,w=c.clientWidth||1,h=c.clientHeight||1;this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.fov=w/h<.8?58:46;this.cam.updateProjectionMatrix()}
  cielo(){const c=document.createElement('canvas');c.width=2048;c.height=512;const g=c.getContext('2d'),L=g.createLinearGradient(0,0,0,512);
   L.addColorStop(0,'#1fa9dc');L.addColorStop(.6,'#7fdcee');L.addColorStop(.9,'#fdf1c9');L.addColorStop(1,'#fdf1c9');g.fillStyle=L;g.fillRect(0,0,2048,512);const r=rng(12);
@@ -82,6 +82,12 @@ diffuseColor.rgb=k;`)};
  mira(x,y,z,r){this.segno.visible=this.anello.visible=x!=null;if(x!=null){const p=V(x,y,z+.15);this.anello.position.copy(p);this.anello.scale.setScalar(Math.max(r,p.distanceTo(this.cam.position)*.022));this.segno.position.copy(p);this.segno.scale.setScalar(Math.max(.5,p.distanceTo(this.cam.position)*.022)*(1+.12*Math.sin(this.t*6)));this.segno.rotation.y=this.t*2}}
  // camera: eye/look in coordinate golf
  punta(e,l,k=1,up){const E=V(...e),L=V(...l);this.eye.lerp(E,k);this.look.lerp(L,k);this.up.lerp(up?V(...up).normalize():new T.Vector3(0,1,0),k).normalize()}
+ rivale(k){if(this.riv)this.s.remove(this.riv.g);this.riv=k?golfista(LOOK[k]):null;if(k)this.s.add(this.riv.g)}
+ posaRiv(x,y,ang,vis){if(!this.riv)return;const g=this.riv.g;g.visible=vis;if(!vis)return;g.position.copy(V(x,y,this.c.alt(x,y)));g.rotation.y=Math.PI/2-ang;this.riv.posa(Math.sin(this.t*1.3)*.07);this.riv.testa.rotation.y=Math.sin(this.t*.5)*.25}
+ // ritratto della figura, per le scatole nei menu
+ ritratto(k,n=300){const s=new T.Scene;s.add(new T.HemisphereLight('#fff','#c9b8e8',2.4));const d=new T.DirectionalLight('#fff',2.2);d.position.set(3,4,2);s.add(d);const f=golfista(LOOK[k]);f.posa(-.1);f.g.rotation.y=-.42;s.add(f.g);const c=new T.PerspectiveCamera(24,1,.1,20);c.position.set(4.1,1.15,0);c.lookAt(0,.79,0);
+  const rt=new T.WebGLRenderTarget(n,n,{samples:4,colorSpace:T.SRGBColorSpace});this.r.setRenderTarget(rt);this.r.setClearColor(0,0);this.r.clear();this.r.render(s,c);const b=new Uint8Array(n*n*4);this.r.readRenderTargetPixels(rt,0,0,n,n,b);this.r.setRenderTarget(null);rt.dispose();
+  const v=document.createElement('canvas');v.width=v.height=n;const x=v.getContext('2d'),im=x.createImageData(n,n);for(let j=0;j<n;j++)im.data.set(b.subarray((n-1-j)*n*4,(n-j)*n*4),j*n*4);x.putImageData(im,0,0);return v.toDataURL()}
  posa(b,ang,vis,asseLato=.92){const g=this.golf.g;g.visible=vis;if(!vis)return;const sx=-Math.cos(ang),sy=Math.sin(ang),x=b.x+sx*asseLato,y=b.y+sy*asseLato;g.position.copy(V(x,y,this.c.alt(x,y)));g.rotation.y=-ang}
  disegna(dt){this.t+=dt;if(this.uT)this.uT.value=this.t;
   if(this.c){const a=this.band.geometry.attributes.position,p=this.bp;for(let i=0;i<a.count;i++){const x=p[i*3];a.array[i*3+2]=Math.sin(x*7-this.t*6)*.09*x/.8}a.needsUpdate=true;
@@ -92,19 +98,40 @@ diffuseColor.rgb=k;`)};
   this.cam.position.copy(this.eye);this.cam.up.copy(this.up);this.cam.lookAt(this.look);this.dome.position.x=this.eye.x;this.dome.position.z=this.eye.z;this.r.render(this.s,this.cam)}
 }
 
-// Golfista a testona: guarda +x, gioca verso -z (la direzione di tiro)
-function golfista(){const g=new T.Group,S=(r,c,x,y,z,sx=1,sy=1,sz=1,p=g)=>{const m=new T.Mesh(new T.SphereGeometry(r,22,16),lam(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m},K=(a,b,h,c,x,y,z,p=g)=>{const m=new T.Mesh(new T.CylinderGeometry(a,b,h,16),lam(c));m.position.set(x,y,z);p.add(m);return m};
- const pelle='#ffc59a',capo='#ff2e74',pant='#2b1150';
- for(const z of[-.19,.19]){K(.1,.085,.52,pant,0,.36,z);S(.13,'#fff',.07,.07,z,1.35,.6,.85)}
- S(.27,pant,-.02,.66,0,1,.75,1.05);const busto=new T.Group;busto.position.set(0,.68,0);busto.rotation.z=-.2;g.add(busto);
- S(.29,capo,0,.26,0,.95,1.12,1.08,busto);const fascia=K(.292,.29,.1,'#ffd21f',0,.25,0,busto);fascia.scale.set(.97,1,1.1);
- const testa=new T.Group;testa.position.set(.05,.86,0);busto.add(testa);S(.33,pelle,0,0,0,1,1,1,testa);S(.08,'#ff9f7a',.32,-.06,0,1,1,1,testa);
- for(const z of[-.12,.12]){S(.055,'#fff',.285,.05,z,.6,1.2,1,testa);S(.033,'#1d1030',.325,.04,z,.6,1.2,1,testa)}
- for(const z of[-.32,.32])S(.08,pelle,0,-.02,z,1,1,.6,testa);
- S(.325,'#5a2d18',-.06,-.03,0,.95,.95,1.03,testa);const cap=S(.372,'#fff',-.005,.04,0,1,.96,1,testa);cap.geometry=new T.SphereGeometry(.372,26,12,0,7,0,1.42);const vis=K(.25,.25,.035,capo,.27,.13,0,testa);vis.scale.set(1.05,1,.95);S(.045,capo,0,.38,0,1,1,1,testa);
- const spalle=new T.Group;spalle.position.set(.1,1.12,0);g.add(spalle);const piano=new T.Group;spalle.add(piano);const br=new T.Group;piano.add(br);
- for(const z of[-.2,.2]){const a=new T.Mesh(new T.CapsuleGeometry(.062,.42,4,10),lam(pelle));a.position.set(.02,-.25,z*.55);a.rotation.x=z*1.75;br.add(a);S(.1,capo,0,-.02,z*1.05,1,1,1,br)}
- S(.085,'#fff',.02,-.5,0,1,1.1,1,br);const asta=K(.014,.014,.82,'#dfe6ee',.02,-.88,0,br),legno=S(.1,'#ffd21f',.06,-1.3,-.02,1.15,.6,.75,br);
- // inclina il piano così la testa del bastone arriva alla palla a .92 m
- piano.rotation.z=Math.atan2(.82,1.08);
- return{g,legno,asta,posa(k){br.rotation.x=k;busto.rotation.y=k*.28;testa.rotation.y=-k*.24;spalle.position.x=.1}}}
+// Figura in vinile: testone squadrato, occhi neri a bottone, niente bocca, corpo piccolo.
+// Guarda +x e gioca verso -z (la direzione di tiro).
+const vin=c=>new T.MeshPhongMaterial({color:c,specular:'#555',shininess:46});
+function dado(a,b,c,n=3.6){const g=new T.SphereGeometry(1,40,28),p=g.attributes.position,q=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=(Math.abs(x)**n+Math.abs(y)**n+Math.abs(z)**n)**(-1/n),X=x*k,Y=y*k,Z=z*k,f=(v,s)=>Math.sign(v)*Math.abs(v)**(n-1)/s,u=new T.Vector3(f(X,a),f(Y,b),f(Z,c)).normalize();p.setXYZ(i,X*a,Y*b,Z*c);q.setXYZ(i,u.x,u.y,u.z)}return g}
+// vinile che esiste solo dove la condizione (sulle coordinate locali p) è vera: tagli netti per capelli e cappelli
+const parte=(c,cond)=>{const m=new T.MeshPhongMaterial({color:c,specular:'#444',shininess:38,side:T.DoubleSide});m.customProgramCacheKey=()=>cond;m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>\nvec3 p=vQ;if(!(${cond}))discard;`)};return m};
+export const LOOK={
+ tu:{pelle:'#ffd0a6',capelli:'#4a2414',maglia:'#ff2e74',riga:'#ffd21f',pant:'#2b1150',cap:'#ffffff',vis:'#ff2e74'},
+ pino:{pelle:'#f6bd92',capelli:'#e2a13a',maglia:'#3aa0ff',riga:'#ffffff',pant:'#f4ead2',cap:'#ffd21f',vis:'#ffd21f',lenti:0,baffi:0},
+ gina:{pelle:'#c98a5e',capelli:'#2a1410',maglia:'#8f3df0',riga:'#ffd21f',pant:'#ffffff',cap:'#ff2e74',vis:'#ff2e74',visiera:1,coda:1},
+ commenda:{pelle:'#ffc9a3',capelli:'#d9d9e2',maglia:'#123c2e',riga:'#d6b04a',pant:'#4b2a3f',cap:'#123c2e',vis:'#123c2e',coppola:1,lenti:1,baffi:1}};
+export function golfista(L){const g=new T.Group,M=(geo,c,x,y,z,p=g)=>{const m=new T.Mesh(geo,c.isMaterial?c:vin(c));m.position.set(x,y,z);p.add(m);return m},S=(r,c,x,y,z,sx=1,sy=1,sz=1,p=g)=>{const m=M(new T.SphereGeometry(r,24,16),c,x,y,z,p);m.scale.set(sx,sy,sz);return m},K=(a,b,h,c,x,y,z,p=g)=>M(new T.CylinderGeometry(a,b,h,20),c,x,y,z,p);
+ for(const z of[-.125,.125]){K(.095,.085,.24,L.pant,0,.2,z);M(dado(.15,.075,.1,3),'#ffffff',.045,.075,z)}
+ M(dado(.17,.12,.22,3),L.pant,0,.34,0);const busto=new T.Group;busto.position.set(0,.36,0);busto.rotation.z=-.1;g.add(busto);
+ M(dado(.185,.2,.235,2.8),L.maglia,0,.2,0,busto);M(dado(.189,.035,.239,2.8),L.riga,0,.17,0,busto);
+ const testa=new T.Group;testa.position.set(.03,.76,0);busto.add(testa);
+ const A=.36,B=.385,D=.46;M(dado(A,B,D),L.pelle,0,0,0,testa); // il testone
+ const nero=new T.MeshPhongMaterial({color:'#0b0710',specular:'#fff',shininess:120});
+ for(const z of[-.215,.215]){const o=S(.092,nero,A-.012,-.045,z,.34,1,1,testa);const l=S(.02,new T.MeshBasicMaterial({color:'#fff'}),A+.018,-.012,z+.03,.5,1,1,testa);
+  if(L.lenti){const a=new T.Mesh(new T.TorusGeometry(.125,.014,8,28),vin('#d6b04a'));a.rotation.y=Math.PI/2;a.position.set(A+.02,-.045,z);testa.add(a)}}
+ if(L.lenti)K(.012,.012,.18,'#d6b04a',A+.022,-.03,0,testa).rotation.x=Math.PI/2;
+ M(new T.ConeGeometry(.04,.055,3),L.pelle,A+.012,-.135,0,testa).rotation.set(0,Math.PI/2,0); // nasino
+ if(L.baffi)for(const z of[-1,1]){const b=M(new T.CapsuleGeometry(.034,.12,4,10),L.capelli,A+.015,-.2,z*.085,testa);b.rotation.x=Math.PI/2+z*.28}
+ for(const z of[-1,1])S(.075,L.pelle,-.02,-.06,z*(D-.005),1,1.1,.5,testa);
+ // capelli a caschetto: dietro e ai lati, con la basetta davanti all'orecchio
+ M(dado(A+.035,B+.03,D+.035),parte(L.capelli,'p.x<-.1?p.y>-.3:p.x<.13?p.y>.05:p.y>.2'),0,.01,0,testa);
+ if(L.coda){S(.06,L.cap,-A-.06,.1,0,1,1,1,testa);const c=M(dado(.11,.24,.13,2.6),L.capelli,-A-.16,-.1,0,testa);c.rotation.z=-.35}
+ const cs=.075,cm=k=>parte(L.cap,k);
+ if(L.coppola){const c=M(dado(A+.12,.15,D+.09,2.8),L.cap,.03,B-.02,0,testa);c.rotation.z=-.07;S(.035,L.cap,.03,B+.14,0,1,.6,1,testa)}
+ else if(L.visiera)M(dado(A+cs,B+.03,D+cs),cm('p.y>.13&&p.y<.27'),0,.02,0,testa);
+ else{M(dado(A+cs,B+cs,D+cs),cm('p.y>.14'),0,.01,0,testa);S(.045,L.vis,0,B+cs+.015,0,1,.7,1,testa)}
+ if(!L.coppola){const v=M(new T.CylinderGeometry(D*.86,D*.86,.035,36,1,false,0,Math.PI),L.vis,A+.02,.15,0,testa);v.scale.x=.62;v.rotation.z=-.1}
+ const spalle=new T.Group;spalle.position.set(.08,.72,0);g.add(spalle);const piano=new T.Group;spalle.add(piano);const br=new T.Group;piano.add(br);
+ for(const z of[-1,1]){const a=M(new T.CapsuleGeometry(.05,.2,4,12),L.pelle,.01,-.15,z*.1,br);a.rotation.x=z*.62;M(dado(.085,.095,.085,2.6),L.maglia,0,-.02,z*.19,br)}
+ S(.07,'#fff',.01,-.29,0,1,1.05,1.1,br);const asta=K(.013,.013,.72,'#e8edf2',.01,-.62,0,br),legno=M(dado(.1,.055,.07,2.5),'#ffd21f',.05,-.99,-.02,br);
+ piano.rotation.z=Math.atan2(.84,.68);
+ return{g,legno,asta,testa,posa(k){br.rotation.x=k;busto.rotation.y=k*.2;testa.rotation.y=-k*.17}}}

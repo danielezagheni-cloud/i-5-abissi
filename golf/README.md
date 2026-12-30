@@ -1,9 +1,11 @@
 # Buca Pop Lombardia
-Golf arcade da giocare con il dito. Pagina: `golf/index.html`, usa `lib/three.module.min.js` del repo.
+Golf arcade da giocare con il dito, con figure in vinile. Pagina: `golf/index.html`, usa `lib/three.module.min.js` del repo.
+Campo attuale: Golf Brianza, 18 buche.
 
-- `geo.js`: forme reali delle buche (generato da `strumenti/esporta_campi.py`)
-- `fisica.js`: terreno, volo, rotolamento, linea ideale del putt
-- `scena.js`: grafica 3D. `gioco.js`: partita, gesto, carte, menu. `dati.js`: oggetti, rarità, bonus, avversari
-- `strumenti/prova.mjs`: gioca tutte le buche seguendo i suggerimenti (`node golf/strumenti/prova.mjs`)
+- `geo.js`: forme, rilievo e dati delle buche (generato da `strumenti/esporta_campi.py`)
+- `fisica.js`: terreno, volo, rotolamento, linea ideale del putt, consigli del caddie
+- `scena.js`: grafica 3D e figure. `gioco.js`: partita, gesto, carte, menu. `dati.js`: oggetti, bonus, avversari
+- `strumenti/prova.mjs`: gioca le 18 buche seguendo i suggerimenti (`node golf/strumenti/prova.mjs`)
 
-Dati dei campi © contributori OpenStreetMap, licenza ODbL, via Overture Maps. Pendenze, parte degli alberi, numeri d'ordine e par delle buche non vengono dai dati ufficiali dei circoli.
+Fonti: forme © contributori OpenStreetMap (ODbL) via Overture Maps; rilievo Terrain Tiles (AWS Open Data); par, metri e hcp da brianzagolf.it.
+Non reali: micro-rilievo dei green (pendenza limitata al 2,4%), battitore della 14 (non mappato, messo alla distanza ufficiale), parte delle specie e altezze degli alberi.

@@ -21,13 +21,13 @@ export const MAZZE=[
 
 const CLASSI=['fairway','green','tee','bunker','water','forest','path'];
 export class Campo{
- constructor(h,seme=1){
+ constructor(h,seme=1,ril){
   this.h=h;let xs=h.line.map(p=>p[0]),ys=h.line.map(p=>p[1]);
   this.x0=Math.floor(Math.min(...xs)-140);this.y0=Math.floor(Math.min(...ys)-140);
   this.W=Math.ceil(Math.max(...xs)+140-this.x0);this.H=Math.ceil(Math.max(...ys)+140-this.y0);
   this.nx=this.W*RES;this.ny=this.H*RES;this.cov={};
   for(const k of CLASSI)this.cov[k]=this.raster(h[k]);
-  this.quote(seme);this.asta=this.trovaAsta();this.alberi=this.pianta(rng(seme*77+5));
+  this.quote(seme,ril);this.asta=this.trovaAsta();this.alberi=this.pianta(rng(seme*77+5));
  }
  raster(polys){ // copertura 0-255, due sottorighe per cella
   const {nx,ny}=this,o=new Uint8Array(nx*ny),S=2,row=new Float32Array(nx);
@@ -46,28 +46,40 @@ export class Campo{
   return((a[q]*(1-f)+a[q+1]*f)*(1-g)+(a[q+n]*(1-f)+a[q+n+1]*f)*g)/255}
  distLinea(x,y){let m=1e9;const L=this.h.line;for(let i=0;i+1<L.length;i++){const[a,b]=L[i],[c,d]=L[i+1],t=cl(((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2),0,1);m=Math.min(m,Math.hypot(x-a-t*(c-a),y-b-t*(d-b)))}return m}
  sup(x,y){if(this.distLinea(x,y)>120)return'ob';for(const k of['bunker','path','water','green','tee','fairway','forest'])if(this.at(k,x,y)>.5)return k;return'rough'}
- // Le quote reali non sono nei dati: ondulazioni inventate ma fisse per ogni buca, laghi in piano
- quote(seme){const r=rng(seme*991),f=[...Array(6)].map(()=>r()*6.28),P=2;this.P=P;
-  const gx=this.gx=Math.ceil(this.W/P)+1,gy=this.gy=Math.ceil(this.H/P)+1,z=this.z=new Float32Array(gx*gy),D=new Float32Array(gx*gy).fill(1e9),V=new Float32Array(gx*gy);
-  const h0=(x,y)=>1.0*Math.sin(x/52+f[0])*Math.cos(y/61+f[1])+.26*Math.sin(x/11+y/19+f[2])+.24*Math.sin(y/12-x/23+f[3]);
-  for(let j=0;j<gy;j++)for(let i=0;i<gx;i++)z[j*gx+i]=h0(this.x0+i*P,this.y0+j*P);
-  for(const rings of this.h.water){const o=rings[0];let A=0,s=0;for(let i=0;i<o.length;i+=2){const k=(i+2)%o.length;A+=o[i]*o[k+1]-o[k]*o[i+1];s+=h0(o[i],o[i+1])}
-   if(Math.abs(A/2)<500)continue;const m=this.raster([rings]),lv=s/(o.length/2)-.5;
-   for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const a=i*P*RES,b=j*P*RES;if(a<this.nx&&b<this.ny&&m[b*this.nx+a]>100){D[j*gx+i]=0;V[j*gx+i]=lv}}}
-  const rel=(a,b,w)=>{if(D[b]+w<D[a]){D[a]=D[b]+w;V[a]=V[b]}};
-  for(let q=0;q<2;q++){for(let j=1;j<gy;j++)for(let i=1;i<gx-1;i++){const k=j*gx+i;rel(k,k-1,2);rel(k,k-gx,2);rel(k,k-gx-1,2.83);rel(k,k-gx+1,2.83)}
-   for(let j=gy-2;j>=0;j--)for(let i=gx-2;i>0;i--){const k=j*gx+i;rel(k,k+1,2);rel(k,k+gx,2);rel(k,k+gx+1,2.83);rel(k,k+gx-1,2.83)}}
-  for(let k=0;k<z.length;k++)if(D[k]<16)z[k]+=(V[k]-z[k])*(1-ss((D[k]-1)/14))}
+ // Rilievo reale (griglia di 20 m) + piccole ondulazioni inventate; laghi in piano e green addolciti perché si possa puttare
+ quote(seme,ril){const r=rng(seme*991),f=[...Array(4)].map(()=>r()*6.28),P=2;this.P=P;
+  const gx=this.gx=Math.ceil(this.W/P)+1,gy=this.gy=Math.ceil(this.H/P)+1,N=gx*gy;let z=new Float32Array(N);
+  const[ox,oy,an]=this.h.o||[0,0,0],c=Math.cos(-an*Math.PI/180),s=Math.sin(-an*Math.PI/180);
+  const base=(x,y)=>{if(!ril)return 0;const u=cl((ox+x*c-y*s-ril.x)/ril.p,0,ril.nx-1.001),v=cl((oy+x*s+y*c-ril.y)/ril.p,0,ril.ny-1.001),i=u|0,j=v|0,a=u-i,b=v-j,k=j*ril.nx+i,q=ril.z;return(q[k]*(1-a)+q[k+1]*a)*(1-b)+(q[k+ril.nx]*(1-a)+q[k+ril.nx+1]*a)*b};
+  const onda=(x,y)=>.16*Math.sin(x/11+y/19+f[0])+.15*Math.sin(y/12-x/23+f[1]),z0=base(0,0);
+  for(let j=0;j<gy;j++)for(let i=0;i<gx;i++)z[j*gx+i]=base(this.x0+i*P,this.y0+j*P)-z0;
+  for(let q=0;q<4;q++){const o=z.slice();for(let j=1;j<gy-1;j++)for(let i=1;i<gx-1;i++){const k=j*gx+i;z[k]=(o[k]*2+o[k-1]+o[k+1]+o[k-gx]+o[k+gx])/6}} // toglie gli spigoli della griglia larga
+  const leggi=(x,y)=>{const u=cl(Math.round((x-this.x0)/P),1,gx-2),v=cl(Math.round((y-this.y0)/P),1,gy-2);return z[v*gx+u]};
+  // distanza dalla forma più vicina, con propagazione dell'indice della forma
+  const campo=(polys,min)=>{const D=new Float32Array(N).fill(1e9),V=new Int16Array(N).fill(-1),info=[];
+   polys.forEach((rings,n)=>{const o=rings[0];let A=0;for(let i=0;i<o.length;i+=2){const k=(i+2)%o.length;A+=o[i]*o[k+1]-o[k]*o[i+1]}info.push(o);if(Math.abs(A/2)<min)return;const m=this.raster([rings]);
+    for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const a=i*P*RES,b=j*P*RES;if(a<this.nx&&b<this.ny&&m[b*this.nx+a]>100){D[j*gx+i]=0;V[j*gx+i]=n}}});
+   const rel=(a,b,w)=>{if(D[b]+w<D[a]){D[a]=D[b]+w;V[a]=V[b]}};
+   for(let q=0;q<2;q++){for(let j=1;j<gy;j++)for(let i=1;i<gx-1;i++){const k=j*gx+i;rel(k,k-1,2);rel(k,k-gx,2);rel(k,k-gx-1,2.83);rel(k,k-gx+1,2.83)}
+    for(let j=gy-2;j>=0;j--)for(let i=gx-2;i>0;i--){const k=j*gx+i;rel(k,k+1,2);rel(k,k+gx,2);rel(k,k+gx+1,2.83);rel(k,k+gx-1,2.83)}}
+   return{D,V,info}};
+  // green: piano medio con pendenza reale ma non oltre il 2,4%
+  const g=campo(this.h.green,30),pl=g.info.map(o=>{let x=0,y=0,n=o.length/2;for(let i=0;i<o.length;i+=2){x+=o[i]/n;y+=o[i+1]/n}let a=(leggi(x+8,y)-leggi(x-8,y))/16,b=(leggi(x,y+8)-leggi(x,y-8))/16;const m=Math.hypot(a,b);if(m>.024){a*=.024/m;b*=.024/m}return[x,y,leggi(x,y),a,b]});
+  for(let k=0;k<N;k++){const n=g.V[k];if(n<0||g.D[k]>18)continue;const[x,y,h,a,b]=pl[n],X=this.x0+k%gx*P,Y=this.y0+(k/gx|0)*P,w=1-ss((g.D[k]-3)/15);z[k]+=(h+a*(X-x)+b*(Y-y)-z[k])*w}
+  for(let j=0;j<gy;j++)for(let i=0;i<gx;i++)z[j*gx+i]+=onda(this.x0+i*P,this.y0+j*P);
+  const l=campo(this.h.water,300),lv=l.info.map(o=>{const q=[];for(let i=0;i<o.length;i+=2)q.push(leggi(o[i],o[i+1]));q.sort((a,b)=>a-b);return q[q.length*.3|0]-.4});
+  for(let k=0;k<N;k++){const n=l.V[k],d=l.D[k];if(n<0||d>18)continue;const w=1-ss((d-1)/16);z[k]+=(lv[n]+(d?Math.min(.75,d*.16):0)-z[k])*w}
+  this.z=z}
  alt(x,y){const u=cl((x-this.x0)/this.P,0,this.gx-1.001),v=cl((y-this.y0)/this.P,0,this.gy-1.001),i=u|0,j=v|0,f=u-i,g=v-j,k=j*this.gx+i,z=this.z;
   return(z[k]*(1-f)+z[k+1]*f)*(1-g)+(z[k+this.gx]*(1-f)+z[k+this.gx+1]*f)*g}
  pend(x,y){return[(this.alt(x+1,y)-this.alt(x-1,y))/2,(this.alt(x,y+1)-this.alt(x,y-1))/2]}
  trovaAsta(){const r=this.h.green[0][0];let X=0,Y=0,b=[1e9,1e9,-1e9,-1e9];for(let i=0;i<r.length;i+=2){b=[Math.min(b[0],r[i]),Math.min(b[1],r[i+1]),Math.max(b[2],r[i]),Math.max(b[3],r[i+1])]}
   let best=-1;for(let x=b[0];x<b[2];x++)for(let y=b[1];y<b[3];y++){let m=1e9;for(let i=0;i<r.length;i+=2)m=Math.min(m,Math.hypot(r[i]-x,r[i+1]-y));if(this.sup(x,y)==='green'&&m>best){best=m;X=x;Y=y}}return{x:X,y:Y}}
  pianta(r){const o=[],P=(x,y,k)=>{if(this.at('fairway',x,y)+this.at('green',x,y)+this.at('tee',x,y)+this.at('bunker',x,y)+this.at('water',x,y)+this.at('path',x,y)>.02)return;
-   if(this.distLinea(x,y)<(k?9:14))return;for(const p of['green','bunker','tee'])for(const[a,b]of[[4,0],[-4,0],[0,4],[0,-4]])if(this.at(p,x+a,y+b)>.3)return;
+   if(this.distLinea(x,y)<(k?11:15))return;for(const p of['green','bunker','tee'])for(const[a,b]of[[4,0],[-4,0],[0,4],[0,-4]])if(this.at(p,x+a,y+b)>.3)return;
    const pioppo=r()<.22,s=.8+r()*.55;o.push({x,y,t:pioppo?1:0,h:(pioppo?15:9)*s,r:(pioppo?1.9:3.3)*s,c:r()})};
   for(const[x,y]of this.h.trees)P(x,y,1);const veri=o.length; // questi sono alberi censiti
-  for(let x=this.x0;x<this.x0+this.W;x+=7)for(let y=this.y0;y<this.y0+this.H;y+=7){const a=x+r()*5,b=y+r()*5;if(this.at('forest',a,b)>.5)P(a,b,1);else{const d=this.distLinea(a,b);if(veri<40&&r()<(d>60?.14:d>28?.05:0))P(a,b,0)}}
+  for(let x=this.x0;x<this.x0+this.W;x+=7)for(let y=this.y0;y<this.y0+this.H;y+=7){const a=x+r()*5,b=y+r()*5;if(this.at('forest',a,b)>.5)P(a,b,1);else{const d=this.distLinea(a,b);if(veri<12&&r()<(d>60?.14:d>28?.05:0))P(a,b,0)}}
   this.gr=new Map;for(const t of o){const k=(t.x>>3)+','+(t.y>>3);(this.gr.get(k)||this.gr.set(k,[]).get(k)).push(t)}return o}
  alberoIn(x,y,z){for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const t of this.gr.get(((x>>3)+i)+','+((y>>3)+j))||[]){const d=Math.hypot(t.x-x,t.y-y),q=(z-this.alt(t.x,t.y))/t.h;if(d<.3&&q<.4||q>.25&&q<1&&d<t.r*.85*Math.sin(Math.PI*cl((q-.2)/.85,0,1)))return t}}
 }
@@ -114,10 +126,14 @@ export function linea(c,b){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y),a0=Math.
 export const corsaMax=d=>cl(d*1.8,5,55);
 export function mazzaPer(d,st,lie){if(lie<.75&&d<60)return 7;for(let i=7;i>=0;i--)if(MAZZE[i].c*st.pot*lie*.98>=d*.9)return i;return 0}
 // Punto consigliato lungo il percorso: l'asta se è a tiro, altrimenti il fairway
-export function bersaglio(c,b,max){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y);const asciutto=(x,y)=>!['water','bunker'].includes(c.sup(b.x+(x-b.x)*.9,b.y+(y-b.y)*.9));if(d*.93<=max&&(d<130||asciutto(A.x,A.y)))return{x:A.x,y:A.y,asta:1};
+export function bersaglio(c,b,max){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y);const asciutto=(x,y)=>!['water','bunker'].includes(c.sup(b.x+(x-b.x)*.9,b.y+(y-b.y)*.9));const pulito=(x,y)=>{const e=Math.hypot(x-b.x,y-b.y),st={pot:max/MAZZE[0].c,eff:0,vento:0};let m=mazzaPer(e,st,1),p=e*.92/(MAZZE[m].c*st.pot);const s=lancia(c,b,{mazza:m,potenza:Math.min(1,p),ang:Math.atan2(x-b.x,y-b.y),lie:1,st});for(let i=0;i<3000&&s.m!=='stop';i++){const v=passo(c,s,false);if(v==='albero')return false;if(v)break}return true};
+ if(d*.93<=max&&(d<130||asciutto(A.x,A.y))&&(d<60||pulito(A.x,A.y)))return{x:A.x,y:A.y,asta:1};
  // tra i colpi che atterrano in fairway e si fermano all'asciutto vince quello che avanza di più
  const L=c.h.line,avanza=(x,y)=>{let m=1e9,o=0,t=0;for(let i=0;i+1<L.length;i++){const[p,q]=L[i],[u,v]=L[i+1],n=Math.hypot(u-p,v-q),f=cl(((x-p)*(u-p)+(y-q)*(v-q))/n/n,0,1),e=Math.hypot(x-p-f*(u-p),y-q-f*(v-q));if(e<m){m=e;o=t+f*n}t+=n}return o-m*.6};
- const a0=Math.atan2(A.x-b.x,A.y-b.y);let best,bs=-1e9;
+ const a0=Math.atan2(A.x-b.x,A.y-b.y);const q=[];
  for(let k=-26;k<=26;k++)for(let r=40;r<=max+14;r+=8){const X=Math.sin(a0+k*.04),Y=Math.cos(a0+k*.04),S=f=>c.sup(b.x+X*r*f,b.y+Y*r*f);if(S(.88)!=='fairway'||['water','bunker','ob'].includes(S(1))||S(1.05)==='water')continue;
-  const v=avanza(b.x+X*r,b.y+Y*r);if(v>bs){bs=v;best={x:b.x+X*r,y:b.y+Y*r}}}
- return best||{x:A.x,y:A.y}}
+  const v=avanza(b.x+X*r,b.y+Y*r);q.push({v,x:b.x+X*r,y:b.y+Y*r})}
+ q.sort((a,b)=>b.v-a.v);let best=q[0];for(let i=0;i<q.length&&i<160;i+=4)if(pulito(q[i].x,q[i].y)){best=q[i];break}
+ return best?{x:best.x,y:best.y}:{x:A.x,y:A.y,asta:1}}
+// Potenza che porta la palla al bersaglio, contando rotolo e dislivello ma non il vento
+export function dosa(c,b,B,o){const e=Math.hypot(B.x-b.x,B.y-b.y),X=(B.x-b.x)/e,Y=(B.y-b.y)/e;let lo=.04,hi=1.02,p=1;for(let k=0;k<9;k++){p=k?(lo+hi)/2:1;const s=lancia(c,b,{...o,potenza:p,ang:Math.atan2(X,Y),lato:0,vento:[0,0]});s.tree=1;for(let i=0;i<4000&&s.m!=='stop';i++)passo(c,s,false);const d=(s.x-b.x)*X+(s.y-b.y)*Y;if(!k&&d<=e)return{p:1,manca:e-d};if(d<e)lo=p;else hi=p}return{p,manca:0}}
