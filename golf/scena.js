@@ -11,7 +11,7 @@ export class Scena{
   this.s=new T.Scene;this.cam=new T.PerspectiveCamera(52,1,.05,2600);this.s.fog=new T.Fog('#bfeef2',260,1500);
   this.s.add(new T.HemisphereLight('#f4fbff','#a9b98a',2.2));const d=new T.DirectionalLight('#fff0c8',2.2);d.position.set(-60,90,40);this.s.add(d);this.fronte=new T.DirectionalLight('#fff4e0',.35);this.fronte.position.set(20,25,90);this.s.add(this.fronte);
   this.eye=V(0,-6,3);this.look=V(0,30,0);this.up=new T.Vector3(0,1,0);this.t=0;this.gruppo=null;
-  this.palla=new T.Mesh(new T.SphereGeometry(1,20,14),lam('#fff'));this.s.add(this.palla);
+  this.palla=new T.Mesh(new T.SphereGeometry(1,20,14),lam('#fff'));this.s.add(this.palla);this.palla2=new T.Mesh(new T.SphereGeometry(1,20,14),lam('#fff'));this.s.add(this.palla2);
   this.ombra=new T.Mesh(new T.CircleGeometry(1,20).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#123018',transparent:true,opacity:.35,depthWrite:false}));this.s.add(this.ombra);
   const dot=(n,c,o=1)=>{const m=new T.InstancedMesh(new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,fog:false}),n);m.count=0;m.frustumCulled=false;this.s.add(m);return m};
   this.punti=dot(90,'#ffffff',.92);this.guida=dot(90,'#ffd21f');this.scia=dot(60,'#ffffff',.6);this.storia=[];
@@ -76,6 +76,12 @@ diffuseColor.rgb=k;`)};
   p.forEach((q,i)=>m.setColorAt(i,C(q[4]<.012?'#ffffff':q[4]<.026?'#19b5e6':'#ff2e74')));g.add(m)}
  linea(m,pts,r,alto=.05){const D=new T.Object3D;m.count=Math.min(90,pts.length);for(let i=0;i<m.count;i++){const p=pts[i],z=p[2]??this.c.alt(p[0],p[1])+alto;D.position.copy(V(p[0],p[1],z));const d=D.position.distanceTo(this.cam.position);D.scale.setScalar(Math.max(r,d*.0021));D.updateMatrix();m.setMatrixAt(i,D.matrix)}m.instanceMatrix.needsUpdate=true}
  colora(b){this.palla.material.color.set(b.col);this.scia.material.color.set(b.scia||b.col)}
+ // bandierina disegnata a terra, per ritrovare la buca nella vista dall'alto
+ bandierina(ang,k=1){if(!this.sg){const F=(p,c,h,o)=>{const s=new T.Shape;p.forEach((q,i)=>s[i?'lineTo':'moveTo'](q[0],q[1]));const m=new T.Mesh(new T.ShapeGeometry(s).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:c,depthTest:false,transparent:true}));m.renderOrder=o;m.position.y=h;return m},D=(r,c,o)=>{const m=new T.Mesh(new T.CircleGeometry(r,28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:c,depthTest:false,transparent:true}));m.renderOrder=o;return m};
+   this.sg=new T.Group;this.sg.add(D(.95,'#ffffff',20),D(.6,'#2b1150',21),F([[-.42,0],[.42,0],[.42,7.3],[-.42,7.3]],'#2b1150',0,22),F([[-.1,6.9],[5.6,4.9],[-.1,2.7]].map(([x,y])=>[x*1.12-.3,(y-4.9)*1.35+4.9]),'#2b1150',0,22),F([[.3,6.6],[4.7,4.9],[.3,3.2]],'#ffd21f',0,23));this.s.add(this.sg)}
+  this.sg.visible=ang!=null;if(ang==null)return;const a=this.c.asta;this.sg.position.copy(V(a.x,a.y,this.c.alt(a.x,a.y)+.1));this.sg.rotation.y=-ang;this.sg.scale.setScalar(k)}
+ // la palla di chi non sta tirando; senza argomenti sparisce
+ altra(x,y,col){this.p2=x==null?null:V(x,y,this.c.alt(x,y));this.palla2.visible=!!this.p2;if(this.p2)this.palla2.material.color.set(col)}
  mettiPalla(x,y,z,volo){const p=V(x,y,z),d=p.distanceTo(this.cam.position),r=Math.max(.045,d*.0052);this.palla.position.copy(p);this.palla.position.y+=r*.95;this.palla.scale.setScalar(r);const h=this.c.alt(x,y);this.ombra.position.copy(V(x+(z-h)*.15,y,h+.03));this.ombra.scale.setScalar(r*1.25);
   if(volo){this.palla.rotation.x-=.4;this.storia.unshift([x,y,z+r]);this.storia.length=Math.min(60,this.storia.length)}else this.storia=[];
   const D=new T.Object3D,m=this.scia;m.count=this.storia.length;this.storia.forEach((q,i)=>{D.position.copy(V(...q));D.scale.setScalar(Math.max(.03,D.position.distanceTo(this.cam.position)*.0042)*(1-i/60));D.updateMatrix();m.setMatrixAt(i,D.matrix)});m.instanceMatrix.needsUpdate=true}
@@ -89,8 +95,8 @@ diffuseColor.rgb=k;`)};
  ritratto(k,base,n=260){const s=new T.Scene;s.add(new T.HemisphereLight('#fff','#c9b8e8',2.4));const d=new T.DirectionalLight('#fff',2.2);d.position.set(3,4,2);s.add(d);const f=golfista(LOOK[k]);f.posa(-.1);f.g.rotation.y=-.42;s.add(f.g);if(base){const p=new T.Mesh(new T.CylinderGeometry(.42,.46,.07,40),vin(base));p.position.y=-.035;s.add(p)}const c=new T.PerspectiveCamera(24,1,.1,20);c.position.set(4.1,1.15,0);c.lookAt(0,.79,0);
   const rt=new T.WebGLRenderTarget(n,n,{samples:4,colorSpace:T.SRGBColorSpace});this.r.setRenderTarget(rt);this.r.setClearColor(0,0);this.r.clear();this.r.render(s,c);const b=new Uint8Array(n*n*4);this.r.readRenderTargetPixels(rt,0,0,n,n,b);this.r.setRenderTarget(null);rt.dispose();s.traverse(o=>o.geometry?.dispose());
   const v=document.createElement('canvas');v.width=v.height=n;const x=v.getContext('2d'),im=x.createImageData(n,n);for(let j=0;j<n;j++)im.data.set(b.subarray((n-1-j)*n*4,(n-j)*n*4),j*n*4);x.putImageData(im,0,0);return v.toDataURL()}
- posa(b,ang,vis,asseLato=.92){const g=this.golf.g,sin=this.manc&&asseLato;g.visible=vis;if(!vis)return;if(sin)asseLato=-asseLato;g.scale.z=sin?-1:1;const sx=-Math.cos(ang),sy=Math.sin(ang),x=b.x+sx*asseLato,y=b.y+sy*asseLato;g.position.copy(V(x,y,this.c.alt(x,y)));g.rotation.y=-ang+(sin?Math.PI:0)}
- disegna(dt){this.t+=dt;if(this.uT)this.uT.value=this.t;
+ posa(b,ang,vis,asseLato=.92,f=this.golf,manc=this.manc){const g=f.g,sin=manc&&asseLato;g.visible=vis;if(!vis)return;if(sin)asseLato=-asseLato;g.scale.z=sin?-1:1;const sx=-Math.cos(ang),sy=Math.sin(ang),x=b.x+sx*asseLato,y=b.y+sy*asseLato;g.position.copy(V(x,y,this.c.alt(x,y)));g.rotation.y=-ang+(sin?Math.PI:0)}
+ disegna(dt){this.t+=dt;if(this.p2){const r=Math.max(.045,this.p2.distanceTo(this.cam.position)*.0052);this.palla2.scale.setScalar(r);this.palla2.position.copy(this.p2);this.palla2.position.y+=r*.95}if(this.uT)this.uT.value=this.t;
   if(this.c){const a=this.band.geometry.attributes.position,p=this.bp;for(let i=0;i<a.count;i++){const x=p[i*3];a.array[i*3+2]=Math.sin(x*7-this.t*6)*.09*x/.8}a.needsUpdate=true;
    const d=this.asta.position.distanceTo(this.eye);this.asta.scale.setScalar(cl(d/42,1,5));
    for(const G of this.bonus){const u=G.userData;u.box.rotation.y+=dt*1.8;u.box.position.y=u.h+Math.sin(this.t*2.4)*.15*u.b.r/4}

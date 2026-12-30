@@ -137,3 +137,10 @@ export function bersaglio(c,b,max,traRami){const A=c.asta,d=Math.hypot(A.x-b.x,A
  return best?{x:best.x,y:best.y}:{x:A.x,y:A.y,asta:1}}
 // Potenza che porta la palla al bersaglio, contando rotolo e dislivello ma non il vento
 export function dosa(c,b,B,o){const e=Math.hypot(B.x-b.x,B.y-b.y),X=(B.x-b.x)/e,Y=(B.y-b.y)/e;let lo=.04,hi=1.02,p=1;for(let k=0;k<9;k++){p=k?(lo+hi)/2:1;const s=lancia(c,b,{...o,potenza:p,ang:Math.atan2(X,Y),lato:0,vento:[0,0]});s.tree=1;for(let i=0;i<4000&&s.m!=='stop';i++)passo(c,s,false);const d=(s.x-b.x)*X+(s.y-b.y)*Y;if(!k&&d<=e)return{p:1,manca:e-d};if(d<e)lo=p;else hi=p}return{p,manca:0}}
+
+// Colpo dell'avversario: stessa fisica e stessi consigli del giocatore, più un errore che dipende da quanto è bravo
+export function colpoRivale(c,b,w,e,R=Math.random){const g=()=>(R()+R()+R()-1.5)*1.15,su=c.sup(b.x,b.y),lie=SUP[su].lie,st={pot:1,eff:.8,vento:.6},d=Math.hypot(c.asta.x-b.x,c.asta.y-b.y);
+ if(su==='green'){const l=linea(c,b),C=corsaMax(d);return{mazza:8,ang:l.ang+g()*e.putt,potenza:cl(l.R/C*(1+g()*e.putt*3),.03,1.1),corsa:C,lie,st}}
+ const B=bersaglio(c,b,MAZZE[0].c*lie),o={mazza:mazzaPer(Math.hypot(B.x-b.x,B.y-b.y),st,lie),lie,st,ang:Math.atan2(B.x-b.x,B.y-b.y)+g()*e.ang,vento:w};
+ let D=dosa(c,b,B,{...o,potenza:1});while(D.manca>3&&o.mazza>0){o.mazza--;D=dosa(c,b,B,{...o,potenza:1})}
+ o.potenza=cl(D.p*(1+g()*e.forza),.04,1.05);return o}
