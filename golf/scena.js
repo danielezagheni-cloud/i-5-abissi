@@ -337,6 +337,25 @@ function kilt(L,M,S){const g=new T.CylinderGeometry(.186,.272,.215,168,6,true),a
  const c=M(new T.TorusGeometry(.2,.008,6,40),oro,.012,.358,0);c.rotation.set(Math.PI/2,.07,0);c.scale.x=.92;
  M(dado(.03,.052,.058,2.6),'#4a2c1c',.222,.29,0);M(dado(.034,.02,.062,3),oro,.219,.33,0);for(const z of[-.03,0,.03]){S(.011,oro,.253,.278,z);M(new T.ConeGeometry(.013,.045,8),'#f4ead2',.256,.25,z)}
  const p=M(new T.CapsuleGeometry(.006,.05,3,6),oro,.226,.262,.13);p.rotation.z=.25}
+// occhiali: contorno di ogni lente [verso la tempia, quota], montatura tubolare, ponte e stanghette
+const SCURI=['sole','aviatore','sport','cuori','stelle','pixel'],giro=(n,f)=>Array.from({length:n},(_,i)=>f(i/n*Math.PI*2)),LENTI={
+ lenti:giro(20,a=>[Math.cos(a)*.128,Math.sin(a)*.128]),
+ quadri:giro(28,a=>{const c=Math.cos(a),s=Math.sin(a);return[Math.sign(c)*Math.abs(c)**.42*.145,Math.sign(s)*Math.abs(s)**.42*.112]}),
+ farfalla:[[-.125,.045],[-.03,.085],[.08,.105],[.19,.15],[.165,.04],[.115,-.07],[.02,-.115],[-.08,-.095],[-.13,-.03]],
+ sole:[[-.125,.075],[-.05,.092],[.08,.1],[.158,.1],[.15,.02],[.12,-.07],[.05,-.108],[-.04,-.105],[-.105,-.06],[-.128,.01]],
+ aviatore:[[-.115,.08],[0,.098],[.12,.09],[.158,.04],[.135,-.06],[.06,-.135],[-.03,-.13],[-.1,-.065],[-.132,.02]],
+ cuori:giro(40,a=>[Math.sin(a)**3*.155,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*.0098+.012]),
+ stelle:giro(10,a=>{const r=Math.round(a/Math.PI*5)%2?.092:.182;return[Math.sin(a)*r,Math.cos(a)*r]})};
+function occhiali(t,L,testa,M,S,[A,B,D]){const vis=L.occhi&&L.occhi!=='no',col=vis?L.ocol:t==='sole'?'#17141c':'#d6b04a',m=new T.MeshStandardMaterial({color:col,roughness:.25,metalness:col==='#d6b04a'?.55:0}),le=vis?L.olen:'#17141c',scuro=SCURI.includes(t),X=A+(scuro?.042:.024),Y=-.045;
+ const tubo=(P,r,chiusa,n=40)=>M(new T.TubeGeometry(new T.CatmullRomCurve3(P.map(p=>new T.Vector3(...p)),!!chiusa,'catmullrom',t==='stelle'&&chiusa?.12:.5),n,r,8,!!chiusa),m,0,0,0,testa),vetro=c=>new T.MeshStandardMaterial({color:c,roughness:.07,metalness:.2,envMapIntensity:1.5,side:T.DoubleSide});
+ const stanga=(y,x=X,z0=.35)=>{for(const z of[-1,1])tubo([[x,y,z*z0],[.31,y+.004,z*.437],[.16,y+.008,z*.482],[-.02,y+.004,z*.488]],.012,0,20)};
+ if(t==='sport'){const v=parte(le,'p.x>.06&&p.y<.075&&p.y>-.15+.03*smoothstep(.2,.42,abs(p.z))+.085*(1.-smoothstep(.015,.085,abs(p.z)))');v.roughness=.07;v.metalness=.2;M(dado(A+.05,B+.05,D+.05),v,0,0,0,testa);M(dado(A+.06,B+.05,D+.06),parte(col,'p.x>-.06&&p.y>.045&&p.y<.095'),0,0,0,testa);return}
+ if(t==='pixel'){const q=.044,R=(y,z,w,c,x=X)=>M(new T.BoxGeometry(.03,q,w*q),c,x,y,z,testa);R(.05,0,17.5,m);for(const z of[-1,1]){[[.05-q,6],[.05-2*q,6],[.05-3*q,4],[.05-4*q,2]].forEach(([y,w])=>R(y,z*.215,w,m));const w=new T.MeshBasicMaterial({color:col==='#ffffff'?'#17141c':'#ffffff'});[[1,2],[2,1],[2,3],[3,2]].forEach(([a,b])=>M(new T.BoxGeometry(.008,q,q),w,X+.014,.05-a*q,z*.215-.11+b*q,testa))}stanga(.045,X-.01,.36);return}
+ const P=LENTI[t==='monocolo'?'lenti':t],lato=z=>{tubo(P.map(([u,y])=>[X,Y+y,z*(.215+u)]),scuro?.016:.014,1,96);if(scuro){const s=new T.Shape(new T.CatmullRomCurve3(P.map(([u,y])=>new T.Vector3(u*z,y,0)),true,'catmullrom',t==='stelle'?.12:.5).getPoints(90).map(p=>new T.Vector2(-p.x,p.y))),o=M(new T.ShapeGeometry(s),vetro(le),X-.002,Y,z*.215,testa);o.rotation.y=Math.PI/2}};
+ if(t==='monocolo'){lato(1);tubo([[X,Y-.1,.3],[A+.01,-.25,.37],[.27,-.36,.36],[.2,-.42,.24]],.006,0,24);S(.02,m,X,Y-.115,.292,1,1,1,testa);return}
+ lato(-1);lato(1);const u=.215+Math.min(...P.map(p=>p[0])),yb=t==='cuori'?.0:t==='stelle'?-.0:t==='aviatore'?-.04:-.02;
+ tubo([[X,yb-.008,-u-.012],[X+.008,yb+.014,0],[X,yb-.008,u+.012]],.013,0,16);if(t==='aviatore')tubo([[X,.036,-u-.02],[X+.004,.048,0],[X,.036,u+.02]],.01,0,16);
+ stanga(t==='farfalla'?.06:t==='sole'?.035:t==='aviatore'?.02:t==='stelle'?.012:-.02,X,.215+Math.max(...P.map(p=>p[0]))-(t==='farfalla'?.03:.006))}
 export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan().clone()}:L0.metallo?{...L0,pelle:new T.MeshStandardMaterial({color:L0.pelle,metalness:.75,roughness:.28,envMapIntensity:1.4})}:L0,g=new T.Group,M=(geo,c,x,y,z,p=g)=>{const m=new T.Mesh(geo,c.isMaterial?c:vin(c));m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=!m.material.userData.parte&&!m.material.transparent;p.add(m);return m},S=(r,c,x,y,z,sx=1,sy=1,sz=1,p=g)=>{const m=M(new T.SphereGeometry(r,24,16),c,x,y,z,p);m.scale.set(sx,sy,sz);return m},K=(a,b,h,c,x,y,z,p=g)=>M(new T.CylinderGeometry(a,b,h,20),c,x,y,z,p);
  const sc=L.scarpe||'#ffffff',dec=L.riga==='#ffffff'?(L.tinta||L.maglia):L.riga,gm=L.gambe;
  for(const z of[-.125,.125]){
@@ -355,11 +374,11 @@ export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan().cl
  const testa=new T.Group;testa.position.set(.03,.76,0);busto.add(testa);
  const A=.36,B=.385,D=.46;M(dado(A,B,D),L.pelle,0,0,0,testa); // il testone
  const nero=new T.MeshStandardMaterial({color:'#0b0710',roughness:.06,envMapIntensity:1.3});
- for(const z of[-.215,.215]){const o=S(.092,nero,A-.012,-.045,z,.34,1,1,testa);const l=S(.02,new T.MeshBasicMaterial({color:'#fff'}),A+.018,-.012,z+.03,.5,1,1,testa);
-  if(L.lenti){const a=new T.Mesh(new T.TorusGeometry(.125,.014,8,28),vin('#d6b04a'));a.rotation.y=Math.PI/2;a.position.set(A+.02,-.045,z);testa.add(a)}}
- if(!L.sole&&!L.robot&&!L.terzo&&!L.fascia&&!L.mascherina&&(!L.cap||L.lana))for(const z of[-.215,.215]){const b=M(new T.CapsuleGeometry(.017,.1,4,8),L.capelli,A-.006,.082,z,testa);b.rotation.x=Math.PI/2+Math.sign(z)*.14}
+ for(const z of[-.215,.215]){const o=S(.092,nero,A-.012,-.045,z,.34,1,1,testa);const l=S(.02,new T.MeshBasicMaterial({color:'#fff'}),A+.018,-.012,z+.03,.5,1,1,testa);}
+ const oc=L.occhi&&L.occhi!=='no'?L.occhi:L.lenti?'lenti':L.sole?'sole':0;
+ if(!SCURI.includes(oc)&&!L.robot&&!L.terzo&&!L.fascia&&!L.mascherina&&(!L.cap||L.lana))for(const z of[-.215,.215]){const b=M(new T.CapsuleGeometry(.017,.1,4,8),L.capelli,A-.006,.082,z,testa);b.rotation.x=Math.PI/2+Math.sign(z)*.14}
  if(fe)for(const z of[-1,1])for(let i=0;i<3;i++){const b=M(new T.CapsuleGeometry(.008,.036,3,6),'#0b0710',A+.006,.03-i*.026,z*(.27+i*.021),testa);b.rotation.x=z*(.55+i*.35)} // ciglia
- if(L.lenti)K(.012,.012,.18,'#d6b04a',A+.022,-.03,0,testa).rotation.x=Math.PI/2;
+ if(oc)occhiali(oc,L,testa,M,S,[A,B,D]);
  M(new T.ConeGeometry(.04,.055,3),L.pelle,A+.012,-.135,0,testa).rotation.set(0,Math.PI/2,0); // nasino
  peli(L,testa,M,S,[A,B,D]);
  for(const z of[-1,1])S(.075,L.pelle,-.02,-.06,z*(D-.005),1,1.1,.5,testa);
@@ -393,7 +412,6 @@ export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan().cl
   for(let i=0;i<5;i++)S(.1-i*.017,L.cappuccio,-.2-i*.075,.02+i*i*.012,0,1,1,1,busto)}
  if(L.lungo){M(dado(.13,.33,D*.86,2.6),L.capelli,-A-.02,-.2,0,testa);if(!L.cap)M(dado(A+.05,.13,D+.05,2.8),L.capelli,-.02,B-.04,0,testa)}
  if(L.ciuffo&&(!L.cap||L.visiera)){const c=M(dado(.3,.12,D*.82,2.4),L.capelli,.1,B+.02,.03,testa);c.rotation.z=.12;c.rotation.x=.08}
- if(L.sole){for(const z of[-.215,.215])M(dado(.03,.1,.17,3),nero,A+.045,-.03,z,testa);M(dado(.02,.018,.1),nero,A+.045,.02,0,testa)}
  if(L.corona){const o=new T.MeshPhongMaterial({color:'#ffc400',specular:'#fff',shininess:90});M(new T.CylinderGeometry(.2,.17,.09,20,1,true),(o.side=T.DoubleSide,o),0,B+.09,0,testa);for(let i=0;i<7;i++){const a=i/7*6.283;M(new T.ConeGeometry(.05,.13,8),o,Math.cos(a)*.185,B+.18,Math.sin(a)*.185,testa)}}
  if(L.alloro)for(const z of[-1,1])for(let i=0;i<7;i++){const a=i/6*2.1+.35,f=M(dado(.028,.05,.085,2.2),new T.MeshPhongMaterial({color:'#ffb800',specular:'#fff',shininess:90}),Math.cos(a)*(A+.06),.2+i%2*.05,z*Math.sin(a)*(D+.05),testa);f.rotation.y=z*(a+.5);f.rotation.x=.4}
  if(L.stella){const s=new T.Shape;for(let i=0;i<10;i++){const a=i/10*6.283+Math.PI/2,k=i%2?.03:.07;s[i?'lineTo':'moveTo'](Math.cos(a)*k,Math.sin(a)*k)}const m=M(new T.ShapeGeometry(s),new T.MeshBasicMaterial({color:'#ffd21f',side:T.DoubleSide}),.2,.28,.0,busto);m.rotation.y=Math.PI/2}
