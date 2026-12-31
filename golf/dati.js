@@ -69,8 +69,15 @@ export const OGG=[
  {id:'u5',t:'putter',r:'e',n:'Spider',tipo:'spider',col:'#e4261c',pre:85,gui:55,buc:50},
  {id:'u6',t:'putter',r:'l',n:'Astronave',tipo:'astronave',col:'#ffc21a',pre:95,gui:100,buc:90}];
 export const TIPI=[['mazze','Teste'],['asta','Shaft'],['grip','Grip'],['putter','Putter'],['palla','Palle'],['sacca','Sacche']];
-// guardaroba del proprio personaggio: sezioni, voci e valori
-export const SEZ=[['Viso',['sesso','pelle','taglio','capelli','baffi','basette','barba','bcol','occhi','ocol','olen']],['Testa',['testa','cap','capmot','cap2','vforma','visc','logo','lcol']],['Sopra',['sopra','maglia','mot','riga']],['Sotto',['gambe','pant','kcol','calze','forma','scarpe']],['Mani',['guanti','gcol','mano','segna','scol']],['Festa',['esulta']]];
+// guardaroba del proprio personaggio: sezione, icona, gruppi (sottomenu) e voci di ogni gruppo
+export const SEZ=[
+ ['Viso','viso',[['Persona',['sesso']],['Pelle',['pelle']],['Capelli',['taglio','capelli']],['Occhiali',['occhi','ocol','olen']]]],
+ ['Barba','barba',[['Barba',['barba','bcol']],['Baffi',['baffi','bcol']],['Basette',['basette','bcol']]]],
+ ['Testa','cappello',[['Copricapo',['testa','cap']],['Fantasia',['capmot','cap2']],['Visiera',['vforma','visc']],['Stemma',['logo','lcol']]]],
+ ['Sopra','maglia',[['Capo',['sopra','maglia']],['Fantasia',['mot']],['Dettagli',['riga']]]],
+ ['Sotto','pantaloni',[['Taglio',['gambe','pant','kcol']],['Calze',['calze']],['Scarpe',['forma','scarpe']]]],
+ ['Mani','guanto',[['Guanti',['guanti','gcol']],['Segna pallina',['segna','scol']],['Mano',['mano']]]],
+ ['Festa','festa',[['Esultanza',['esulta']]]]];
 export const STILE={
  sesso:['Personaggio',{maschio:'Maschio',femmina:'Femmina'}],
  pelle:['Colore della pelle',['#ffe6d2','#ffd0a6','#f0b88a','#d9a470','#c08552','#a9704a','#7a4a30','#4d2d1e']],
@@ -156,3 +163,11 @@ export const ORE={giorno:{n:'Mezzogiorno',p:46},alba:{n:'Alba',p:27},tramonto:{n
 // danè: moneta di gioco. Si guadagna solo giocando le sfide e si spende in carte
 export const DANE={inizio:100,vinta:100,persa:40,amici:30,campo:[1,1.5,2],colpo:{1:0,0:5,[-1]:25,[-2]:60,[-3]:120},asso:150,carta:{c:50,r:110,e:260,l:600}};
 export const PACCHI=[{n:'Bustina',d:'1 carta a caso',q:1,p:60},{n:'Pacchetto',d:'3 carte a caso',q:3,p:150},{n:'Pacchetto d’oro',d:'3 carte, almeno una epica o leggendaria',q:3,p:400,oro:1}];
+// icone dei menu, tratto su griglia 24
+const TRATTI={bandiera:'M6 21V3l12 4-12 4M3 21h7',persona:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-5 3.5-7 8-7s8 2 8 7',sacca:'M7 8h10v13H7zM9 8V3M12 8V2M15 8V4M7 14h10',negozio:'M4 9h16l-1 12H5zM8 9V7a4 4 0 0 1 8 0v2',
+ coppa:'M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6',putt:'M15 3 9 17M5 17h8v3H7a2 2 0 0 1-2-3M19 18a1.6 1.6 0 1 0 .1 0',mirino:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 12h.01',allena:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+ mappa:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',sfida:'M8 10a3.5 3.5 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2 20c0-4 2.500-6 6-6s6 2 6 6M15 3.500a3.500 3.500 0 0 1 0 6.500M17 14c3 .5 5 2.500 5 6',cielo:'M8 9a4 4 0 1 1 7-2M8 1v1M2 7h1M4 3l1 1M7 20h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.500 1A3.600 3.600 0 0 0 7 20',luna:'M20 14A8.500 8.500 0 0 1 10 4a8.500 8.500 0 1 0 10 10',
+ pennello:'M20 3 10 13M8 12c-4 0-3 5-6 7 4 2 9 1 9-3.500A3.500 3.500 0 0 0 8 12',qualita:'M5 21v-7M12 21V4M19 21v-11',stella:'M12 3l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200 6.400 20.300l1.200-6.300L3 9.600l6.300-.8z',ingranaggio:'M4 7h9M19 7h1M4 17h1M11 17h9M16 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M8 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
+ suono:'M4 9v6h4l5 4V5L8 9zM16 9q3 3 0 6M19 6q5 6 0 12',muto:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',schermo:'M3 4h18v12H3zM8 21h8M12 16v5',aiuto:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.500c-1 .5-1 1-1 2M12 17h.01',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 11v5M12 8h.01',dado:'M4 4h16v16H4zM8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01',indietro:'M15 4 7 12l8 8',avanti:'M9 5l7 7-7 7',ripresa:'M7 4l12 8-12 8z',moneta:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M10 17V7h3a2.500 2.500 0 0 1 0 6h-3',
+ viso:'M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM9 11v1M15 11v1M9 16h6',barba:'M4 5v7c0 6 4 9 8 9s8-3 8-9V5M4 11c3 0 4-2 8-2s5 2 8 2M9 14h6',cappello:'M4 15a8 8 0 0 1 16 0zM12 7V5M14 15c4 0 7 1 8 3h-9',maglia:'M8 3 2 7l3 5 2-1v10h10V11l2 1 3-5-6-4c-1 3-7 3-8 0',pantaloni:'M6 3h12l1 18h-5l-2-11-2 11H5z',guanto:'M7 21v-6L4 11l2-2 2 2V5a1.500 1.500 0 0 1 3 0V3.500a1.500 1.500 0 0 1 3 0V5a1.500 1.500 0 0 1 3 0v10l-1 6z',festa:'M3 21 8 8l8 8zM14 3v3M20 4l-3 3M21 10h-3M11 5l1 2M18 14l2 1'};
+export const icona=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${TRATTI[k]}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;

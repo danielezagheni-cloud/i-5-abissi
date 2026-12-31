@@ -10,11 +10,13 @@
 </head><body>
 <canvas id="cv"></canvas>
 <main id="menu">
- <header><h1>Golf Pop</h1><button id="borsa" aria-label="Danè, apri il negozio"></button><button id="suono" class="tondo" aria-label="Suono"></button></header>
+ <header><h1>Golf Pop</h1><button id="borsa" aria-label="Danè, apri il negozio"></button><button id="ing" class="tondo" aria-label="Impostazioni"></button></header>
  <div class="vuoto"></div>
  <section id="foglio">
-  <nav><button id="tab-gioca" class="on">Gioca</button><button id="tab-pers">Giocatori</button><button id="tab-sacca">Sacca</button><button id="tab-negozio">Negozio</button></nav>
+  <div id="capo" hidden></div>
   <div id="corpo"></div>
+  <div id="piede" hidden></div>
+  <nav aria-label="Sezioni"><button id="tab-gioca"></button><button id="tab-pers"></button><button id="tab-sacca"></button><button id="tab-negozio"></button></nav>
  </section>
 </main>
 <div id="hud" hidden>
