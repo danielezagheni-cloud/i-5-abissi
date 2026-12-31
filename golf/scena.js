@@ -16,10 +16,10 @@ const tessuto=()=>{const n=512,c=document.createElement('canvas');c.width=c.heig
 export class Scena{
  constructor(cv,graf=0){
   this.r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});this.r.setPixelRatio(Math.min(devicePixelRatio||1,2));
-  this.s=new T.Scene;this.cam=new T.PerspectiveCamera(52,1,.05,2600);this.s.fog=new T.Fog('#bfeef2',260,1500);
+  this.s=new T.Scene;this.cam=new T.PerspectiveCamera(52,1,.05,2600);this.s.fog=new T.Fog('#b4dcf2',40,300);
   this.r.shadowMap.enabled=true;this.r.shadowMap.type=T.PCFSoftShadowMap;this.liv=0;this.lento=0;this.nf=0;
-  this.s.add(new T.HemisphereLight('#e6f5ff','#9dbb78',1.8));
-  const d=this.sole=new T.DirectionalLight('#fff0cf',2.9);d.castShadow=true;d.shadow.mapSize.set(2048,2048);d.shadow.bias=-.0006;d.shadow.normalBias=.012;d.shadow.radius=3;this.s.add(d,d.target);this.fuoco=V(0,0,0);this.ampio=2.6;
+  this.s.add(new T.HemisphereLight('#cfe6ff','#7fae52',1.2));
+  const d=this.sole=new T.DirectionalLight('#ffe2a8',3.7);d.castShadow=true;d.shadow.mapSize.set(2048,2048);d.shadow.bias=-.0006;d.shadow.normalBias=.012;d.shadow.radius=3;this.s.add(d,d.target);this.fuoco=V(0,0,0);this.ampio=2.6;
   this.fronte=new T.DirectionalLight('#fff4e0',.35);this.fronte.position.set(20,25,90);this.s.add(this.fronte);this.ambiente();
   this.eye=V(0,-6,3);this.look=V(0,30,0);this.up=new T.Vector3(0,1,0);this.t=0;this.gruppo=null;
   this.palla=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshStandardMaterial({color:'#fff',roughness:.3,envMapIntensity:.7,map:pelleBalla()}));this.s.add(this.palla);this.palla2=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshStandardMaterial({color:'#fff',roughness:.3,envMapIntensity:.7,map:pelleBalla()}));this.s.add(this.palla2);
@@ -32,7 +32,7 @@ export class Scena{
  dim(){const c=this.r.domElement,w=c.clientWidth||1,h=c.clientHeight||1;this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.fov=w/h<.8?58:46;this.cam.updateProjectionMatrix()}
  // piccola stanza luminosa che si riflette su vinile e metalli
  ambiente(){const s=new T.Scene,c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d'),L=x.createLinearGradient(0,0,0,128);[[0,'#8fd3f2'],[.42,'#eaf8ff'],[.5,'#fff3d2'],[.52,'#7fb65a'],[1,'#3f7a34']].forEach(q=>L.addColorStop(...q));x.fillStyle=L;x.fillRect(0,0,256,128);x.fillStyle='#fff';x.fillRect(20,14,46,20);x.fillRect(150,8,60,14);x.fillStyle='#24472c';for(let i=0;i<256;i+=9)x.fillRect(i,58-(i*7%11),7,8+(i*7%11));
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.mapping=T.EquirectangularReflectionMapping;s.background=t;const p=new T.PMREMGenerator(this.r);this.env=p.fromScene(s,.02).texture;p.dispose();t.dispose();this.s.environment=this.env;this.s.environmentIntensity=.55}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.mapping=T.EquirectangularReflectionMapping;s.background=t;const p=new T.PMREMGenerator(this.r);this.env=p.fromScene(s,.02).texture;p.dispose();t.dispose();this.s.environment=this.env;this.s.environmentIntensity=.45}
  cielo(){const c=document.createElement('canvas');c.width=2048;c.height=512;const g=c.getContext('2d'),L=g.createLinearGradient(0,0,0,512);
   [[0,'#1b9bd6'],[.45,'#58c4ea'],[.72,'#a9e4f3'],[.9,'#fdf0cf'],[1,'#fdf0cf']].forEach(q=>L.addColorStop(...q));g.fillStyle=L;g.fillRect(0,0,2048,512);const r=rng(12);
   // nuvole a cumulo: base in ombra, corpo bianco, cima illuminata
@@ -63,7 +63,7 @@ export class Scena{
   const B=240,assi=(o,n,L)=>{const q=[];for(let v=o-B;v<o;v+=12)q.push(v);for(let i=0;i<n;i++)q.push(o+i*c.P);for(let v=o+(n-1)*c.P+12;v<=o+L+B;v+=12)q.push(v);return q},xs=assi(c.x0,c.gx,c.W),ys=assi(c.y0,c.gy,c.H),nx=xs.length-1,ny=ys.length-1,pos=new Float32Array((nx+1)*(ny+1)*3),ix=[];
   for(let j=0,k=0;j<=ny;j++)for(let i=0;i<=nx;i++,k+=3){const x=xs[i],y=ys[j];pos[k]=x;pos[k+1]=c.alt(x,y);pos[k+2]=-y;if(i<nx&&j<ny){const a=j*(nx+1)+i,b=a+nx+1;ix.push(a,a+1,b,a+1,b+1,b)}}
   const geo=new T.BufferGeometry;geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();
-  this.uT=this.uT||{value:0};const M=lam('#fff');M.onBeforeCompile=s=>{Object.assign(s.uniforms,{m1:{value:m1},m2:{value:m2},m3:{value:m3},tx:{value:this.tx??=tessuto()},pin:{value:new T.Vector2(c.asta.x,c.asta.y)},o:{value:new T.Vector4(c.x0,c.y0,c.W,c.H)},uT:this.uT,...Object.fromEntries(Object.entries({cR:'#55b342',cR2:'#409a38',cF:'#8fdc46',cF2:'#6fc235',cG:'#c2f26c',cG2:'#a6e254',cS:'#ffe9b4',cS2:'#dba957',cW:'#0f8fc9',cW2:'#7fe3f2',cT:'#6acb41',cP:'#e6d3ae'}).map(([k,v])=>[k,{value:C(v)}]))});
+  this.uT=this.uT||{value:0};const M=lam('#fff');M.onBeforeCompile=s=>{Object.assign(s.uniforms,{m1:{value:m1},m2:{value:m2},m3:{value:m3},tx:{value:this.tx??=tessuto()},pin:{value:new T.Vector2(c.asta.x,c.asta.y)},o:{value:new T.Vector4(c.x0,c.y0,c.W,c.H)},uT:this.uT,...Object.fromEntries(Object.entries({cR:'#55b342',cR2:'#409a38',cF:'#8fdc46',cF2:'#6fc235',cG:'#b4e660',cG2:'#97d249',cS:'#ffe9b4',cS2:'#dba957',cW:'#0f8fc9',cW2:'#7fe3f2',cT:'#6acb41',cP:'#e6d3ae'}).map(([k,v])=>[k,{value:C(v)}]))});
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vG;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG=vec2(position.x,-position.z);');
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec2 vG;uniform sampler2D m1,m2,m3,tx;uniform vec2 pin;uniform vec4 o;uniform float uT;uniform vec3 cR,cR2,cF,cF2,cG,cG2,cS,cS2,cW,cW2,cT,cP;
@@ -82,6 +82,7 @@ k=mix(k,cP*(.94+.12*n2(vG*7.)),e(b.b));
 k*=1.-.16*smoothstep(.12,.45,a.g)*(1.-e(a.g)); // collare del green
 k=mix(k,mix(cG,cG2,smoothstep(.4,.6,abs(fract((vG.x+vG.y)/3.4)*2.-1.)))*(1.+vic*corto*.36+vic2*fB*.12)*(.97+.06*n2(vG*.7)),e(a.g));
 float verso=smoothstep(.4,.6,abs(fract((vG.x+vG.y)/3.4)*2.-1.))*2.-1.,vig=smoothstep(11.,4.5,dist);k*=1.+e(a.g)*(-.09*verso*dot(normalize(vec2(cameraPosition.x,-cameraPosition.z)-vG),vec2(.707,-.707))-.24*vig);
+k=mix(k,dot(k,vec3(.3,.59,.11))*vec3(.84,1.,.96),smoothstep(12.,70.,dist)*.3*smoothstep(.75,.4,dot(normalize(vViewPosition),normalize((viewMatrix*vec4(0,1,0,0)).xyz)))); // lontano il prato perde colore
 float lab=smoothstep(.2,.5,a.b)*(1.-smoothstep(.5,.62,a.b));k=mix(k,cR2*.62,lab*.8); // labbro del bunker
 float ras=sin((vG.x*.8+vG.y*.6+n2(vG*.6)*2.2)*13.);k=mix(k,mix(cS2,cS,smoothstep(.52,.98,a.b))*(1.+far*(n2(vG*9.)-.5)*.1+smoothstep(26.,6.,dist)*(ras*.055+fC*.16)),e(a.b));
 k*=mix(vec3(1),vec3(.42,.55,.66),sh*.92);
@@ -156,7 +157,7 @@ diffuseColor.rgb=k*1.3*(.66+.62*vL)*(.86+.28*hh.y)*mix(vec3(1),vec3(1.08,1.02,.8
  giocatore(k,manc){if(this.gk===k)return;this.gk=k;this.manc=manc;if(this.golf)this.s.remove(this.golf.g);this.figs??={};this.golf=this.figs[k]??=golfista(LOOK[k]);this.s.add(this.golf.g)}
  rifai(k,L){LOOK[k]=L;if(this.figs?.[k]){this.figs[k].g.traverse(o=>o.geometry?.dispose());if(this.gk===k){this.s.remove(this.golf.g);this.gk=null}delete this.figs[k]}}
  rivale(k){if(this.riv)this.s.remove(this.riv.g);this.riv=k?golfista(LOOK[k]):null;if(k)this.s.add(this.riv.g)}
- posaRiv(x,y,ang,vis){if(!this.riv)return;const g=this.riv.g;g.visible=vis;if(!vis)return;g.position.copy(V(x,y,this.c.alt(x,y)));g.rotation.y=Math.PI/2-ang;this.riv.posa(Math.sin(this.t*1.3)*.07);this.riv.testa.rotation.y=Math.sin(this.t*.5)*.25}
+ posaRiv(x,y,ang,vis){if(!this.riv)return;const g=this.riv.g;g.visible=vis;if(!vis)return;g.position.copy(V(x,y,this.c.alt(x,y)));this.riv.piedi.value=g.position.y;g.rotation.y=Math.PI/2-ang;this.riv.posa(Math.sin(this.t*1.3)*.07);this.riv.testa.rotation.y=Math.sin(this.t*.5)*.25}
  // ritratto della figura, per le scatole nei menu
  ritratto(k,base,n=260){const s=this.studio();const f=golfista(LOOK[k]);f.posa(-.1);f.g.rotation.y=-.42;s.add(f.g);if(base){const p=new T.Mesh(new T.CylinderGeometry(.42,.46,.07,40),vin(base));p.position.y=-.035;s.add(p)}const c=new T.PerspectiveCamera(24,1,.1,20);c.position.set(4.1,1.15,0);c.lookAt(0,.79,0);return this.foto(s,c,n)}
  studio(){const s=new T.Scene;s.environment=this.env;s.environmentIntensity=.6;s.add(new T.HemisphereLight('#fff','#c9b8e8',1.9));const d=new T.DirectionalLight('#fff6e6',2.6);d.position.set(3,4,2);s.add(d);return s}
@@ -172,7 +173,7 @@ diffuseColor.rgb=k*1.3*(.66+.62*vL)*(.86+.28*hh.y)*mix(vec3(1),vec3(1.08,1.02,.8
  foto(s,c,n){
   const rt=new T.WebGLRenderTarget(n,n,{samples:4,colorSpace:T.SRGBColorSpace});this.r.setRenderTarget(rt);this.r.setClearColor(0,0);this.r.clear();this.r.render(s,c);const b=new Uint8Array(n*n*4);this.r.readRenderTargetPixels(rt,0,0,n,n,b);this.r.setRenderTarget(null);rt.dispose();s.traverse(o=>o.geometry?.dispose());
   const v=document.createElement('canvas');v.width=v.height=n;const x=v.getContext('2d'),im=x.createImageData(n,n);for(let j=0;j<n;j++)im.data.set(b.subarray((n-1-j)*n*4,(n-j)*n*4),j*n*4);x.putImageData(im,0,0);return v.toDataURL()}
- posa(b,ang,vis,asseLato,f=this.golf,manc=this.manc){asseLato??=f.lato;const g=f.g,sin=manc&&asseLato;g.visible=vis;if(!vis)return;if(sin)asseLato=-asseLato;g.scale.z=sin?-1:1;const sx=-Math.cos(ang),sy=Math.sin(ang),x=b.x+sx*asseLato,y=b.y+sy*asseLato;g.position.copy(V(x,y,this.c.alt(x,y)));g.rotation.y=-ang+(sin?Math.PI:0);if(f.num)f.num.scale.x=sin?-1:1;this.fuoco.copy(g.position);this.semina(b.x,b.y)}
+ posa(b,ang,vis,asseLato,f=this.golf,manc=this.manc){asseLato??=f.lato;const g=f.g,sin=manc&&asseLato;g.visible=vis;if(!vis)return;if(sin)asseLato=-asseLato;g.scale.z=sin?-1:1;const sx=-Math.cos(ang),sy=Math.sin(ang),x=b.x+sx*asseLato,y=b.y+sy*asseLato;g.position.copy(V(x,y,this.c.alt(x,y)));f.piedi.value=g.position.y;g.rotation.y=-ang+(sin?Math.PI:0);if(f.num)f.num.scale.x=sin?-1:1;this.fuoco.copy(g.position);this.semina(b.x,b.y)}
  // 0 automatica, 1 alta, 2 leggera. In automatico cala solo se va davvero a scatti: i 30 fotogrammi del risparmio energetico vanno bene
  grafica(m){this.modo=m;this.livello(m===2?2:0)}
  livello(l){this.liv=l;this.nf=0;this.lento=0;const n=l?1024:2048,S=this.sole.shadow;if(S.mapSize.x!==n){S.mapSize.set(n,n);S.map?.dispose();S.map=null}this.r.setPixelRatio(Math.min(devicePixelRatio||1,[this.modo===1?3:2.25,1.75,1.4][l]));this.dim();if(this.guscio){this.guscio.count=l?5:9;this.uS.value=this.guscio.count}if(l>1&&this.erba)this.erba.count=this.fiori.count=0;else this.er=null}
@@ -185,6 +186,7 @@ diffuseColor.rgb=k*1.3*(.66+.62*vL)*(.86+.28*hh.y)*mix(vec3(1),vec3(1.08,1.02,.8
    for(const G of this.bonus){const u=G.userData;u.box.rotation.y+=dt*1.8;u.box.position.y=u.h+Math.sin(this.t*2.4)*.15*u.b.r/4}
    if(this.fr.visible){const D=new T.Object3D,P=this.fr.userData;P.forEach((q,i)=>{const f=(this.t*(.25+q[4]*14)+i*.37)%1,n=q[4]||1,o=(f-.5)*.9;D.position.copy(V(q[0]+q[2]/n*o,q[1]+q[3]/n*o,0));D.position.y=this.c.alt(q[0]+q[2]/n*o,q[1]+q[3]/n*o)+.03;D.rotation.y=-Math.atan2(q[2],q[3]);D.scale.setScalar(Math.sin(f*Math.PI)*(.7+Math.min(q[4]*12,.6))*Math.max(1,D.position.distanceTo(this.eye)*.075));D.updateMatrix();this.fr.setMatrixAt(i,D.matrix)});this.fr.instanceMatrix.needsUpdate=true}
    const h=this.c.alt(this.eye.x,-this.eye.z)+.35;if(this.eye.y<h)this.eye.y=h}
+  {const f=cl(1-this.up.y,0,1);this.s.fog.near=40+f*900;this.s.fog.far=300+f*3000} // dall'alto niente nebbia: la mappa resta nitida
   if(this.pq)this.misura();if(this.guscio)this.guscio.visible=this.liv<2&&Math.hypot(this.eye.x-this.asta.position.x,this.eye.z-this.asta.position.z)<45;
   this.cam.position.copy(this.eye);this.cam.up.copy(this.up);this.cam.lookAt(this.look);this.dome.position.x=this.eye.x;this.dome.position.z=this.eye.z;this.r.render(this.s,this.cam)}
 }
@@ -193,6 +195,8 @@ diffuseColor.rgb=k*1.3*(.66+.62*vL)*(.86+.28*hh.y)*mix(vec3(1),vec3(1.08,1.02,.8
 // Guarda +x e gioca verso -z (la direzione di tiro).
 const vin=c=>new T.MeshStandardMaterial({color:c,roughness:.36,envMapIntensity:.95});
 const dado=superdado;
+// stacco dallo sfondo: testa più chiara, piedi più scuri e un filo di luce calda sul contorno
+const stacca=(g,piedi)=>g.traverse(o=>{const m=o.material;if(!m||!(m.isMeshStandardMaterial||m.isMeshPhongMaterial)||m.userData.bordo)return;m.userData.bordo=1;const f=m.onBeforeCompile,k=m.customProgramCacheKey();m.customProgramCacheKey=()=>k+'bordo';m.onBeforeCompile=(s,r)=>{f.call(m,s,r);s.uniforms.piedi=piedi;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vAl;').replace('#include <project_vertex>','#include <project_vertex>\nvAl=(modelMatrix*vec4(transformed,1.)).y;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vAl;uniform float piedi;').replace('#include <opaque_fragment>','float al=smoothstep(0.,1.05,vAl-piedi);outgoingLight*=mix(.45,1.16,al);outgoingLight+=vec3(1.,.93,.72)*pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.2)*1.25*al;\n#include <opaque_fragment>')}});
 // vinile che esiste solo dove la condizione (sulle coordinate locali p) è vera: tagli netti per capelli e cappelli
 const parte=(c,cond)=>{const m=new T.MeshStandardMaterial({color:c,roughness:.42,side:T.DoubleSide,envMapIntensity:.9});m.userData.parte=1;m.customProgramCacheKey=()=>cond;m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>\nvec3 p=vQ;if(!(${cond}))discard;`)};return m};
 export const LOOK={
@@ -210,7 +214,7 @@ export const LOOK={
  imperatore:{pelle:'#ffd2ae',capelli:'#f6dc8c',maglia:'#ffc21a',riga:'#ffffff',pant:'#7a1022',alloro:1},
  commenda:{pelle:'#ffc9a3',capelli:'#d9d9e2',maglia:'#123c2e',riga:'#d6b04a',pant:'#4b2a3f',cap:'#123c2e',vis:'#123c2e',coppola:1,lenti:1,baffi:1}};
 let scacchi;const tartan=()=>scacchi??=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');['#ff2e74','#ffd21f','#23c4e8','#8f3df0'].forEach((k,i)=>{x.fillStyle=k;x.fillRect(i%2*32,(i>>1)*32,32,32)});const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,2);return new T.MeshPhongMaterial({map:t,specular:'#555',shininess:40})})();
-export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan()}:L0,g=new T.Group,M=(geo,c,x,y,z,p=g)=>{const m=new T.Mesh(geo,c.isMaterial?c:vin(c));m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=!m.material.userData.parte&&!m.material.transparent;p.add(m);return m},S=(r,c,x,y,z,sx=1,sy=1,sz=1,p=g)=>{const m=M(new T.SphereGeometry(r,24,16),c,x,y,z,p);m.scale.set(sx,sy,sz);return m},K=(a,b,h,c,x,y,z,p=g)=>M(new T.CylinderGeometry(a,b,h,20),c,x,y,z,p);
+export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan().clone()}:L0,g=new T.Group,M=(geo,c,x,y,z,p=g)=>{const m=new T.Mesh(geo,c.isMaterial?c:vin(c));m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=!m.material.userData.parte&&!m.material.transparent;p.add(m);return m},S=(r,c,x,y,z,sx=1,sy=1,sz=1,p=g)=>{const m=M(new T.SphereGeometry(r,24,16),c,x,y,z,p);m.scale.set(sx,sy,sz);return m},K=(a,b,h,c,x,y,z,p=g)=>M(new T.CylinderGeometry(a,b,h,20),c,x,y,z,p);
  for(const z of[-.125,.125]){K(.095,.085,.24,L.pant,0,.2,z);M(dado(.15,.075,.1,3),L.scarpe||'#ffffff',.045,.075,z)}
  M(dado(.17,.12,.22,3),L.pant,0,.34,0);const busto=new T.Group;busto.position.set(0,.36,0);busto.rotation.z=-.1;g.add(busto);
  M(dado(.185,.2,.235,2.8),L.maglia,0,.2,0,busto);M(dado(.189,.035,.239,2.8),L.riga,0,.17,0,busto);
@@ -254,4 +258,4 @@ export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan()}:L
   // cambia mazza: lunghezza dell'asta e distanza dalla palla dipendono dal tipo
   mazza(i,col){const id=i+(col.id||col.col);this.mz=i;if(id===cur)return;cur=id;club.traverse(o=>{o.geometry?.dispose()});club.clear();this.lato=[1.02,.98,.95,.92,.9,.88,.87,.86,.88][i];const dx=this.lato-.13,th=Math.atan2(dx,.62),L=Math.hypot(dx,.62);piano.rotation.z=th;
    const t=testaMazza(i,col),a=astaMazza(i,col,L);t.position.y=-L;t.rotation.z=-th;a.rotation.x=-Math.atan2(t.userData.asse,L-.3)*1;a.position.set(0,-.3*(1-Math.cos(a.rotation.x)),-.3*Math.sin(-a.rotation.x)*-0);this.num=t.userData.num||null;club.add(a,t)}};
- F.mazza(0,{col:'#ffd21f'});return F}
+ const piedi={value:0};stacca(g,piedi);F.piedi=piedi;F.mazza(0,{col:'#ffd21f'});return F}
