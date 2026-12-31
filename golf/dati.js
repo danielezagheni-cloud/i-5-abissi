@@ -70,7 +70,7 @@ export const OGG=[
  {id:'u6',t:'putter',r:'l',n:'Astronave',tipo:'astronave',col:'#ffc21a',pre:95,gui:100,buc:90}];
 export const TIPI=[['mazze','Teste'],['asta','Shaft'],['grip','Grip'],['putter','Putter'],['palla','Palle'],['sacca','Sacche']];
 // guardaroba del proprio personaggio: sezioni, voci e valori
-export const SEZ=[['Viso',['sesso','pelle','taglio','capelli','baffi','basette','barba','bcol','occhi']],['Testa',['testa','cap','capmot','cap2','vforma','visc','logo','lcol']],['Sopra',['sopra','maglia','mot','riga']],['Sotto',['gambe','pant','calze','forma','scarpe']],['Mani',['guanti','gcol','mano','segna','scol']],['Festa',['esulta']]];
+export const SEZ=[['Viso',['sesso','pelle','taglio','capelli','baffi','basette','barba','bcol','occhi']],['Testa',['testa','cap','capmot','cap2','vforma','visc','logo','lcol']],['Sopra',['sopra','maglia','mot','riga']],['Sotto',['gambe','pant','kcol','calze','forma','scarpe']],['Mani',['guanti','gcol','mano','segna','scol']],['Festa',['esulta']]];
 export const STILE={
  sesso:['Personaggio',{maschio:'Maschio',femmina:'Femmina'}],
  pelle:['Colore della pelle',['#ffe6d2','#ffd0a6','#f0b88a','#d9a470','#c08552','#a9704a','#7a4a30','#4d2d1e']],
@@ -93,8 +93,9 @@ export const STILE={
  maglia:['Colore',['#ff2e74','#ffd21f','#2f6fed','#23c4e8','#12b886','#8f3df0','#ff7a2e','#ffffff','#17141c','#d6a300']],
  mot:['Fantasia',{no:'Tinta unita',righe:'Righe',pois:'Pois',rombi:'Rombi',scozia:'Scozzese',stelle:'Stelle'}],
  riga:['Dettagli e maniche',['#ffd21f','#ffffff','#17141c','#ff2e74','#23c4e8','#9ff04a','#ff7a2e']],
- gambe:['Taglio',{lunghi:'Pantaloni lunghi',corti:'Pantaloni corti',gonna:'Gonna'}],
+ gambe:['Taglio',{lunghi:'Pantaloni lunghi',corti:'Pantaloni corti',gonna:'Gonna',kilt:'Kilt'}],
  pant:['Colore',['#2b1150','#ffffff','#17141c','#c9b48a','#1d3f8f','#7a1022','#12784f','#ff7a2e','scacchi']],
+ kcol:['Righe del tartan',['#12784f','#17141c','#1d3f8f','#ff2e74','#ffd21f','#ffffff','#8f3df0','#7a1022']],
  calze:['Calze',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed']],
  forma:['Scarpe',{sportive:'Sportive',eleganti:'Eleganti',stivaletti:'Stivaletti'}],
  scarpe:['Colore scarpe',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#8a5a3c','#12784f']],
@@ -110,7 +111,7 @@ export const LIVELLI={termica:1,due:1,berretto:2,eleganti:2,scozia:3,gilet:3,sti
  'capmot:righe':1,'capmot:pois':2,'capmot:rombi':2,piatta:2,rovescio:4,bandiera:3,iniziale:5,'baffi:manubrio':1,'basette:folte':1,'baffi:tricheco':2,'barba:piena':1,'barba:lunga':2,'barba:vichinga':3,'esulta:pugno':1,'esulta:inchino':2,'esulta:robot':3,'esulta:onda':5,'esulta:trottola':7,'esulta:aereo':9,'esulta:dj':11,'esulta:lunare':13,'esulta:chitarra':16,'colori:libero':15};
 // grado del personaggio: livello da cui comincia e nome
 export const GRADI=[[0,'Matricola'],[2,'Caddie'],[4,'Terza categoria'],[7,'Seconda categoria'],[11,'Prima categoria'],[15,'Scratch'],[22,'Pro'],[30,'Leggenda']];
-export const IO={nome:'',sesso:'maschio',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',baffi:'no',basette:'no',barba:'no',bcol:'#4a2414',occhi:'no',testa:'cappellino',cap:'#ffffff',capmot:'no',cap2:'#ffd21f',vforma:'curva',visc:'#ffd21f',logo:'no',lcol:'#ff2e74',esulta:'classica',sopra:'polo',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',gambe:'lunghi',pant:'#2b1150',calze:'#ffffff',forma:'sportive',scarpe:'#ffffff',guanti:'uno',gcol:'#ffffff',mano:'destra',segna:'moneta',scol:'#ffd21f'};
+export const IO={nome:'',sesso:'maschio',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',baffi:'no',basette:'no',barba:'no',bcol:'#4a2414',occhi:'no',testa:'cappellino',cap:'#ffffff',capmot:'no',cap2:'#ffd21f',vforma:'curva',visc:'#ffd21f',logo:'no',lcol:'#ff2e74',esulta:'classica',sopra:'polo',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',gambe:'lunghi',pant:'#2b1150',kcol:'#12784f',calze:'#ffffff',forma:'sportive',scarpe:'#ffffff',guanti:'uno',gcol:'#ffffff',mano:'destra',segna:'moneta',scol:'#ffd21f'};
 // il personaggio cresce con i punti: cinque qualità da 0 a 10, al livello 5 ognuna offre un'abilità
 export const DOTI={pot:{n:'Potenza',d:'Colpi più lunghi',ab:'drive',an:'Swing esplosivo',ad:'driver e legno 3 vanno il 7% più lunghi'},pre:{n:'Precisione',d:'La mira oscilla meno',ab:'calcolo',an:'Occhio al vento',ad:'la linea di mira conta anche il vento'},eff:{n:'Effetto',d:'La palla curva e frena di più',ab:'rimedio',an:'Tocco vellutato',ad:'rough e bunker rallentano la metà'},cal:{n:'Calma',d:'La mira si ferma prima',ab:'fermo',an:'Mano ferma',ad:'la mira trema la metà'},vis:{n:'Visione',d:'Linea gialla del putt più lunga',ab:'putt',an:'Occhio da green',ad:'la buca è più larga'}};
 // crescita lenta: un punto costa ESP di esperienza più ESPL per ogni livello già raggiunto. Le tappe danno pochi punti pieni,

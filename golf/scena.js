@@ -331,13 +331,21 @@ function peli(L,testa,M,S,[A,B,D]){const mio=/^#/.test(L.barba||''),b=mio?'corta
   if(b==='vichinga'){pende([[.33,-.27],[.36,-.36],[.32,-.45],[.2,-.53],[.0,-.56]],13,.13,.56,.17);
    for(const z of[-1,0,1]){const n=z?4:5,x=z?.29:.33,y0=z?-.44:-.5,w=z*.185;for(let i=0;i<n;i++)S(.062-i*.006,c,x+i*.004,y0-i*.066,w-z*i*.006,1,.8,1.06,testa);const y=y0-n*.066+.012,o=M(new T.TorusGeometry(.036,.015,8,20),oro,x+n*.004,y,w-z*n*.006,testa);o.rotation.x=Math.PI/2;const u=M(new T.ConeGeometry(.036,.085,10),c,x+n*.004,y-.045,w-z*n*.006,testa);u.rotation.x=Math.PI;
     if(z){const a=M(new T.TorusGeometry(.064,.014,8,20),oro,x,y0+.03,w,testa);a.rotation.x=Math.PI/2}}}}}
+// kilt: davanti liscio, pieghe sui fianchi e dietro, borsello, catenella e spilla
+function kilt(L,M,S){const g=new T.CylinderGeometry(.186,.272,.215,168,6,true),a=g.attributes.position,oro='#e9b93a';for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),t=Math.atan2(z,x),giu=.5-a.getY(i)/.215,u=((t+Math.PI)/(Math.PI*2)*28)%1,k=1+(Math.abs(t)>.95?(u<.8?u/.8:(1-u)/.2)*.1-.05:0)*(.25+giu*.75);a.setXYZ(i,x*k,a.getY(i),z*k)}g.computeVertexNormals();
+ const m=L.pant.isMaterial?L.pant.clone():stoffa({col:L.pant,col2:L.kcol||'#12784f',mot:'scozia'},7,1);m.side=T.DoubleSide;M(g,m,0,.31,0).scale.x=.88;
+ const c=M(new T.TorusGeometry(.2,.008,6,40),oro,.012,.358,0);c.rotation.set(Math.PI/2,.07,0);c.scale.x=.92;
+ M(dado(.03,.052,.058,2.6),'#4a2c1c',.222,.29,0);M(dado(.034,.02,.062,3),oro,.219,.33,0);for(const z of[-.03,0,.03]){S(.011,oro,.253,.278,z);M(new T.ConeGeometry(.013,.045,8),'#f4ead2',.256,.25,z)}
+ const p=M(new T.CapsuleGeometry(.006,.05,3,6),oro,.226,.262,.13);p.rotation.z=.25}
 export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan().clone()}:L0.metallo?{...L0,pelle:new T.MeshStandardMaterial({color:L0.pelle,metalness:.75,roughness:.28,envMapIntensity:1.4})}:L0,g=new T.Group,M=(geo,c,x,y,z,p=g)=>{const m=new T.Mesh(geo,c.isMaterial?c:vin(c));m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=!m.material.userData.parte&&!m.material.transparent;p.add(m);return m},S=(r,c,x,y,z,sx=1,sy=1,sz=1,p=g)=>{const m=M(new T.SphereGeometry(r,24,16),c,x,y,z,p);m.scale.set(sx,sy,sz);return m},K=(a,b,h,c,x,y,z,p=g)=>M(new T.CylinderGeometry(a,b,h,20),c,x,y,z,p);
  const sc=L.scarpe||'#ffffff',dec=L.riga==='#ffffff'?(L.tinta||L.maglia):L.riga,gm=L.gambe;
  for(const z of[-.125,.125]){
-  if(gm==='corti'||gm==='gonna'){K(.066,.06,.2,L.pelle,0,.2,z);K(.07,.067,.07,L.calze||'#ffffff',0,.15,z);if(gm==='corti')K(.1,.112,.13,L.pant,0,.265,z)}else K(.095,.085,.24,L.pant,0,.2,z);
+  if(gm==='kilt'){K(.066,.06,.2,L.pelle,0,.2,z);const cz=L.calze||'#ffffff',f=Math.sign(z);K(.076,.068,.1,cz,0,.14,z);K(.083,.083,.03,cz,0,.185,z);for(const q of[-.016,.016])M(new T.BoxGeometry(.02,.055,.012),dec,q,.148,z+f*.078).rotation.z=q*8}
+  else if(gm==='corti'||gm==='gonna'){K(.066,.06,.2,L.pelle,0,.2,z);K(.07,.067,.07,L.calze||'#ffffff',0,.15,z);if(gm==='corti')K(.1,.112,.13,L.pant,0,.265,z)}else K(.095,.085,.24,L.pant,0,.2,z);
   if(L.forma==='eleganti'){M(dado(.165,.058,.088,2.7),sc,.055,.078,z);M(dado(.07,.05,.082,2.6),'#17121f',.155,.074,z);M(dado(.17,.014,.092,3),'#3a2416',.055,.02,z);M(dado(.05,.022,.08,3),'#17121f',-.07,.016,z);for(let i=0;i<3;i++)M(new T.BoxGeometry(.007,.007,.05),'#f2ead8',.045+i*.022,.134-i*.007,z)}
   else if(L.forma==='stivaletti'){M(dado(.15,.075,.1,3),sc,.045,.075,z);K(.1,.1,.13,sc,-.01,.17,z);const o=M(new T.TorusGeometry(.095,.028,8,20),'#f7f1e6',-.01,.235,z);o.rotation.x=Math.PI/2;M(dado(.16,.026,.108,3.4),'#2a2230',.046,.022,z);for(let i=0;i<3;i++)M(new T.BoxGeometry(.009,.009,.08),dec,.082,.15+i*.03,z)}
   else{M(dado(.15,.075,.1,3),sc,.045,.075,z);M(dado(.158,.022,.106,3.2),dec,.046,.022,z);for(const q of[-1,1]){const b=M(new T.BoxGeometry(.075,.02,.006),dec,.03,.082,z+q*.0985);b.rotation.z=.5}for(let i=0;i<3;i++)M(new T.BoxGeometry(.008,.008,.07),'#b9c2cc',.075+i*.028,.146-i*.011,z)}}
+ if(gm==='kilt')kilt(L,M,S);
  if(gm==='gonna'){const o=M(new T.CylinderGeometry(.185,.285,.21,28,1,true),(()=>{const m=(L.pant.isMaterial?L.pant:vin(L.pant)).clone();m.side=T.DoubleSide;return m})(),0,.31,0);o.scale.x=.86}
  M(dado(.17,.12,.22,3),L.pant,0,.34,0);const busto=new T.Group;busto.position.set(0,.36,0);busto.rotation.z=-.1;g.add(busto);
  const fe=L.sesso==='femmina',bz=fe?.212:.235,manica=L.sopra==='termica'?L.maglia:L.sopra==='gilet'?L.riga:L.pelle;M(dado(fe?.175:.185,.2,bz,2.8),L.maglia,0,.2,0,busto);
