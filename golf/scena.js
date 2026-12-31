@@ -81,6 +81,7 @@ k=mix(k,cT*(.93+.13*smoothstep(.4,.6,abs(fract(vG.x/2.4)*2.-1.)))*(1.+vic2*corto
 k=mix(k,cP*(.94+.12*n2(vG*7.)),e(b.b));
 k*=1.-.16*smoothstep(.12,.45,a.g)*(1.-e(a.g)); // collare del green
 k=mix(k,mix(cG,cG2,smoothstep(.4,.6,abs(fract((vG.x+vG.y)/3.4)*2.-1.)))*(1.+vic*corto*.36+vic2*fB*.12)*(.97+.06*n2(vG*.7)),e(a.g));
+float verso=smoothstep(.4,.6,abs(fract((vG.x+vG.y)/3.4)*2.-1.))*2.-1.,vig=smoothstep(11.,4.5,dist);k*=1.+e(a.g)*(-.09*verso*dot(normalize(vec2(cameraPosition.x,-cameraPosition.z)-vG),vec2(.707,-.707))-.24*vig);
 float lab=smoothstep(.2,.5,a.b)*(1.-smoothstep(.5,.62,a.b));k=mix(k,cR2*.62,lab*.8); // labbro del bunker
 float ras=sin((vG.x*.8+vG.y*.6+n2(vG*.6)*2.2)*13.);k=mix(k,mix(cS2,cS,smoothstep(.52,.98,a.b))*(1.+far*(n2(vG*9.)-.5)*.1+smoothstep(26.,6.,dist)*(ras*.055+fC*.16)),e(a.b));
 k*=mix(vec3(1),vec3(.42,.55,.66),sh*.92);
@@ -88,6 +89,14 @@ k*=mix(vec3(1),vec3(.42,.55,.66),sh*.92);
 float acq=e(b.r)*(1.-e(b.b));if(acq>0.){vec2 q=vG*.55;float w1=n2(q+uT*.4),w2=n2(q*1.9-uT*.55),w3=n2(vG*3.1+vec2(uT*.9,-uT*.6));float gz=1.-abs(normalize(vViewPosition).z*0.+dot(normalize(vViewPosition),normalize((viewMatrix*vec4(0,1,0,0)).xyz)));
 vec3 wc=mix(cW*.82,cW,w1);wc=mix(wc,vec3(.42,.78,.93),pow(gz,3.)*(.55+.35*w2));wc=mix(wc,cW2,smoothstep(1.22,1.34,w1+w2)*.5*far);wc+=smoothstep(.86,.97,w3*.55+w2*.5)*far*.55;wc=mix(cW2*1.02,wc,smoothstep(.5,.95,b.r));wc*=mix(vec3(1),vec3(.62,.72,.78),sh);k=mix(k,wc,acq);}
 diffuseColor.rgb=k;`)};
+  // erba del green: strati sottili sopra le stesse maglie del terreno, forati a forma di fili
+  const LS=9,G2=lam('#fff');G2.onBeforeCompile=s=>{M.onBeforeCompile(s);s.uniforms.uS=this.uS??={value:LS};s.vertexShader=s.vertexShader.replace('varying vec2 vG;','varying vec2 vG;varying float vL;uniform float uS;').replace('vG=vec2(position.x,-position.z);','vG=vec2(position.x,-position.z);vL=(float(gl_InstanceID)+.6)/uS;transformed.y+=vL*.017;');
+   s.fragmentShader=s.fragmentShader.replace('varying vec2 vG;','varying vec2 vG;varying float vL;').replace('diffuseColor.rgb=k;',`if(vig<=0.||a.g<.5||distance(vG,pin)<.118)discard;
+vec2 q=(vG+verso*vec2(.707,-.707)*vL*vL*.014+vec2(sin(uT*1.7+vG.x*1.3+vG.y),0.)*vL*vL*.0018)*82.,id=floor(q);vec2 hh=fract(sin(vec2(dot(id,vec2(12.99,78.23)),dot(id,vec2(39.35,11.14))))*vec2(4375.5,2718.3));
+float alto=(.45+.55*hh.x)*vig;if(vL>alto||length(fract(q)-.5-(hh-.5)*.35)>.56*(1.-vL/alto)+.08)discard;
+diffuseColor.rgb=k*1.3*(.66+.62*vL)*(.86+.28*hh.y)*mix(vec3(1),vec3(1.08,1.02,.8),step(.86,hh.y));`)};
+  {const ix=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=xs[i],y=ys[j],w=xs[i+1]-x,h=ys[j+1]-y;if(Math.hypot(x-c.asta.x,y-c.asta.y)>45)continue;let si=0;for(let u=0;u<=4&&!si;u++)for(let v=0;v<=4;v++)if(c.at('green',x+w*u/4,y+h*v/4)>.3){si=1;break}if(si){const a=j*(nx+1)+i,b=a+nx+1;ix.push(a,a+1,b,a+1,b+1,b)}}
+   const e=new T.BufferGeometry;e.setAttribute('position',geo.attributes.position);e.setAttribute('normal',geo.attributes.normal);e.setIndex(ix);const m=this.guscio=new T.InstancedMesh(e,G2,LS),I=new T.Matrix4;for(let i=0;i<LS;i++)m.setMatrixAt(i,I);m.frustumCulled=false;m.receiveShadow=true;m.count=this.liv?5:LS;(this.uS??={value:LS}).value=m.count;g.add(m)}
   const suolo=new T.Mesh(geo,M);suolo.receiveShadow=true;g.add(suolo);this.prato(g);
   this.alberi(g,c);
   const A=c.asta,z=c.alt(A.x,A.y),f=this.asta=new T.Group;const pole=new T.Mesh(new T.CylinderGeometry(.022,.022,2.3,8).translate(0,1.15,0),lam('#fff'));pole.castShadow=true;
@@ -126,17 +135,21 @@ diffuseColor.rgb=k;`)};
  linea(m,pts,r,alto=.05){const D=new T.Object3D;m.count=Math.min(90,pts.length);for(let i=0;i<m.count;i++){const p=pts[i],z=p[2]??this.c.alt(p[0],p[1])+alto;D.position.copy(V(p[0],p[1],z));const d=D.position.distanceTo(this.cam.position);D.scale.setScalar(Math.max(r,d*.0021));D.updateMatrix();m.setMatrixAt(i,D.matrix)}m.instanceMatrix.needsUpdate=true}
  colora(b){const m=this.palla.material,t=b.mot?motivo(b.mot,b.col,b.col2,6,3):pelleBalla();if(m.map!==t)m.map=t;m.color.set(b.mot?'#fff':b.col);this.scia.material.color.set(b.scia||b.col)}
  // ultimo istante del putt: la palla scende nella buca
- cade(u){const a=this.c.asta,r=.05,z=this.c.alt(a.x,a.y),t=u*.5,h=Math.max(-.16,r*1.04-4.9*t*t*1.4),q=V(a.x,a.y,z+h);this.palla.scale.setScalar(r);const e=.16+u*.5;this.palla.position.x+=(q.x-this.palla.position.x)*e;this.palla.position.z+=(q.z-this.palla.position.z)*e;this.palla.position.y=q.y+(h<=-.16?Math.abs(Math.sin(u*14))*.03*(1-u):0);this.ombra.scale.setScalar(.001);this.palla.visible=true}
+ cade(u){this.pq=null;const a=this.c.asta,r=.05,z=this.c.alt(a.x,a.y),t=u*.5,h=Math.max(-.16,r*1.04-4.9*t*t*1.4),q=V(a.x,a.y,z+h);this.palla.scale.setScalar(r);const e=.16+u*.5;this.palla.position.x+=(q.x-this.palla.position.x)*e;this.palla.position.z+=(q.z-this.palla.position.z)*e;this.palla.position.y=q.y+(h<=-.16?Math.abs(Math.sin(u*14))*.03*(1-u):0);this.ombra.scale.setScalar(.001);this.palla.visible=true}
  // bandierina disegnata a terra, per ritrovare la buca nella vista dall'alto
  bandierina(ang,k=1){if(!this.sg){const F=(p,c,h,o)=>{const s=new T.Shape;p.forEach((q,i)=>s[i?'lineTo':'moveTo'](q[0],q[1]));const m=new T.Mesh(new T.ShapeGeometry(s).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:c,depthTest:false,transparent:true}));m.renderOrder=o;m.position.y=h;return m},D=(r,c,o)=>{const m=new T.Mesh(new T.CircleGeometry(r,28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:c,depthTest:false,transparent:true}));m.renderOrder=o;return m};
    this.sg=new T.Group;this.sg.add(D(.95,'#ffffff',20),D(.6,'#2b1150',21),F([[-.42,0],[.42,0],[.42,7.3],[-.42,7.3]],'#2b1150',0,22),F([[-.1,6.9],[5.6,4.9],[-.1,2.7]].map(([x,y])=>[x*1.12-.3,(y-4.9)*1.35+4.9]),'#2b1150',0,22),F([[.3,6.6],[4.7,4.9],[.3,3.2]],'#ffd21f',0,23));this.s.add(this.sg)}
   this.sg.visible=ang!=null;if(ang==null)return;const a=this.c.asta;this.sg.position.copy(V(a.x,a.y,this.c.alt(a.x,a.y)+.1));this.sg.rotation.y=-ang;this.sg.scale.setScalar(k)}
  // la palla di chi non sta tirando; senza argomenti sparisce
  altra(x,y,col){this.p2=x==null?null:V(x,y,this.c.alt(x,y));this.palla2.visible=!!this.p2;if(this.p2)this.palla2.material.color.set(col)}
- mettiPalla(x,y,z,volo){this.palla.visible=true;const p=V(x,y,z),d=p.distanceTo(this.cam.position),r=Math.max(.05,d*.0052);this.palla.position.copy(p);this.palla.position.y+=r*1.04;this.palla.scale.setScalar(r);const h=this.c.alt(x,y);this.ombra.position.copy(V(x+(z-h)*.15,y,h+.03));this.ombra.scale.setScalar(r*1.25);
+ mettiPalla(x,y,z,volo){this.palla.visible=true;const p=V(x,y,z),h=this.c.alt(x,y);this.pq={p,om:1,max:volo===undefined?.075:.45};this.ombra.position.copy(V(x+(z-h)*.15,y,h+.03));const r=this.misura();
   // la palla gira su se stessa di quanto avanza, attorno all'asse perpendicolare al moto
   if(volo){const q=this.prec;if(q){const dx=p.x-q.x,dz=p.z-q.z,l=Math.hypot(dx,dz);if(l>1e-5&&l<3)this.palla.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(dz/l,0,-dx/l),Math.min(l/r,.9)))}this.prec=p;const u=this.storia[0];if(!u||Math.hypot(u[0]-x,u[1]-y)>(z-h>.2?.0:.16))this.storia.unshift([x,y,z+r]);this.storia.length=Math.min(60,this.storia.length)}else{this.storia=[];this.prec=null}
   const D=new T.Object3D,m=this.scia;m.count=this.storia.length;this.storia.forEach((q,i)=>{D.position.copy(V(...q));D.scale.setScalar(Math.max(.03,D.position.distanceTo(this.cam.position)*.0042)*(1-i/60)*(this.rotola?.38:1));D.updateMatrix();m.setMatrixAt(i,D.matrix)});m.instanceMatrix.needsUpdate=true}
+ // da lontano la palla si ingrandisce per restare visibile; vicino a una figura no, altrimenti sembra gigante
+ raggio(p,max){return cl(p.distanceTo(this.eye)*.0052,.05,this.up.y<.5?9:max)}
+ misura(){const q=this.pq,r=this.raggio(q.p,q.max);this.palla.position.copy(q.p);this.palla.position.y+=r*1.04;this.palla.scale.setScalar(r);this.ombra.scale.setScalar(q.om?r*1.25:.001);return r}
+ viaPalla(){this.pq=null;this.palla.scale.setScalar(.001);this.ombra.scale.setScalar(.001)}
  mira(x,y,z,r){this.segno.visible=this.anello.visible=x!=null;if(x!=null){const p=V(x,y,z+.15);this.anello.position.copy(p);this.anello.scale.setScalar(Math.max(r,p.distanceTo(this.cam.position)*.022));this.segno.position.copy(p);this.segno.scale.setScalar(Math.max(.5,p.distanceTo(this.cam.position)*.022)*(1+.12*Math.sin(this.t*6)));this.segno.rotation.y=this.t*2}}
  // camera: eye/look in coordinate golf
  punta(e,l,k=1,up){const E=V(...e),L=V(...l);this.eye.lerp(E,k);this.look.lerp(L,k);this.up.lerp(up?V(...up).normalize():new T.Vector3(0,1,0),k).normalize()}
@@ -162,16 +175,17 @@ diffuseColor.rgb=k;`)};
  posa(b,ang,vis,asseLato,f=this.golf,manc=this.manc){asseLato??=f.lato;const g=f.g,sin=manc&&asseLato;g.visible=vis;if(!vis)return;if(sin)asseLato=-asseLato;g.scale.z=sin?-1:1;const sx=-Math.cos(ang),sy=Math.sin(ang),x=b.x+sx*asseLato,y=b.y+sy*asseLato;g.position.copy(V(x,y,this.c.alt(x,y)));g.rotation.y=-ang+(sin?Math.PI:0);if(f.num)f.num.scale.x=sin?-1:1;this.fuoco.copy(g.position);this.semina(b.x,b.y)}
  // 0 automatica, 1 alta, 2 leggera. In automatico cala solo se va davvero a scatti: i 30 fotogrammi del risparmio energetico vanno bene
  grafica(m){this.modo=m;this.livello(m===2?2:0)}
- livello(l){this.liv=l;this.nf=0;this.lento=0;const n=l?1024:2048,S=this.sole.shadow;if(S.mapSize.x!==n){S.mapSize.set(n,n);S.map?.dispose();S.map=null}this.r.setPixelRatio(Math.min(devicePixelRatio||1,[this.modo===1?3:2.25,1.75,1.4][l]));this.dim();if(l>1&&this.erba)this.erba.count=this.fiori.count=0;else this.er=null}
+ livello(l){this.liv=l;this.nf=0;this.lento=0;const n=l?1024:2048,S=this.sole.shadow;if(S.mapSize.x!==n){S.mapSize.set(n,n);S.map?.dispose();S.map=null}this.r.setPixelRatio(Math.min(devicePixelRatio||1,[this.modo===1?3:2.25,1.75,1.4][l]));this.dim();if(this.guscio){this.guscio.count=l?5:9;this.uS.value=this.guscio.count}if(l>1&&this.erba)this.erba.count=this.fiori.count=0;else this.er=null}
  qualita(dt){if(this.modo||this.liv>1)return;this.nf++;this.lento=this.lento*.97+dt*.03;if(this.nf>240&&this.lento>.043)this.livello(this.liv+1)}
  // sacca appoggiata vicino a chi tira
  borsa(p,ang,o){const id=o&&o.col+o.mot;if(o&&this.bcol!==id){if(this.bs)this.s.remove(this.bs);this.bs=sacca(o);this.bcol=id;this.s.add(this.bs)}if(!this.bs)return;this.bs.visible=!!p;if(!p)return;const X=Math.sin(ang),Y=Math.cos(ang),x=p.x+Y*1.3+X*2.6,y=p.y-X*1.3+Y*2.6;this.bs.position.copy(V(x,y,this.c.alt(x,y)));this.bs.rotation.y=-ang+2.4;this.bs.visible=!['water','bunker'].includes(this.c.sup(x,y))}
- disegna(dt){this.t+=dt;this.qualita(dt);{const L=this.sole,A=this.ampio,c=L.shadow.camera;if(c.right!==A){c.left=c.bottom=-A;c.right=c.top=A;c.near=1;c.far=60;c.updateProjectionMatrix()}L.target.position.copy(this.fuoco);L.position.copy(this.fuoco).addScaledVector(SOLE,30)}if(this.p2){const r=Math.max(.05,this.p2.distanceTo(this.cam.position)*.0052);this.palla2.scale.setScalar(r);this.palla2.position.copy(this.p2);this.palla2.position.y+=r*1.04}if(this.uT)this.uT.value=this.t;this.anima?.(this.t);
+ disegna(dt){this.t+=dt;this.qualita(dt);{const L=this.sole,A=this.ampio,c=L.shadow.camera;if(c.right!==A){c.left=c.bottom=-A;c.right=c.top=A;c.near=1;c.far=60;c.updateProjectionMatrix()}L.target.position.copy(this.fuoco);L.position.copy(this.fuoco).addScaledVector(SOLE,30)}if(this.p2){const r=this.raggio(this.p2,.075);this.palla2.scale.setScalar(r);this.palla2.position.copy(this.p2);this.palla2.position.y+=r*1.04}if(this.uT)this.uT.value=this.t;this.anima?.(this.t);
   if(this.c){const a=this.band.geometry.attributes.position,p=this.bp;for(let i=0;i<a.count;i++){const x=p[i*3];a.array[i*3+2]=Math.sin(x*7-this.t*6)*.09*x/.8}a.needsUpdate=true;
    const d=this.asta.position.distanceTo(this.eye);this.asta.scale.setScalar(cl(d/42,1,5));
    for(const G of this.bonus){const u=G.userData;u.box.rotation.y+=dt*1.8;u.box.position.y=u.h+Math.sin(this.t*2.4)*.15*u.b.r/4}
    if(this.fr.visible){const D=new T.Object3D,P=this.fr.userData;P.forEach((q,i)=>{const f=(this.t*(.25+q[4]*14)+i*.37)%1,n=q[4]||1,o=(f-.5)*.9;D.position.copy(V(q[0]+q[2]/n*o,q[1]+q[3]/n*o,0));D.position.y=this.c.alt(q[0]+q[2]/n*o,q[1]+q[3]/n*o)+.03;D.rotation.y=-Math.atan2(q[2],q[3]);D.scale.setScalar(Math.sin(f*Math.PI)*(.7+Math.min(q[4]*12,.6))*Math.max(1,D.position.distanceTo(this.eye)*.075));D.updateMatrix();this.fr.setMatrixAt(i,D.matrix)});this.fr.instanceMatrix.needsUpdate=true}
    const h=this.c.alt(this.eye.x,-this.eye.z)+.35;if(this.eye.y<h)this.eye.y=h}
+  if(this.pq)this.misura();if(this.guscio)this.guscio.visible=this.liv<2&&Math.hypot(this.eye.x-this.asta.position.x,this.eye.z-this.asta.position.z)<45;
   this.cam.position.copy(this.eye);this.cam.up.copy(this.up);this.cam.lookAt(this.look);this.dome.position.x=this.eye.x;this.dome.position.z=this.eye.z;this.r.render(this.s,this.cam)}
 }
 
@@ -233,7 +247,10 @@ export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan()}:L
  const spalle=new T.Group;spalle.position.set(.08,.72,0);g.add(spalle);const piano=new T.Group;spalle.add(piano);const br=new T.Group;piano.add(br);
  for(const z of[-1,1]){const a=M(new T.CapsuleGeometry(.05,.2,4,12),L.pelle,.01,-.15,z*.1,br);a.rotation.x=z*.62;M(dado(.085,.095,.085,2.6),L.maglia,0,-.02,z*.19,br)}
  S(.07,'#fff',.01,-.29,0,1,1.05,1.1,br);let cur='';const club=new T.Group;br.add(club);
- const F={g,testa,lato:.92,num:null,mz:0,posa(k){br.rotation.x=k;busto.rotation.y=k*.2;testa.rotation.y=-k*.17},
+ // festa: braccia piegate ai lati della testa, mazza in mano
+ const su=new T.Group;su.position.set(.05,.68,0);su.visible=false;g.add(su);const lati=[-1,1].map(z=>{const o=new T.Group;o.position.z=z*.2;su.add(o);M(dado(.085,.095,.085,2.6),L.maglia,0,0,0,o);const a=M(new T.CapsuleGeometry(.05,.26,4,12),L.pelle,0,.045,z*.17,o);a.rotation.x=z*1.3;const av=new T.Group;av.position.set(0,.09,z*.33);o.add(av);M(new T.CapsuleGeometry(.047,.2,4,12),L.pelle,0,.12,0,av);S(.07,'#fff',0,.29,0,1,1.05,1.1,av);return{o,av,z}});
+ const F={g,testa,lato:.92,num:null,mz:0,festa(t){if(!su.visible){su.visible=true;br.visible=false;lati[1].av.add(club);club.rotation.x=Math.PI;club.position.set(0,0,0)}for(const{o,av,z}of lati){o.rotation.x=z*(Math.sin(t*9+z)*.1-.05);av.rotation.x=z*(.12+Math.sin(t*9)*.22)}busto.rotation.y=0;testa.rotation.y=Math.sin(t*4.5)*.18;testa.rotation.x=Math.sin(t*9)*.05},
+  posa(k){if(su.visible){su.visible=false;br.visible=true;br.add(club);club.rotation.x=0;club.position.set(0,0,0);testa.rotation.x=0}br.rotation.x=k;busto.rotation.y=k*.2;testa.rotation.y=-k*.17},
   // cambia mazza: lunghezza dell'asta e distanza dalla palla dipendono dal tipo
   mazza(i,col){const id=i+(col.id||col.col);this.mz=i;if(id===cur)return;cur=id;club.traverse(o=>{o.geometry?.dispose()});club.clear();this.lato=[1.02,.98,.95,.92,.9,.88,.87,.86,.88][i];const dx=this.lato-.13,th=Math.atan2(dx,.62),L=Math.hypot(dx,.62);piano.rotation.z=th;
    const t=testaMazza(i,col),a=astaMazza(i,col,L);t.position.y=-L;t.rotation.z=-th;a.rotation.x=-Math.atan2(t.userData.asse,L-.3)*1;a.position.set(0,-.3*(1-Math.cos(a.rotation.x)),-.3*Math.sin(-a.rotation.x)*-0);this.num=t.userData.num||null;club.add(a,t)}};

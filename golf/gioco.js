@@ -194,7 +194,7 @@ function cicloRivale(dt,k){const r=P.r,c=P.c,o=r.o,b=r.da;r.t+=dt;sc.golf.g.visi
  const s=r.s;let F,n=0;r.acc+=dt*(r.putt?1.2:2.3);while(!F&&(r.salta?n++<20000:r.acc>=DT)){r.acc-=DT;const ev=passo(c,s);if(!r.salta){if(ev==='rimbalzo'||ev==='bordo')suona.tocco();if(ev==='albero')suona.albero()}if(s.sup&&!['water','ob'].includes(s.sup))r.terra={x:s.x,y:s.y};if(s.m==='stop')F=ev||'ferma'}
  sc.riv.posa(-r.k*Math.min(1,.4+r.t*3));posaMossa(s,r.acc,!r.salta);
  if(r.salta)insegui(s,o.ang,1);else if(r.putt)seguiPutt(s,k*.45);else if(r.t>.35)insegui(s,o.ang,k*.8);
- if(F){if(F==='acqua'||F==='buca')sc.ombra.scale.setScalar(.001);if(F==='buca')sc.palla.scale.setScalar(.001);P.dirp=null;fineRivale(F)}}
+ if(F){if(F==='acqua')sc.pq.om=0;if(F==='buca')sc.viaPalla();P.dirp=null;fineRivale(F)}}
 function ciclo(t){requestAnimationFrame(ciclo);sc.fronte.intensity=fase==='menu'?1.5:.35;const dt=Math.min(.05,(t-ult)/1000);ult=t;tt+=dt;const k=1-Math.exp(-dt*5);
  if(fase==='menu'){const c=sc.c,z=c.alt(0,0),w=sc.cam.aspect>.8,a=quieto?0:Math.sin(tt*.25)*.35,s=tab==='sacca',g=tab==='pers';sc.mettiPalla(1.6,.2,c.alt(1.6,.2));sc.posa({x:g?0:-.62,y:0},g?1.57+Math.sin(tt*.5)*.45:1.25,true,0);sc.golf.posa(Math.sin(tt*1.6)*.12-.1);sc.golf.testa.rotation.y=Math.sin(tt*.6)*.2;sc.posaRiv(.62,.15,Math.PI+.25,!g);sc.punta([a-(w?.75:0),-4.7,z+1.5],[a*.2-(w?.75:0),2,z+(s?-1.75:w?-.95:-.72)],1);sc.disegna(dt);return}
  if(!P)return;const c=P.c,A=c.asta;
@@ -220,9 +220,9 @@ function ciclo(t){requestAnimationFrame(ciclo);sc.fronte.intensity=fase==='menu'
   sc.golf.posa(-P.kb*Math.min(1,.4+P.tv*3));posaMossa(s,P.acc,true);
   if(P.putt)seguiPutt(s,k*.45)
   else if(P.tv>.35)insegui(s,P.o.ang,k*.75);
-  if(F){if(F==='acqua')sc.ombra.scale.setScalar(.001);if(F==='buca'){fase='cade';P.t=0;suona.tocco()}else fine(F)}}
+  if(F){if(F==='acqua')sc.pq.om=0;if(F==='buca'){fase='cade';P.t=0;suona.tocco()}else fine(F)}}
  if(fase==='cade'){P.t+=dt/.5;sc.cade(Math.min(1,P.t));if(P.t>=1){P.r&&(P.dirp=null);fine('buca')}}
- if(fase==='festa'){P.t+=dt;const a=P.t*.7+P.o.ang;sc.fr.visible=false;sc.palla.scale.setScalar(.001);sc.scia.count=0;const th=a+3;sc.punta([A.x+Math.sin(th)*5,A.y+Math.cos(th)*5,c.alt(A.x,A.y)+1.7],[A.x-.2,A.y,c.alt(A.x,A.y)+.75],k);sc.posa({x:A.x-Math.cos(th)*.66-Math.sin(th)*.5,y:A.y+Math.sin(th)*.66-Math.cos(th)*.5},th-1.9,true,0);sc.golf.g.position.y+=Math.abs(Math.sin(P.t*7))*.35;sc.golf.posa(-2.6)}
+ if(fase==='festa'){P.t+=dt;const a=P.t*.7+P.o.ang;sc.fr.visible=false;sc.viaPalla();sc.scia.count=0;const th=a+3;const fx=-Math.cos(th)*.5-Math.sin(th)*.35,fy=Math.sin(th)*.5-Math.cos(th)*.35;sc.punta([A.x+fx+Math.sin(th)*5.4,A.y+fy+Math.cos(th)*5.4,c.alt(A.x,A.y)+1.7],[A.x+fx,A.y+fy,c.alt(A.x,A.y)+.95],k);sc.posa({x:A.x-Math.cos(th)*.66-Math.sin(th)*.5,y:A.y+Math.sin(th)*.66-Math.cos(th)*.5},th-1.9,true,0);sc.golf.g.position.y+=Math.abs(Math.sin(P.t*7))*.35;sc.golf.festa(P.t)}
  if(fase!=='mira'){sc.fr.visible=false;sc.bandierina()}sc.disegna(dt)}
 menu();requestAnimationFrame(ciclo);
 document.addEventListener('visibilitychange',()=>{ult=performance.now()});
