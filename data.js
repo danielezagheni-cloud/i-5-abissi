@@ -91,7 +91,7 @@ export const CANE=[
 ];
 export const caneSt=l=>Math.min(5,Math.floor(l/10));
 export const fixSave=S=>{ // completa i salvataggi delle versioni precedenti
-  while(S.skill.length<6)S.skill.push(1);S.slots??=[0,1,2,3];for(const i of[...S.bag,...Object.values(S.eq)])if(i?.q===4&&!i.mis)i.sk??=skBonus(S.cls);S.perg??=0;for(const i of[...S.bag,...Object.values(S.eq)])if(i?.name.startsWith('Arco'))i.name='Balestra'+i.name.slice(4);return S};
+  while(S.skill.length<6)S.skill.push(1);S.slots??=[0,1,2,3];S.dif??=1;for(const i of[...S.bag,...Object.values(S.eq)])if(i?.q===4&&!i.mis)i.sk??=skBonus(S.cls);S.perg??=0;for(const i of[...S.bag,...Object.values(S.eq)])if(i?.name.startsWith('Arco'))i.name='Balestra'+i.name.slice(4);return S};
 // aspetto di un oggetto indossato: qualità, fascia di livello, forma
 export const lookOf=eq=>{const o={};for(const k in eq){const i=eq[k];if(i&&!i.mis)o[k]={...(i.set?{s:i.set}:{}),q:i.q,t:Math.min(4,Math.floor((i.ilvl-1)/10)),b:i.b??(BASES[k]?Math.max(0,BASES[k].findIndex(n=>i.name.startsWith(n))):i.id%3)}}const n=setCount(eq);for(const s in n)if(n[s]===7)o.full=s;return o};
 function pc(v){return Math.round(v*100)+'%'}
@@ -157,6 +157,21 @@ export const orda=f=>1+Math.min(49,f-1)*.7/49;
 export const mischia=(f,cls)=>1/(1+(orda(f)-1)*({guerriero:.5,ladro:.75,denni:.5}[cls]||0));
 // probabilità di un oggetto epico, ovunque possa uscire
 export const EPICO=.01;
+// difficoltà: vita e danni dei nemici, poi premi (oro, esperienza, probabilità degli epici)
+export const DIFF=[
+  {n:'Facile',c:'#7ed36a',hp:1,dmg:1,oro:1,xp:1,ep:.01,d:'Per godersi il viaggio.'},
+  {n:'Medio',c:'#f2d454',hp:1.3,dmg:1.25,oro:1.15,xp:1.05,ep:.01,d:'La sfida giusta.'},
+  {n:'Difficile',c:'#ff8a2b',hp:1.75,dmg:1.6,oro:1.35,xp:1.1,ep:.02,d:'Ogni piano va guadagnato.'},
+  {n:'Epico',c:'#d873ff',hp:2.5,dmg:2.2,oro:1.6,xp:1.15,ep:.03,d:'Per chi non teme di cadere spesso.'}];
+// portale segreto: mostri 1 o 2 livelli sopra l'eroe, pochi oggetti (oggetti, leggendario del boss, epici: frazioni del normale), molto più oro
+export const PORTALE={liv:[1,2],hp:1.6,dmg:1.3,ogg:.6,leg:1,ep:.7,oro:3};
+// a che profondità si trova di solito un eroe di quel livello: dà la forza vera dei mostri del portale
+const PASSO=[[1,1],[9,3],[14,6],[20,10],[29,18],[35,27],[42,36],[52,49]];
+export const pianoDi=l=>{let i=1;while(i<PASSO.length-1&&l>PASSO[i][0])i++;const[a,b]=PASSO[i-1],[c,d]=PASSO[i];return b+(l-a)*(d-b)/(c-a)};
+// i nemici si adattano all'eroe: [vita, danni, quanto resta della correzione al piano 50] contro chi vincerebbe troppo facilmente
+export const TARA={guerriero:[1.1,1.15,1],maga:[1,1.3,0],cacciatrice:[1.25,1.55,.6],negromante:[1.3,1.65,.7],ladro:[1,.92,1],denni:[1.1,1.4,0]};
+// moltiplicatore dei nemici, i=0 vita, i=1 danni. Gli ultimi piani sono già duri: da 25 a 50 l'aggiunta della difficoltà si dimezza
+export const sfida=(D,cls,f,i)=>{const t=clamp((f-25)/25,0,1),T=TARA[cls];return(1+(D[i?'dmg':'hp']-1)*(1-t*.5))*(1+(T[i]-1)*(1+(T[2]-1)*t))};
 
 export const SLOTS={arma:'Arma',elmo:'Elmo',armatura:'Armatura',guanti:'Guanti',stivali:'Stivali',anello:'Anello',amuleto:'Amuleto'};
 export const RAR=[{n:'Comune',c:'#cfc8ba'},{n:'Magico',c:'#7fa2ff'},{n:'Raro',c:'#f2d454'},{n:'Leggendario',c:'#ff8a2b'},{n:'Epico',c:'#d873ff'}];
@@ -216,7 +231,7 @@ export const FORGIA=5;
 export const PREZZI={pozione:200,fagotto:800,oblio:10000,fusione:1000};
 export const MIS='#8ff0d4',PERG=5000,rc=it=>it.mis?MIS:RAR[it.q].c;
 export const makeMis=ilvl=>({id:++uid,slot:pick(Object.keys(SLOTS)),q:3,mis:1,ilvl,aff:{},name:'Oggetto misterioso',val:Math.round((4+ilvl*3)*6)});
-export const reveal=(it,ilvl,cls)=>{const l=Math.max(it.ilvl,ilvl);return rnd()<EPICO?makeEpic(l,cls,pick(Object.keys(SETS)),it.slot):makeItem(l,cls,0,3,it.slot)};
+export const reveal=(it,ilvl,cls,ep=EPICO)=>{const l=Math.max(it.ilvl,ilvl);return rnd()<ep?makeEpic(l,cls,pick(Object.keys(SETS)),it.slot):makeItem(l,cls,0,3,it.slot)};
 export const affText=(k,v)=>`+${v}${AFF[k].p?'%':''} ${AFF[k].n}`;
 export function score(it,cls){ // stima grezza per confrontare due oggetti
   if(!it||it.mis)return 0;const m=CLASSES[cls].main,m2=CLASSES[cls].main2,l=it.ilvl;let s=(it.min?((it.min+it.max)/2)*9/Math.pow(1.15,l-1)*(1+l*.35):0)+(it.arm||0)*.8+(it.pow?25+l:0)+(it.set?40+l*2:0);
