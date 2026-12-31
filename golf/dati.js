@@ -110,8 +110,9 @@ export const GRADI=[[0,'Matricola'],[2,'Caddie'],[4,'Terza categoria'],[7,'Secon
 export const IO={nome:'',sesso:'maschio',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',viso:'no',occhi:'no',testa:'cappellino',cap:'#ffffff',capmot:'no',cap2:'#ffd21f',vforma:'curva',visc:'#ffd21f',logo:'no',lcol:'#ff2e74',esulta:'classica',sopra:'polo',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',gambe:'lunghi',pant:'#2b1150',calze:'#ffffff',forma:'sportive',scarpe:'#ffffff',guanti:'uno',gcol:'#ffffff',mano:'destra',segna:'moneta',scol:'#ffd21f'};
 // il personaggio cresce con i punti: cinque qualità da 0 a 10, al livello 5 ognuna offre un'abilità
 export const DOTI={pot:{n:'Potenza',d:'Colpi più lunghi',ab:'drive',an:'Swing esplosivo',ad:'driver e legno 3 vanno il 7% più lunghi'},pre:{n:'Precisione',d:'La mira oscilla meno',ab:'calcolo',an:'Occhio al vento',ad:'la linea di mira conta anche il vento'},eff:{n:'Effetto',d:'La palla curva e frena di più',ab:'rimedio',an:'Tocco vellutato',ad:'rough e bunker rallentano la metà'},cal:{n:'Calma',d:'La mira si ferma prima',ab:'fermo',an:'Mano ferma',ad:'la mira trema la metà'},vis:{n:'Visione',d:'Linea gialla del putt più lunga',ab:'putt',an:'Occhio da green',ad:'la buca è più larga'}};
-// carriera: ogni ESP punti di esperienza raccolti giocando valgono un punto qualità; le tappe ne danno di più
-export const ESP=40,PREMI={vinta:2,persa:1,lungo:1,fuori:1,metri:10};
+// crescita lenta: un punto costa ESP di esperienza più ESPL per ogni livello già raggiunto. Le tappe danno pochi punti pieni,
+// sconfitte e colpi speciali danno solo esperienza
+export const ESP=150,ESPL=25,PREMI={vinta:1,finale:2,persa:30,lungo:25,fuori:25,metri:10};
 // da = prima buca (da 0), q = quante, k = quanto sbaglia l'avversario rispetto al solito. A ogni nuova stagione sbaglia il 7% in meno
 export const TAPPE=[
  {n:'Gara sociale',da:0,q:3,ri:0,k:1.1,met:'sole',ora:'giorno'},

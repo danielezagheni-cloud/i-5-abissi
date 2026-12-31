@@ -38,6 +38,6 @@ Non reali: micro-rilievo dei green (pendenza limitata al 2,4%), battitore della 
 
 Sfide (`sfide.js`): `GRADINI` livelli, avversari e premi; `GREEN` i 20 green della gara di putt (distanza, pendenze, gradini, dossi), `TIRI` i 20 tiri del Cecchino su buche vere, `RAGGI` cerchi e punti. Flusso in gioco.js: `sfida`, `chiudiProva`, `fineSfida`. Verifica: `node golf/strumenti/prova_sfide.mjs` (ogni green ha una linea che imbuca, ogni tiro è libero).
 
-Carriera: `TAPPE`, `PREMI`, `ESP` in dati.js; `gareggia`, `esitoCar`, `cartaCarriera`, `punto`, `impara` in gioco.js. Sei tappe da 3 a 18 buche, poi nuova stagione con avversari più precisi del 7%.
+Carriera: `TAPPE`, `PREMI`, `ESP`, `ESPL` (ritmo di crescita) in dati.js; `gareggia`, `esitoCar`, `cartaCarriera`, `punto`, `impara` in gioco.js. Sei tappe da 3 a 18 buche, poi nuova stagione con avversari più precisi del 7%.
 
 Campi: `CAMPI` in dati.js (nome, prezzo, rarità); geometrie in `geo_<chiave>.js`, caricate solo quando servono (`scarica`, `usa`, `vetrina` in gioco.js) e generate da `strumenti/esporta_osm.py`. Par e hcp da cartellini pubblici, metri misurati sulla mappa. Ad Arzaga e Chervò gli alberi sono decorativi. Verifiche: `prova.mjs <campo>` gioca le 18 buche, `prova_green.mjs` controlla le pendenze.
