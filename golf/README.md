@@ -6,6 +6,7 @@ Si gioca un colpo a testa: l'avversario tira davvero (`colpoRivale` in fisica.js
 - `geo.js`: forme, rilievo e dati delle buche (generato da `strumenti/esporta_campi.py`)
 - `fisica.js`: terreno, volo, rotolamento, linea ideale del putt, consigli del caddie
 - `scena.js`: grafica 3D e figure. `gioco.js`: partita, gesto, carte, menu. `dati.js`: oggetti, bonus, avversari
+- `mazze3d.js`: modelli delle mazze (driver, legni, ibrido, ferri, wedge, putter)
 - `strumenti/prova.mjs`: gioca le 18 buche seguendo i suggerimenti (`node golf/strumenti/prova.mjs`)
 - `strumenti/prova_difficolta.mjs`: percentuale di partite vinte da un giocatore medio simulato (0, 1 o 2 = avversario)
 - `strumenti/prova_rivali.mjs`: media dei colpi di ogni avversario
@@ -15,6 +16,8 @@ Giocatori: stanno in `dati.js` (`t:'pers'`), aspetto in `LOOK` di `scena.js`. I 
 
 Difficoltà: `tremore` in fisica.js (oscillazione di mira e forza), `aiuto` e `vento` per avversario in dati.js.
 Due giocatori: stesso telefono, `P.due` in gioco.js; `P` è chi tira, `P.r` l'altro.
+
+Grafica: ombre vere per figure, mazze e bandiera; quelle degli alberi sono disegnate una volta per buca (`ombreAlberi`). Se il telefono rallenta, `qualita` in scena.js riduce la risoluzione; `#max` nell'indirizzo la tiene fissa.
 
 Fonti: forme © contributori OpenStreetMap (ODbL) via Overture Maps; rilievo Terrain Tiles (AWS Open Data); par, metri e hcp da brianzagolf.it.
 Non reali: micro-rilievo dei green (pendenza limitata al 2,4%), battitore della 14 (non mappato, messo alla distanza ufficiale), parte delle specie e altezze degli alberi.

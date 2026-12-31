@@ -45,7 +45,7 @@ nav{display:flex;gap:6px;padding:12px 16px 4px}nav button{flex:1 1 auto;padding:
 #eff i,.gp{position:relative;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 30%,#d5e4ee 100%);border:3px solid var(--ink);width:44px;height:44px}#eff i:after,.gp:after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:var(--rosa);left:calc(50% + var(--x,0)*38%);top:calc(50% - var(--y,0)*38%);transform:translate(-50%,-50%)}
 #tasche{flex:1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#tasche button,#tasche i{width:44px;height:44px;border-radius:50%;padding:9px;border:3px solid var(--ink)}#tasche i{border:3px dashed #fff;opacity:.75}#tasche .on{outline:4px solid #fff}
 #ferro{background:var(--carta);border-radius:18px;box-shadow:0 3px 0 var(--ink);display:grid;grid-template-rows:28px auto 28px;text-align:center;width:84px;height:104px;flex:none;font-size:13px;line-height:1.1;align-items:center}#ferro button{font:800 22px/1 Nunito;height:28px}#ferro b{font-size:16px;display:block}
-#aiuto{position:absolute;left:50%;bottom:calc(130px + var(--sb));transform:translateX(-50%);background:var(--carta);border-radius:14px;padding:7px 14px;width:max-content;max-width:86vw;text-align:center;font-size:15px;line-height:1.25}
+#aiuto{position:absolute;left:50%;bottom:calc(164px + var(--sb));transform:translateX(-50%);background:var(--carta);border-radius:14px;padding:7px 14px;width:max-content;max-width:86vw;text-align:center;font-size:15px;line-height:1.25}
 #pannello{position:fixed;inset:0;background:rgba(43,17,80,.62);display:grid;place-items:center;padding:16px;overflow:auto}
 .box{background:var(--carta);border-radius:26px;padding:20px;width:min(440px,100%);text-align:center}.box h2{font-size:34px;line-height:1;margin:0 0 6px}.box p{margin:6px 0 12px}
 .gp{width:190px;height:190px;margin:14px auto;touch-action:none;border-width:5px}.riga{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.chip{background:var(--soft);border-radius:12px;min-height:44px;padding:0 13px;font-weight:800}
@@ -62,3 +62,6 @@ nav{display:flex;gap:6px;padding:12px 16px 4px}nav button{flex:1 1 auto;padding:
 .tab.due{grid-template-columns:92px repeat(var(--n),minmax(0,1fr)) 40px}
 .nomi{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}.nomi img{width:100%;max-width:120px;display:block;margin:auto}.nomi input{width:100%;box-sizing:border-box;font:800 17px Nunito;text-align:center;color:var(--ink);background:var(--soft);border:2px solid var(--ink);border-radius:12px;padding:10px 4px}
 .nomi input{-webkit-user-select:text;user-select:text}
+
+#ferro{height:auto;min-height:104px;grid-template-rows:26px auto 26px;padding:2px 0}#ferro div img{width:66px;height:52px;object-fit:cover;display:block;margin:0 auto 1px}#ferro.fisso{grid-template-rows:1fr;align-content:center}#ferro.fisso #piu,#ferro.fisso #meno{display:none}#basso{align-items:flex-end}
+.it>div img{width:100%;height:112px;object-fit:cover;object-position:50% 62%;display:block}
