@@ -308,6 +308,29 @@ export const LOOK={
  drago:{pelle:'#ffd9b8',capelli:'#4a2414',maglia:'#18a06a',riga:'#ffe27a',pant:'#18a06a',scarpe:'#0f7a50',rasato:1,cappuccio:'#18a06a'},
  commenda:{pelle:'#ffc9a3',capelli:'#d9d9e2',maglia:'#123c2e',riga:'#d6b04a',pant:'#4b2a3f',cap:'#123c2e',vis:'#123c2e',coppola:1,lenti:1,baffi:1}};
 let scacchi;const tartan=()=>scacchi??=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');['#ff2e74','#ffd21f','#23c4e8','#8f3df0'].forEach((k,i)=>{x.fillStyle=k;x.fillRect(i%2*32,(i>>1)*32,32,32)});const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,2);return new T.MeshPhongMaterial({map:t,specular:'#555',shininess:40})})();
+// ciocca affusolata lungo una curva: r0 alla radice, r1 in punta
+const ciocca=(P,r0,r1)=>{const c=new T.CatmullRomCurve3(P.map(p=>new T.Vector3(...p))),n=22,g=new T.TubeGeometry(c,n,1,10),a=g.attributes.position,q=new T.Vector3;for(let i=0;i<a.count;i++){const u=(i/11|0)/n,o=c.getPointAt(u),r=(r0+(r1-r0)*u)*Math.min(1,.35+u*9)*Math.min(1,.15+(1-u)*7);q.fromBufferAttribute(a,i).sub(o).multiplyScalar(r).add(o);a.setXYZ(i,q.x,q.y,q.z)}g.computeVertexNormals();return g};
+// massa di barba che pende dal mento: profilo [raggio,quota] con solchi verticali
+const massa=(P,onde,f)=>{const g=new T.LatheGeometry(new T.SplineCurve(P.map(p=>new T.Vector2(...p))).getPoints(26),72),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),k=1+f*(Math.abs(Math.sin(Math.atan2(z,x)*onde/2))-.6);a.setXYZ(i,x*k,a.getY(i),z*k)}g.computeVertexNormals();return g};
+// baffi, basette e barba. I personaggi già pronti usano baffi:1 e barba:'#colore'
+function peli(L,testa,M,S,[A,B,D]){const mio=/^#/.test(L.barba||''),b=mio?'corta':L.barba,c=mio?L.barba:L.bcol||L.capelli,m=L.baffi===1||L.baffi===true?'classici':L.baffi,cm=L.bcol||L.capelli,oro='#e9b93a';
+ const guscio=(s,cond,col=c,y=0)=>M(dado(A+s,B+s,D+s),parte(col,cond),0,y,0,testa),pende=(P,onde,f,sx,x)=>{const o=M(massa(P,onde,f),vin(c),x,0,0,testa);o.material.side=T.DoubleSide;o.scale.x=sx;return o};
+ if(m==='classici')for(const z of[-1,1]){const o=M(new T.CapsuleGeometry(.034,.12,4,10),cm,A+.015,-.2,z*.085,testa);o.rotation.x=Math.PI/2+z*.28}
+ const lati={sottili:[[[.012,-.196,.012],[.014,-.206,.08],[.01,-.222,.155]],.015,.007],ferro:[[[.018,-.2,0],[.022,-.205,.09],[.014,-.235,.155],[.006,-.3,.165],[-.03,-.375,.16]],.033,.03],manubrio:[[[.018,-.205,0],[.034,-.232,.08],[.03,-.24,.17],[.02,-.205,.25],[.03,-.162,.24],[.036,-.168,.205]],.042,.011],tricheco:[[[.02,-.195,0],[.045,-.215,.07],[.04,-.26,.14],[.02,-.325,.185]],.07,.03]}[m];
+ if(lati)for(const z of[-1,1])M(ciocca(lati[0].map(p=>[A+p[0],p[1],p[2]*z]),lati[1],lati[2]),cm,0,0,0,testa);
+ const q=L.basette;if(q&&q!=='no')guscio(q==='folte'?.046:.034,q==='folte'?'p.y<.07&&p.y>-.29&&p.x>.02&&p.x<.14+(.07-p.y)*.62&&abs(p.z)>.27':`p.y<.07&&p.y>${q==='corte'?'-.07':'-.2'}&&p.x>.02&&p.x<.13`,cm,.008);
+ if(!b||b==='no')return;
+ if(b==='corta')guscio(.02,'p.x>-.12&&p.y<-.2');
+ else if(b==='incolta')guscio(.007,'p.x>-.1&&p.y<-.17-.05*smoothstep(.1,.3,p.x)*(1.-smoothstep(.1,.34,abs(p.z)))',L.pelle.isMaterial?c:mescola(L.pelle,c,.58));
+ else if(b==='mosca')M(dado(.034,.045,.045,2.4),c,A,-.262,0,testa);
+ else if(b==='collare')guscio(.026,'p.x>-.02&&p.y<.07&&(p.y<-.255||p.x<.15)');
+ else if(b==='pizzetto'){guscio(.022,'p.x>.05&&p.y<-.25&&abs(p.z)<.13');const o=pende([[.12,-.3],[.128,-.36],[.09,-.43],[.035,-.49],[0,-.505]],9,.14,.72,A-.075);o.rotation.z=.05}
+ else{guscio(.04,'p.x>-.13&&p.y<-.19+.07*smoothstep(.3,.0,p.x)');
+  if(b==='piena')pende([[.33,-.28],[.35,-.36],[.29,-.44],[.15,-.5],[0,-.52]],13,.1,.62,.13);
+  if(b==='lunga')pende([[.31,-.28],[.33,-.36],[.28,-.45],[.19,-.54],[.08,-.62],[0,-.645]],13,.13,.6,.19);
+  if(b==='vichinga'){pende([[.33,-.27],[.36,-.36],[.32,-.45],[.2,-.53],[.0,-.56]],13,.13,.56,.17);
+   for(const z of[-1,0,1]){const n=z?4:5,x=z?.29:.33,y0=z?-.44:-.5,w=z*.185;for(let i=0;i<n;i++)S(.062-i*.006,c,x+i*.004,y0-i*.066,w-z*i*.006,1,.8,1.06,testa);const y=y0-n*.066+.012,o=M(new T.TorusGeometry(.036,.015,8,20),oro,x+n*.004,y,w-z*n*.006,testa);o.rotation.x=Math.PI/2;const u=M(new T.ConeGeometry(.036,.085,10),c,x+n*.004,y-.045,w-z*n*.006,testa);u.rotation.x=Math.PI;
+    if(z){const a=M(new T.TorusGeometry(.064,.014,8,20),oro,x,y0+.03,w,testa);a.rotation.x=Math.PI/2}}}}}
 export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan().clone()}:L0.metallo?{...L0,pelle:new T.MeshStandardMaterial({color:L0.pelle,metalness:.75,roughness:.28,envMapIntensity:1.4})}:L0,g=new T.Group,M=(geo,c,x,y,z,p=g)=>{const m=new T.Mesh(geo,c.isMaterial?c:vin(c));m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=!m.material.userData.parte&&!m.material.transparent;p.add(m);return m},S=(r,c,x,y,z,sx=1,sy=1,sz=1,p=g)=>{const m=M(new T.SphereGeometry(r,24,16),c,x,y,z,p);m.scale.set(sx,sy,sz);return m},K=(a,b,h,c,x,y,z,p=g)=>M(new T.CylinderGeometry(a,b,h,20),c,x,y,z,p);
  const sc=L.scarpe||'#ffffff',dec=L.riga==='#ffffff'?(L.tinta||L.maglia):L.riga,gm=L.gambe;
  for(const z of[-.125,.125]){
@@ -330,7 +353,7 @@ export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan().cl
  if(fe)for(const z of[-1,1])for(let i=0;i<3;i++){const b=M(new T.CapsuleGeometry(.008,.036,3,6),'#0b0710',A+.006,.03-i*.026,z*(.27+i*.021),testa);b.rotation.x=z*(.55+i*.35)} // ciglia
  if(L.lenti)K(.012,.012,.18,'#d6b04a',A+.022,-.03,0,testa).rotation.x=Math.PI/2;
  M(new T.ConeGeometry(.04,.055,3),L.pelle,A+.012,-.135,0,testa).rotation.set(0,Math.PI/2,0); // nasino
- if(L.baffi)for(const z of[-1,1]){const b=M(new T.CapsuleGeometry(.034,.12,4,10),L.capelli,A+.015,-.2,z*.085,testa);b.rotation.x=Math.PI/2+z*.28}
+ peli(L,testa,M,S,[A,B,D]);
  for(const z of[-1,1])S(.075,L.pelle,-.02,-.06,z*(D-.005),1,1.1,.5,testa);
  // capelli a caschetto: dietro e ai lati, con la basetta davanti all'orecchio
  if(!L.rasato)M(dado(A+.035,B+.03,D+.035),parte(L.capelli,'p.x<-.1?p.y>-.3:p.x<.13?p.y>.05:p.y>.2'),0,.01,0,testa);
@@ -345,7 +368,6 @@ export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan().cl
  else if(L.cap){M(dado(A+cs,B+cs,D+cs),cm('p.y>.14'),0,.01,0,testa);S(.045,bot,0,B+cs+.015,0,1,.7,1,testa)}
  if(L.cap&&!L.coppola&&!L.pesca&&!L.lana){const v=M(new T.CylinderGeometry(D*.86,D*.86,.035,36,1,false,0,Math.PI),L.vis,A+.02,.15,0,testa);v.scale.x=.62;v.rotation.z=-.1;if(L.vforma==='rovescio'){v.scale.x=-.62;v.position.x=-(A+.02);v.rotation.z=.1}else if(L.vforma==='piatta'){v.visible=false;const f=M(dado(.2,.016,D*.8,3.6),L.vis,A+.17,.135,0,testa);f.rotation.z=-.03}}
  if(L.logo&&L.logo!=='no'&&L.cap)F0=()=>stemma(testa,L,L.visiera?.2:L.coppola?B-.02:L.lana?.18:.285);
- if(L.barba)M(dado(A+.02,B+.02,D+.02),parte(L.barba,'p.x>-.12&&p.y<-.2'),0,0,0,testa);
  if(L.ricci){const q=rng(9);const cop=L.cap&&!L.visiera;for(let i=0;i<(cop?170:70);i++){const a=q()*6.283,h=.02+q()*.42,k=Math.min(1,1.25-h),x=Math.cos(a)*(A+.03)*k,z=Math.sin(a)*(D+.02)*k;if(x>.12&&(cop||h<.27)||cop&&h>.1)continue;S(.095+q()*.04,L.capelli,x,h+.02,z,1,1,1,testa)}}
  // pezzi dei personaggi segreti
  if(L.robot){for(const z of[-1,1]){K(.1,.1,.1,'#d9822b',-.02,-.06,z*(D+.03),testa).rotation.x=Math.PI/2;const a=M(new T.TorusGeometry(.115,.022,8,26),'#ffe27a',A+.008,-.045,z*.215,testa);a.rotation.y=Math.PI/2;for(const y of[-.27,.29])S(.022,'#4a5a66',A-.035,y,z*.33,.5,1,1,testa)}
