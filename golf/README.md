@@ -1,4 +1,4 @@
-# Buca Pop Lombardia
+# Golf Pop
 Golf arcade da giocare con il dito, con figure in vinile. Pagina: `golf/index.html`, usa `lib/three.module.min.js` del repo.
 Campo attuale: Golf Brianza, 18 buche mappate. La partita dura 3, 6, 9, 12 o 18 buche a scelta (`GIRI` in gioco.js), sempre dalla 1.
 Si gioca un colpo a testa: l'avversario tira davvero (`colpoRivale` in fisica.js, bravura in `err` di dati.js).
