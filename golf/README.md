@@ -24,5 +24,7 @@ Grafica: ombre vere per figure, mazze e bandiera; quelle degli alberi sono diseg
 
 Peso dei colpi: `impatto`, `evento`, `segue` in gioco.js; particelle, contraccolpo e passaggi di camera (`schizzi`, `botta`, `passa`) in scena.js. Con "riduci movimento" attivo sono spenti.
 
+Personaggio: `SEZ`, `STILE`, `LIVELLI` e `DOTI` in dati.js; `lookIo`, `cresci`, `lezione`, `atelier` in gioco.js. Le quattro qualità crescono nelle sfide con il proprio personaggio, al livello 5 danno un'abilità.
+
 Fonti: forme © contributori OpenStreetMap (ODbL) via Overture Maps; rilievo Terrain Tiles (AWS Open Data); par, metri e hcp da brianzagolf.it.
 Non reali: micro-rilievo dei green (pendenza limitata al 2,4%), battitore della 14 (non mappato, messo alla distanza ufficiale), parte delle specie e altezze degli alberi.

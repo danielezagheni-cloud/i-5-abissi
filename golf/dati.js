@@ -59,22 +59,35 @@ export const OGG=[
  {id:'u5',t:'putter',r:'e',n:'Spider',tipo:'spider',col:'#e4261c',pre:85,gui:55,buc:50},
  {id:'u6',t:'putter',r:'l',n:'Astronave',tipo:'astronave',col:'#ffc21a',pre:95,gui:100,buc:90}];
 export const TIPI=[['mazze','Teste'],['asta','Shaft'],['grip','Grip'],['putter','Putter'],['palla','Palle'],['sacca','Sacche']];
-// personalizzazione del proprio personaggio
+// guardaroba del proprio personaggio: sezioni, voci e valori
+export const SEZ=[['Viso',['sesso','pelle','taglio','capelli','viso','occhi']],['Testa',['testa','cap']],['Sopra',['sopra','maglia','mot','riga']],['Sotto',['gambe','pant','calze','forma','scarpe']],['Mani',['guanti','gcol','mano']]];
 export const STILE={
- pelle:['Pelle',['#ffe0c8','#ffd0a6','#f0b88a','#d19a68','#a9704a','#7a4a30','#4d2d1e']],
- taglio:['Acconciatura',{corti:'Corti',ricci:'Ricci',lunghi:'Lunghi',coda:'Coda',ciuffo:'Ciuffo',rasati:'Rasati'}],
- capelli:['Colore capelli',['#1a100d','#4a2414','#8a4b22','#e2a13a','#f6dc8c','#c23b22','#d9d9e2','#ff5fa2','#2fa8ff']],
+ sesso:['Personaggio',{maschio:'Maschio',femmina:'Femmina'}],
+ pelle:['Colore della pelle',['#ffe6d2','#ffd0a6','#f0b88a','#d9a470','#c08552','#a9704a','#7a4a30','#4d2d1e']],
+ taglio:['Acconciatura',{corti:'Corti',ricci:'Ricci',ciuffo:'Ciuffo',lunghi:'Lunghi',coda:'Coda',trecce:'Trecce',chignon:'Chignon',rasati:'Rasati'}],
+ capelli:['Colore dei capelli',['#1a100d','#4a2414','#8a4b22','#b5651d','#e2a13a','#f6dc8c','#c23b22','#8d8d96','#e6e6ee','#ff5fa2','#2fa8ff','#8f3df0']],
  viso:['Barba',{no:'Niente',baffi:'Baffi',barba:'Barba',tutto:'Barba e baffi'}],
  occhi:['Occhiali',{no:'Niente',lenti:'Da vista',sole:'Da sole'}],
- testa:['Cappello',{cappellino:'Cappellino',visiera:'Visiera',coppola:'Coppola',pescatore:'Pescatore',no:'Niente'}],
- cap:['Colore cappello',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#12784f','#ff7a2e','#8f3df0']],
- maglia:['Maglia',['#ff2e74','#ffd21f','#2f6fed','#23c4e8','#12b886','#8f3df0','#ff7a2e','#ffffff','#17141c']],
- mot:['Fantasia',{no:'Tinta unita',righe:'Righe',rombi:'Rombi',pois:'Pois'}],
- riga:['Dettagli',['#ffd21f','#ffffff','#17141c','#ff2e74','#23c4e8','#9ff04a','#ff7a2e']],
- pant:['Pantaloni',['#2b1150','#ffffff','#17141c','#c9b48a','#1d3f8f','#7a1022','#12784f','scacchi']],
- scarpe:['Scarpe',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#8a5a3c']],
+ testa:['Copricapo',{cappellino:'Cappellino',visiera:'Solo visiera',pescatore:'Pescatore',coppola:'Coppola',berretto:'Berretto di lana',no:'Niente'}],
+ cap:['Colore',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#12784f','#ff7a2e','#8f3df0','#d6a300']],
+ sopra:['Capo',{polo:'Polo',termica:'Maglia termica',gilet:'Gilet imbottito'}],
+ maglia:['Colore',['#ff2e74','#ffd21f','#2f6fed','#23c4e8','#12b886','#8f3df0','#ff7a2e','#ffffff','#17141c','#d6a300']],
+ mot:['Fantasia',{no:'Tinta unita',righe:'Righe',pois:'Pois',rombi:'Rombi',scozia:'Scozzese',stelle:'Stelle'}],
+ riga:['Dettagli e maniche',['#ffd21f','#ffffff','#17141c','#ff2e74','#23c4e8','#9ff04a','#ff7a2e']],
+ gambe:['Taglio',{lunghi:'Pantaloni lunghi',corti:'Pantaloni corti',gonna:'Gonna'}],
+ pant:['Colore',['#2b1150','#ffffff','#17141c','#c9b48a','#1d3f8f','#7a1022','#12784f','#ff7a2e','scacchi']],
+ calze:['Calze',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed']],
+ forma:['Scarpe',{sportive:'Sportive',eleganti:'Eleganti',stivaletti:'Stivaletti'}],
+ scarpe:['Colore scarpe',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#8a5a3c','#12784f']],
+ guanti:['Guanti',{no:'Nessuno',uno:'Uno',due:'Due'}],
+ gcol:['Colore guanti',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#12b886']],
  mano:['Gioca da',{destra:'Destra',manca:'Mancino'}]};
-export const IO={nome:'',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',viso:'no',occhi:'no',testa:'cappellino',cap:'#ffffff',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',pant:'#2b1150',scarpe:'#ffffff',mano:'destra'};
+// cosa si sblocca crescendo: livello del personaggio richiesto
+export const LIVELLI={termica:1,due:1,berretto:2,eleganti:2,scozia:3,gilet:3,stivaletti:4,stelle:6,'#d6a300':8};
+export const IO={nome:'',sesso:'maschio',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',viso:'no',occhi:'no',testa:'cappellino',cap:'#ffffff',sopra:'polo',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',gambe:'lunghi',pant:'#2b1150',calze:'#ffffff',forma:'sportive',scarpe:'#ffffff',guanti:'uno',gcol:'#ffffff',mano:'destra'};
+// il personaggio cresce giocando: ogni qualità ha la sua esperienza e al livello 5 dà un'abilità
+export const DOTI={pot:{n:'Potenza',d:'Colpi pieni e lunghi',ab:'drive',an:'Swing esplosivo',ad:'driver e legno 3 vanno il 7% più lunghi'},pre:{n:'Precisione',d:'Fairway e green presi',ab:'fermo',an:'Mano ferma',ad:'la mira trema la metà'},eff:{n:'Effetto',d:'Colpi a segno con l’effetto',ab:'rimedio',an:'Tocco vellutato',ad:'rough e bunker rallentano la metà'},putt:{n:'Putt',d:'Putt imbucati',ab:'putt',an:'Occhio da green',ad:'la buca è più larga'}};
+export const soglia=l=>5*l*(l+1),grado=x=>{let l=0;while(l<10&&x>=soglia(l+1))l++;return l};
 export const STAT={pot:'Potenza',eff:'Effetto',ven:'Vento',pre:'Precisione',tas:'Tasche',for:'Fortuna',cal:'Calma',gui:'Linea',buc:'Buca'};
 export const BONUS={
  turbo:{n:'Turbo',d:'Il prossimo colpo va il 15% più lungo',col:'#ff7a1a',p:'M13 2 4 14h6l-1 8 9-12h-6z'},
