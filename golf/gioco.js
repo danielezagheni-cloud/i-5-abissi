@@ -62,7 +62,7 @@ function prossimo(){if(!P||fase==='menu')return;if(P.due)return prossimoDue();co
  if(P.spar&&P.fatto&&r.fatto)return fineSpareggio();
  if(P.fatto&&(solo||r.fatto))return chiudiBuca();
  if(!solo&&!r.fatto&&(P.fatto||r.tiri<P.tiri))return turnoRivale();mira()}
-function turnoRivale(){const c=P.c,r=P.r,C=RV();conserva();r.o=colpoRivale(c,r.pos,P.w,C.err);r.putt=r.o.mazza===8;r.da={...r.pos};r.terra={...r.pos};r.d=hyp(c.asta.x-r.pos.x,c.asta.y-r.pos.y);r.t=0;r.cut=true;r.s=null;r.acc=0;r.salta=false;r.k=-r.o.potenza*(r.putt?.75:2.5);
+function turnoRivale(){const c=P.c,r=P.r,C=RV();conserva();r.o=colpoRivale(c,r.pos,P.w,C.err);r.putt=r.o.mazza===8;r.da={...r.pos};r.terra={...r.pos};r.d=hyp(c.asta.x-r.pos.x,c.asta.y-r.pos.y);r.t=quieto?0:-.6;r.cut=quieto;sc.passa();r.s=null;r.acc=0;r.salta=false;r.k=-r.o.potenza*(r.putt?.75:2.5);
  fase='rivale';info();$('#basso').hidden=true;$('#forza').hidden=true;$('#consiglio').textContent=`Tocca a ${C.b}, colpo ${r.colpi+1}`;$('#aiuto').textContent='Tocca lo schermo per saltare';$('#dist').innerHTML=`<b>${r.d<20?r.d.toFixed(1):Math.round(r.d)} m</b> alla buca, ${SUP[c.sup(r.pos.x,r.pos.y)].nome.toLowerCase()}`;
  sc.borsa(r.putt?null:r.pos,r.o.ang,{col:C.col});sc.mira();sc.punti.count=sc.guida.count=0;sc.colora({col:C.col});sc.riv.mazza(r.o.mazza,kitRiv(C));sc.piolo.visible=false;P.tiri&&!P.fatto?sc.altra(P.pos.x,P.pos.y,uso('palla').col):sc.altra();sc.mettiPalla(r.pos.x,r.pos.y,c.alt(r.pos.x,r.pos.y))}
 function fineRivale(ev){const r=P.r,c=P.c,s=r.s,C=RV(),par=c.h.par;r.colpi++;r.tiri++;let att=900;fase='x';$('#aiuto').textContent=$('#consiglio').textContent='';
@@ -80,7 +80,7 @@ function mira(auto=true){const c=P.c,b=P.pos,A=c.asta;P.su=c.sup(b.x,b.y);P.d=hy
  else{const max=MAZZE[0].c*P.st.pot*P.lie;P.B=bersaglio(c,b,max,abil('alberi'));P.ang=Math.atan2(P.B.x-b.x,P.B.y-b.y);const e=hyp(P.B.x-b.x,P.B.y-b.y);P.m=mazzaPer(e,P.st,P.lie);while(calcQ()>3&&P.m>0)P.m--}
  // se il bersaglio è il green si guarda dall'alto, altrimenti da dietro il giocatore
  P.cade=null;P.alGreen=!P.putt&&!!P.B.asta;P.alto=P.alGreen;$('#vista').classList.toggle('on',P.alto);sc.colora(P.due?colPalla(P.turno):uso('palla'));P.ri!=null&&P.r.tiri&&!P.r.fatto?sc.altra(P.r.pos.x,P.r.pos.y,P.due?colPalla(1-P.turno).col:RV().col):sc.altra();
- sc.borsa(P.putt?null:P.pos,P.ang,uso('sacca'));fase='mira';$('#basso').hidden=false;conserva();agg();
+ sc.borsa(P.putt?null:P.pos,P.ang,uso('sacca'));fase='mira';sc.passa();$('#basso').hidden=false;conserva();agg();
  if(!S.visto)$('#aiuto').textContent='Scorri di lato per mirare e indietro per caricare. Tieni fermo un attimo: quando la linea diventa verde la mira è stabile.';
  else if(P.putt&&!S.vistoP)$('#aiuto').textContent='Porta la linea bianca sui punti gialli, poi tira indietro'+(P.aiuto?' fino alla tacca gialla.':'.')+' Aspetta la linea verde e lascia.'}
 function calcQ(){const D=dosa(P.c,P.pos,P.B,opz(1,P.ang));P.q=D.p;return D.manca}
@@ -99,7 +99,7 @@ function agg(){info();const M=MAZZE[P.m],dh=P.c.alt(P.c.asta.x,P.c.asta.y)-P.c.a
 /* ---------- colpo ---------- */
 function tira(p,err){S[P.putt?'vistoP':'visto']=1;const o=opz(p,P.ang+P.ofs+err);P.prima={pos:{...P.pos},colpi:P.colpi,tiri:P.tiri};P.tiri++;
  for(const k in P.att)if(P.att[k])S.tasche.splice(S.tasche.indexOf(k),1);
- P.s=lancia(P.c,P.pos,o);P.o=o;P.colpi++;P.terra={...P.pos};P.sw=0;P.dirp=null;if(P.alto){P.alto=false;P.sw=-.45;daDietro(P.pos,P.ang,1);sc.posa(P.pos,P.ang,true)}P.kb=P.k;fase='swing';P.acc=0;P.hit=0;$('#basso').hidden=true;$('#consiglio').textContent=$('#aiuto').textContent='';$('#forza').hidden=true;sc.mira();sc.punti.count=sc.guida.count=0}
+ P.s=lancia(P.c,P.pos,o);P.o=o;P.colpi++;P.terra={...P.pos};P.sw=P.putt?0:-.1;P.dirp=null;P.salto=P.alto;if(P.alto){P.alto=false;P.sw=-.7;sc.passa(.75);sc.posa(P.pos,P.ang,true)}P.kb=P.k;fase='swing';P.acc=0;P.hit=0;$('#basso').hidden=true;$('#consiglio').textContent=$('#aiuto').textContent='';$('#forza').hidden=true;sc.mira();sc.punti.count=sc.guida.count=0}
 function fine(ev){const s=P.s,c=P.c;
  if(P.spar){const d=ev==='buca'?0:ev==='ferma'?hyp(s.x-c.asta.x,s.y-c.asta.y):999;P.mid=d;P.fatto=true;fase='x';P.riposo=setTimeout(prossimo,1200);return}
  if(ev==='buca'){suona.buca();const d=P.colpi-c.h.par;P.rug=abil('ruggito')&&d<0;const n=nomeColpi(P.colpi,c.h.par);P.fatto=true;grido(n+(d<1?'!':''),P.colpi+(P.colpi===1?' colpo':' colpi'));fase='festa';P.t=0;P.riposo=setTimeout(prossimo,2300);return}
@@ -179,6 +179,12 @@ cv.addEventListener('pointermove',e=>{if(!ogg||e.pointerId!==ogg.id||fase!=='mir
 const su=e=>{if(!ogg||e.pointerId!==ogg.id)return;const{m,st}=ogg;ogg=null;if(fase!=='mira')return;if(m==='forza'&&e.type==='pointerup'&&P.meta>.035){
   // alzando il dito la punta scivola di qualche pixel: vale la forza di un attimo prima, se la differenza è piccola
   const v=st.findLast(q=>e.timeStamp-q[0]>70),f=v&&Math.abs(v[1]-P.meta)<.05?v[1]:P.meta;P.ofs=P.ofsM||0;tira(Math.min(1.1,f),P.osc||0)}else{P.forza=null;P.ofs=0;$('#forza').hidden=true}};cv.addEventListener('pointerup',su);cv.addEventListener('pointercancel',su);
+/* ---------- peso dei colpi: particelle, contraccolpo, vibrazione ---------- */
+sc.calmo=quieto;const vibra=n=>{if(!quieto)try{navigator.vibrate?.(n)}catch{}},ZOLLE={green:['#9fdc52','#c2f26c'],fairway:['#6fc235','#8fdc46','#6b4a2a'],tee:['#6acb41','#8fdc46','#6b4a2a'],rough:['#3b9434','#5fbb3f','#6b4a2a'],forest:['#4a7a2e','#6b4a2a'],bunker:['#ffe9b4','#e6c887','#fff6dc'],path:['#e6d3ae','#cdb78c']};
+const impatto=(b,o,sup,z)=>{const putt=o.mazza===8,f=o.potenza,d=[Math.sin(o.ang),Math.cos(o.ang)];sc.botta(putt?.12*f:.5+1.7*f*f);vibra(putt?6:12+22*f|0);if(!putt&&ZOLLE[sup])sc.schizzi(ZOLLE[sup],b.x,b.y,z,sup==='bunker'?26:sup==='rough'||sup==='forest'?18:o.mazza<3?5:12,2+2.4*f,d)};
+const evento=(ev,s,v)=>{const c=P.c;if(ev==='acqua'){sc.schizzi(['#ffffff','#7fe3f2','#c9f4fb'],s.x,s.y,c.alt(s.x,s.y),34,6,[0,0],.045);sc.botta(.5);vibra([20,30,20])}else if(ev==='albero'){sc.schizzi(['#4fae45','#7cc146','#3f9a48'],s.x,s.y,s.z,22,2.2,[0,0],.06);sc.botta(.5);vibra(18)}else if(ev==='rimbalzo'&&v>1.5){const q=cl(v/14,.15,1);sc.schizzi(ZOLLE[s.sup]||ZOLLE.rough,s.x,s.y,c.alt(s.x,s.y),4+q*(s.sup==='bunker'?26:12)|0,1.4+q*2.6,[0,0]);sc.botta(.55*q)}else if(ev==='buca'){sc.schizzi(['#ff2e74','#ffd21f','#23c4e8','#8f3df0','#ffffff'],c.asta.x,c.asta.y,c.alt(c.asta.x,c.asta.y)+.05,46,4.6,[0,0],.035);sc.botta(.5);vibra([25,40,60])}};
+// il gesto dopo l'impatto prosegue e si smorza, non si blocca
+const segue=t=>1-Math.exp(-t*8)*Math.cos(t*10);
 /* ---------- ciclo ---------- */
 let ult=performance.now(),tt=0;
 const daDietro=(b,ang,k,l=sc.manc?-1:1)=>{const X=Math.sin(ang),Y=Math.cos(ang),z=P.c.alt(b.x,b.y);sc.punta([b.x-X*5-Y*.32*l,b.y-Y*5+X*.32*l,z+2.3],[b.x+X*16-Y*.1*l,b.y+Y*16+X*.1*l,z-3],k)};
@@ -190,13 +196,13 @@ const insegui=(s,ang,k)=>{const v=hyp(s.vx,s.vy),X=Math.sin(ang),Y=Math.cos(ang)
 function cicloRivale(dt,k){const r=P.r,c=P.c,o=r.o,b=r.da;r.t+=dt;sc.golf.g.visible=false;
  if(!r.s){const T=r.putt?1.1:1.3,u=r.t-T;if(r.putt){const X=Math.sin(o.ang),Y=Math.cos(o.ang),D=3+r.d*.22,z=c.alt(b.x,b.y);sc.punta([b.x-X*D+Y*.42,b.y-Y*D-X*.42,z+1.75+r.d*.15],[b.x+X*r.d*.5+Y*.13,b.y+Y*r.d*.5-X*.13,z],r.cut?1:k)}else daDietro(b,o.ang,r.cut?1:k,1);r.cut=false;
   sc.mettiPalla(b.x,b.y,c.alt(b.x,b.y));sc.posa(b,o.ang,true,undefined,sc.riv,false);sc.riv.testa.rotation.y=0;sc.riv.posa(u<0?r.k*cl((r.t-.55)/(T-.55),0,1):r.k*(1-(u/.13)**2));
-  if(u>=.13||r.salta){suona.colpo(o.potenza);r.s=lancia(c,b,o);r.t=0}return}
- const s=r.s;let F,n=0;r.acc+=dt*(r.putt?1.2:2.3);while(!F&&(r.salta?n++<20000:r.acc>=DT)){r.acc-=DT;const ev=passo(c,s);if(!r.salta){if(ev==='rimbalzo'||ev==='bordo')suona.tocco();if(ev==='albero')suona.albero()}if(s.sup&&!['water','ob'].includes(s.sup))r.terra={x:s.x,y:s.y};if(s.m==='stop')F=ev||'ferma'}
- sc.riv.posa(-r.k*Math.min(1,.4+r.t*3));posaMossa(s,r.acc,!r.salta);
- if(r.salta)insegui(s,o.ang,1);else if(r.putt)seguiPutt(s,k*.45);else if(r.t>.35)insegui(s,o.ang,k*.8);
+  sc.riv.corpo(u<0?.8*o.potenza*cl((r.t-.55)/(T-.55),0,1)+Math.sin(tt*2.2)*.12:1-1.7*Math.min(1,u/.13));if(u>=.13||r.salta){suona.colpo(o.potenza);if(r.salta)sc.tr=null;else impatto(b,o,c.sup(b.x,b.y),c.alt(b.x,b.y));r.s=lancia(c,b,o);r.t=0}return}
+ const s=r.s;let F,n=0;r.acc+=dt*(r.putt?1.2:2.3);while(!F&&(r.salta?n++<20000:r.acc>=DT)){r.acc-=DT;const vz=-s.vz,ev=passo(c,s);if(!r.salta){if(ev)evento(ev,s,vz);if(ev==='rimbalzo'||ev==='bordo')suona.tocco();if(ev==='albero')suona.albero()}if(s.sup&&!['water','ob'].includes(s.sup))r.terra={x:s.x,y:s.y};if(s.m==='stop')F=ev||'ferma'}
+ sc.riv.posa(-r.k*segue(r.t));sc.riv.corpo(-.7*Math.exp(-r.t*6));sc.apri=r.putt||r.salta||quieto?0:cl(hyp(s.vx,s.vy)*.13,0,6);posaMossa(s,r.acc,!r.salta);
+ if(r.salta)insegui(s,o.ang,1);else if(r.putt)seguiPutt(s,k*.45);else if(r.t>.25)insegui(s,o.ang,k*.85*cl((r.t-.25)/.6,0,1));
  if(F){if(F==='acqua')sc.pq.om=0;if(F==='buca')sc.viaPalla();P.dirp=null;fineRivale(F)}}
 function ciclo(t){requestAnimationFrame(ciclo);sc.fronte.intensity=fase==='menu'?1.5:.35;const dt=Math.min(.05,(t-ult)/1000);ult=t;tt+=dt;const k=1-Math.exp(-dt*5);
- if(fase==='menu'){const c=sc.c,z=c.alt(0,0),w=sc.cam.aspect>.8,a=quieto?0:Math.sin(tt*.25)*.35,s=tab==='sacca',g=tab==='pers';sc.mettiPalla(1.6,.2,c.alt(1.6,.2));sc.posa({x:g?0:-.62,y:0},g?1.57+Math.sin(tt*.5)*.45:1.25,true,0);sc.golf.posa(Math.sin(tt*1.6)*.12-.1);sc.golf.testa.rotation.y=Math.sin(tt*.6)*.2;sc.posaRiv(.62,.15,Math.PI+.25,!g);sc.punta([a-(w?.75:0),-4.7,z+1.5],[a*.2-(w?.75:0),2,z+(s?-1.75:w?-.95:-.72)],1);sc.disegna(dt);return}
+ if(fase==='menu'){const c=sc.c,z=c.alt(0,0),w=sc.cam.aspect>.8,a=quieto?0:Math.sin(tt*.25)*.35,s=tab==='sacca',g=tab==='pers';sc.mettiPalla(1.6,.2,c.alt(1.6,.2));sc.posa({x:g?0:-.62,y:0},g?1.57+Math.sin(tt*.5)*.45:1.25,true,0);sc.golf.posa(Math.sin(tt*1.6)*.12-.1);sc.golf.corpo(Math.sin(tt*2.2)*.16);sc.apri=0;sc.golf.testa.rotation.y=Math.sin(tt*.6)*.2;sc.posaRiv(.62,.15,Math.PI+.25,!g);sc.punta([a-(w?.75:0),-4.7,z+1.5],[a*.2-(w?.75:0),2,z+(s?-1.75:w?-.95:-.72)],1);sc.disegna(dt);return}
  if(!P)return;const c=P.c,A=c.asta;
  if(fase==='intro'){P.t+=dt/3.4;const L=c.h.line,u=cl(1-P.t,0,1),q=u*(L.length-1),i=Math.min(L.length-2,q|0),f=q-i,x=L[i][0]+(L[i+1][0]-L[i][0])*f,y=L[i][1]+(L[i+1][1]-L[i][1])*f;sc.posa(P.pos,0,true);sc.posaRiv(0,0,0,false);sc.punta([x,y-34-22*u,c.alt(x,y)+15+12*u],[x,y+14,c.alt(x,y)],P.t<.03?1:k);if(P.t>=1)prossimo()}
  if(fase==='rivale')cicloRivale(dt,k);
@@ -209,20 +215,22 @@ function ciclo(t){requestAnimationFrame(ciclo);sc.fronte.intensity=fase==='menu'
   else if(P.alto){P.mpx=0;const mx=(b.x+A.x)/2,my=(b.y+A.y)/2,D=Math.max(P.d,14),h=(P.putt?D*.62:D*.85+3)/Math.tan(sc.cam.fov*Math.PI/360)*1.12+4,ux=(A.x-b.x)/P.d,uy=(A.y-b.y)/P.d;sc.punta([mx,my-.01,h],[mx,my,0],k,[ux,uy,0])}
   else if(P.putt){const a=P.lin.dritto+(P.ang-P.lin.dritto)*.4,X=Math.sin(a),Y=Math.cos(a),D=3+P.d*.22,lx=sc.manc?-.42:.42;sc.punta([b.x-X*D+Y*lx,b.y-Y*D-X*lx,z+1.75+P.d*.15],[b.x+X*P.d*.5+Y*lx*.3,b.y+Y*P.d*.5-X*lx*.3,z],k)}
   else daDietro(b,P.ang,k);
-  P.k=-(p||0)*(P.putt?.75:2.5);sc.golf.mazza(P.m,kit());sc.golf.posa(P.k);sc.ampio=P.putt?cl(P.d*.55+1.4,3,9):4.2;sc.posa(b,ang,!P.alto);sc.posaRiv(0,0,0,false);P.tee=P.colpi===0&&P.m<3?.07:0;sc.mettiPalla(b.x,b.y,z+P.tee);sc.piolo.visible=!!P.tee&&!P.alto;sc.piolo.position.set(b.x,z,-b.y);sc.fr.visible=P.putt;sc.bandierina(P.alto?Math.atan2(A.x-b.x,A.y-b.y):null,P.d>45&&P.alGreen?1:cl(P.d/45,.45,5));
+  P.k=-(p||0)*(P.putt?.75:2.5);sc.golf.mazza(P.m,kit());sc.golf.posa(P.k);sc.golf.corpo((p||0)*.8+Math.sin(tt*2.2)*.12);sc.apri=0;sc.ampio=P.putt?cl(P.d*.55+1.4,3,9):4.2;sc.posa(b,ang,!P.alto);sc.posaRiv(0,0,0,false);P.tee=P.colpi===0&&P.m<3?.07:0;sc.mettiPalla(b.x,b.y,z+P.tee);sc.piolo.visible=!!P.tee&&!P.alto;sc.piolo.position.set(b.x,z,-b.y);sc.fr.visible=P.putt;sc.bandierina(P.alto?Math.atan2(A.x-b.x,A.y-b.y):null,P.d>45&&P.alGreen?1:cl(P.d/45,.45,5));
   if(P.putt){const l=vis*P.corsa,n=Math.min(40,Math.ceil(l/.35)+1);sc.linea(sc.punti,Array.from({length:n},(_,i)=>[b.x+s*l*(i+1)/n,b.y+co*l*(i+1)/n]),.018);const g=P.lin.path.slice(0,Math.ceil(P.lin.path.length*Math.min(1,[.3,.6,1][P.aiuto]+P.st.gui))),st=Math.max(1,Math.ceil(g.length/45));sc.linea(sc.guida,g.filter((_,i)=>i%st===0),.026,.07);sc.mira()}
   else{const T=traiettoria(c,b,opz(vis,ang)),e=T.at(-1),cd=p==null&&(P.cade=e),st=Math.max(1,Math.ceil(T.length/44));sc.linea(sc.punti,T.filter((_,i)=>i%st===0&&i),.03);sc.mira(e[0],e[1],e[2],p==null?3.2:Math.max(1.2,hyp(e[0]-b.x,e[1]-b.y)*T0));sc.guida.count=0}
   const F=$('#forza');F.hidden=p==null;if(p!=null){F.style.setProperty('--p',Math.min(1,vis/1.1)*100+'%');F.style.setProperty('--q',P.aiuto<1?'-900%':P.q/1.1*100+'%');F.children[1].textContent=Math.round(vis*100)+'%'}
   // la freccia del vento ruota rispetto a dove guardi
   const v=$('#vento svg');if(v)v.style.transform=`rotate(${Math.atan2(P.w[0],P.w[1])-(P.alto?Math.atan2(A.x-b.x,A.y-b.y):P.ang)}rad)`}
- if(fase==='swing'){P.sw+=dt;const d=P.putt?.16:.13,u=Math.max(0,P.sw/d);if(P.sw<0)daDietro(P.pos,P.ang,1);sc.mettiPalla(P.pos.x,P.pos.y,c.alt(P.pos.x,P.pos.y)+(P.tee||0));sc.golf.posa(u<1?P.kb*(1-u*u):-P.kb*Math.min(1,(u-1)*.8));if(u>=1){suona.colpo(P.o.potenza);if(P.o.potenza>.97&&P.o.potenza<=1.01&&!P.putt)grido('Pop!','colpo pieno');fase='volo';P.tv=0}}
- if(fase==='volo'){const s=P.s;P.tv+=dt;const vel=P.putt?1.05:quieto?2.4:1.55;P.acc+=dt*vel;let ev,F;while(P.acc>=DT&&!F){P.acc-=DT;ev=passo(c,s);if(ev==='rimbalzo'||ev==='bordo')suona.tocco();if(ev==='albero')suona.albero();if(s.sup&&!['water','ob'].includes(s.sup))P.terra={x:s.x,y:s.y};if(s.m==='stop')F=ev}
-  sc.golf.posa(-P.kb*Math.min(1,.4+P.tv*3));posaMossa(s,P.acc,true);
+ if(fase==='swing'){P.sw+=dt;const d=P.putt?.16:.13,u=Math.max(0,P.sw/d),an=P.putt?0:cl(1+P.sw/.1,0,1),z=c.alt(P.pos.x,P.pos.y)+(P.tee||0);if(P.sw<0)P.salto&&daDietro(P.pos,P.ang,1);sc.mettiPalla(P.pos.x,P.pos.y,z);sc.golf.posa(P.kb*(1+.12*an)*(1-Math.min(1,u*u)));sc.golf.corpo(u>0?1.2-1.9*Math.min(1,u):P.o.potenza*.8+.4*an);
+  if(u>=1){suona.colpo(P.o.potenza);impatto(P.pos,P.o,P.su,z);if(P.o.potenza>.97&&P.o.potenza<=1.01&&!P.putt)grido('Pop!','colpo pieno');fase='urto';P.t=P.putt||quieto?0:.025+.05*P.o.potenza;P.tv=0}}
+ if(fase==='urto'){sc.golf.posa(0);P.t-=dt;if(P.t<=0)fase='volo'}
+ if(fase==='volo'){const s=P.s;P.tv+=dt;const vel=P.putt?1.05:quieto?2.4:1.55,vz=-s.vz;sc.apri=P.putt||quieto?0:cl(hyp(s.vx,s.vy)*.13,0,6);P.acc+=dt*vel;let ev,F;while(P.acc>=DT&&!F){P.acc-=DT;ev=passo(c,s);if(ev&&ev!=='buca')evento(ev,s,vz);if(ev==='rimbalzo'||ev==='bordo')suona.tocco();if(ev==='albero')suona.albero();if(s.sup&&!['water','ob'].includes(s.sup))P.terra={x:s.x,y:s.y};if(s.m==='stop')F=ev}
+  sc.golf.posa(-P.kb*segue(P.tv));sc.golf.corpo(-.7*Math.exp(-P.tv*6));posaMossa(s,P.acc,true);
   if(P.putt)seguiPutt(s,k*.45)
-  else if(P.tv>.35)insegui(s,P.o.ang,k*.75);
+  else if(P.tv>.25)insegui(s,P.o.ang,k*.8*cl((P.tv-.25)/.6,0,1));
   if(F){if(F==='acqua')sc.pq.om=0;if(F==='buca'){fase='cade';P.t=0;suona.tocco()}else fine(F)}}
- if(fase==='cade'){P.t+=dt/.5;sc.cade(Math.min(1,P.t));if(P.t>=1){P.r&&(P.dirp=null);fine('buca')}}
- if(fase==='festa'){P.t+=dt;const a=P.t*.7+P.o.ang;sc.fr.visible=false;sc.viaPalla();sc.scia.count=0;const th=a+3;const fx=-Math.cos(th)*.5-Math.sin(th)*.35,fy=Math.sin(th)*.5-Math.cos(th)*.35;sc.punta([A.x+fx+Math.sin(th)*5.4,A.y+fy+Math.cos(th)*5.4,c.alt(A.x,A.y)+1.7],[A.x+fx,A.y+fy,c.alt(A.x,A.y)+.95],k);sc.posa({x:A.x-Math.cos(th)*.66-Math.sin(th)*.5,y:A.y+Math.sin(th)*.66-Math.cos(th)*.5},th-1.9,true,0);sc.golf.g.position.y+=Math.abs(Math.sin(P.t*7))*.35;sc.golf.festa(P.t)}
+ if(fase==='cade'){P.t+=dt/.5;sc.cade(Math.min(1,P.t));if(P.t>=1){P.r&&(P.dirp=null);evento('buca');fine('buca')}}
+ if(fase==='festa'){P.t+=dt;const a=P.t*.7+P.o.ang;sc.fr.visible=false;sc.viaPalla();sc.scia.count=0;const th=a+3;const fx=-Math.cos(th)*.5-Math.sin(th)*.35,fy=Math.sin(th)*.5-Math.cos(th)*.35;sc.punta([A.x+fx+Math.sin(th)*5.4,A.y+fy+Math.cos(th)*5.4,c.alt(A.x,A.y)+1.7],[A.x+fx,A.y+fy,c.alt(A.x,A.y)+.95],k);sc.posa({x:A.x-Math.cos(th)*.66-Math.sin(th)*.5,y:A.y+Math.sin(th)*.66-Math.cos(th)*.5},th-1.9,true,0);const sa=Math.abs(Math.sin(P.t*7));sc.golf.g.position.y+=sa*.35;sc.golf.festa(P.t);sc.golf.corpo(1.3-2*Math.min(1,sa*2))}
  if(fase!=='mira'){sc.fr.visible=false;sc.bandierina()}sc.disegna(dt)}
 menu();requestAnimationFrame(ciclo);
 document.addEventListener('visibilitychange',()=>{ult=performance.now()});
