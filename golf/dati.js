@@ -60,7 +60,7 @@ export const OGG=[
  {id:'u6',t:'putter',r:'l',n:'Astronave',tipo:'astronave',col:'#ffc21a',pre:95,gui:100,buc:90}];
 export const TIPI=[['mazze','Teste'],['asta','Shaft'],['grip','Grip'],['putter','Putter'],['palla','Palle'],['sacca','Sacche']];
 // guardaroba del proprio personaggio: sezioni, voci e valori
-export const SEZ=[['Viso',['sesso','pelle','taglio','capelli','viso','occhi']],['Testa',['testa','cap']],['Sopra',['sopra','maglia','mot','riga']],['Sotto',['gambe','pant','calze','forma','scarpe']],['Mani',['guanti','gcol','mano']]];
+export const SEZ=[['Viso',['sesso','pelle','taglio','capelli','viso','occhi']],['Testa',['testa','cap']],['Sopra',['sopra','maglia','mot','riga']],['Sotto',['gambe','pant','calze','forma','scarpe']],['Mani',['guanti','gcol','mano','segna','scol']]];
 export const STILE={
  sesso:['Personaggio',{maschio:'Maschio',femmina:'Femmina'}],
  pelle:['Colore della pelle',['#ffe6d2','#ffd0a6','#f0b88a','#d9a470','#c08552','#a9704a','#7a4a30','#4d2d1e']],
@@ -81,10 +81,12 @@ export const STILE={
  scarpe:['Colore scarpe',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#8a5a3c','#12784f']],
  guanti:['Guanti',{no:'Nessuno',uno:'Uno',due:'Due'}],
  gcol:['Colore guanti',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#12b886']],
- mano:['Gioca da',{destra:'Destra',manca:'Mancino'}]};
+ mano:['Gioca da',{destra:'Destra',manca:'Mancino'}],
+ segna:['Segna pallina',{moneta:'Moneta',fiore:'Fiore',cuore:'Cuore',stella:'Stella',papera:'Paperella'}],
+ scol:['Colore segna pallina',['#ffd21f','#ff2e74','#2f6fed','#12b886','#ff7a2e','#ffffff']]};
 // cosa si sblocca crescendo: livello del personaggio richiesto
-export const LIVELLI={termica:1,due:1,berretto:2,eleganti:2,scozia:3,gilet:3,stivaletti:4,stelle:6,'#d6a300':8};
-export const IO={nome:'',sesso:'maschio',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',viso:'no',occhi:'no',testa:'cappellino',cap:'#ffffff',sopra:'polo',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',gambe:'lunghi',pant:'#2b1150',calze:'#ffffff',forma:'sportive',scarpe:'#ffffff',guanti:'uno',gcol:'#ffffff',mano:'destra'};
+export const LIVELLI={termica:1,due:1,berretto:2,eleganti:2,scozia:3,gilet:3,stivaletti:4,stelle:6,cuore:1,stella:4,papera:7,'#d6a300':8};
+export const IO={nome:'',sesso:'maschio',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',viso:'no',occhi:'no',testa:'cappellino',cap:'#ffffff',sopra:'polo',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',gambe:'lunghi',pant:'#2b1150',calze:'#ffffff',forma:'sportive',scarpe:'#ffffff',guanti:'uno',gcol:'#ffffff',mano:'destra',segna:'moneta',scol:'#ffd21f'};
 // il personaggio cresce giocando: ogni qualità ha la sua esperienza e al livello 5 dà un'abilità
 export const DOTI={pot:{n:'Potenza',d:'Colpi pieni e lunghi',ab:'drive',an:'Swing esplosivo',ad:'driver e legno 3 vanno il 7% più lunghi'},pre:{n:'Precisione',d:'Fairway e green presi',ab:'fermo',an:'Mano ferma',ad:'la mira trema la metà'},eff:{n:'Effetto',d:'Colpi a segno con l’effetto',ab:'rimedio',an:'Tocco vellutato',ad:'rough e bunker rallentano la metà'},putt:{n:'Putt',d:'Putt imbucati',ab:'putt',an:'Occhio da green',ad:'la buca è più larga'}};
 export const soglia=l=>5*l*(l+1),grado=x=>{let l=0;while(l<10&&x>=soglia(l+1))l++;return l};

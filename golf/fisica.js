@@ -101,6 +101,7 @@ export function passo(c,s,cup=true){ // avanza DT; restituisce un evento o undef
   const z=c.alt(s.x,s.y);
   if(s.z<=z){s.z=z;const n=c.sup(s.x,s.y),S=SUP[n];s.sup=n;
    if(n==='water'){s.m='stop';return'acqua'} if(n==='ob'){s.m='stop';return'ob'}
+   if(cup&&n==='green'&&!s.n&&s.vz<-6&&c.segni)c.segni.push(s.mio={x:s.x,y:s.y,ok:false}); // pitchmark
    s.vx*=S.hf;s.vy*=S.hf;s.vz=-s.vz*S.rb;const q=s.su*s.eff*S.grip*(s.su<0?6.5:4)/(1+s.n*1.6);s.vx+=s.dx*q;s.vy+=s.dy*q;s.n++;
    if(s.vz<1.1){s.vz=0;s.m='roll'}ev='rimbalzo'}
  }else if(s.m==='roll'){
@@ -110,6 +111,8 @@ export function passo(c,s,cup=true){ // avanza DT; restituisce un evento o undef
   if(s.mag&&cup){const a=c.asta.x-s.x,b=c.asta.y-s.y,d=Math.hypot(a,b);if(d<2.2){s.vx+=a/d*5*DT;s.vy+=b/d*5*DT}}
   const f=S.mu*DT;if(v<=f||(v<.09&&Math.hypot(gx,gy)*pg<S.mu)){s.vx=s.vy=0;s.m='stop';return'ferma'}
   s.vx-=s.vx/v*f;s.vy-=s.vy/v*f;s.x+=s.vx*DT;s.y+=s.vy*DT;s.z=c.alt(s.x,s.y);
+  // un pitchmark non riparato devia chi ci passa sopra
+  if(cup&&s.ks==='green'&&c.segni)for(const g of c.segni){if(g.ok||g===s.mio)continue;const a=g.x-s.x,b=g.y-s.y;if(a*a+b*b<.0144){s.mio=g;const k=(s.vx*b-s.vy*a)/(Math.hypot(s.vx,s.vy)||1)/.12,q=(k>0?-1:1)*(.025+.07*Math.abs(k)),X=s.vx,Y=s.vy;s.vx=(X-Y*q)*.93;s.vy=(Y+X*q)*.93;ev='segno'}}
   if(s.t>40){s.m='stop';return'ferma'}}
  if(cup&&s.m!=='stop'){const d=Math.hypot(s.x-c.asta.x,s.y-c.asta.y),v=Math.hypot(s.vx,s.vy);if(d<(s.mag?.34:s.presa||.105)&&v<(s.mag?5:1.85)&&s.z-c.alt(s.x,s.y)<.25){s.m='stop';return'buca'}
   // sbordata: chi passa sul bordo troppo forte viene deviato e rallentato, una volta sola
