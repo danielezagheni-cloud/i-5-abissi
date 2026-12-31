@@ -83,3 +83,4 @@ nav{display:flex;gap:6px;padding:12px 16px 4px}nav button{flex:1 1 auto;padding:
 #menu.vesti h1{visibility:hidden}
 #pitch{background:var(--giallo)}#pitch svg{width:40px;height:40px}#pitch small{font-size:12px}
 .quattro{grid-template-columns:repeat(4,1fr)}.quattro button{padding:0 2px;font-size:14px}.ore button{font-size:13px}.cta.notte{background:#1d2d6b;color:#d9ff7a;box-shadow:0 4px 0 #0a1238}
+@media(max-height:560px){#dist{left:12px;transform:none}#hud.carica #basso{opacity:0}}

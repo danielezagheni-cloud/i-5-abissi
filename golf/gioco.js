@@ -96,7 +96,7 @@ function mira(auto=true){const c=P.c,b=P.pos,A=c.asta;P.su=c.sup(b.x,b.y);P.d=hy
  else{const max=MAZZE[0].c*P.st.pot*P.lie;P.B=bersaglio(c,b,max,abil('alberi'));P.ang=Math.atan2(P.B.x-b.x,P.B.y-b.y);const e=hyp(P.B.x-b.x,P.B.y-b.y);P.m=mazzaPer(e,P.st,P.lie);while(calcQ()>3&&P.m>0)P.m--}
  // se il bersaglio è il green si guarda dall'alto, altrimenti da dietro il giocatore
  P.cade=null;P.alGreen=!P.putt&&!!P.B.asta;P.alto=P.alGreen;$('#dist').classList.toggle('on',P.alto);sc.colora(P.due?colPalla(P.turno):uso('palla'));P.ri!=null&&P.r.tiri&&!P.r.fatto?sc.altra(P.r.pos.x,P.r.pos.y,P.due?colPalla(1-P.turno).col:RV().col):sc.altra();sc.pitch(P.c.segni,P.putt);P.posa=P.putt&&P.tiri&&P.ri!=null&&!quieto?.55:0;
- sc.borsa(P.putt?null:P.pos,P.ang,uso('sacca'));fase='mira';sc.passa();$('#basso').hidden=false;conserva();agg();
+ sc.borsa(P.putt?null:P.pos,P.ang,uso('sacca'));fase='mira';sc.passa();P.alz=null;$('#basso').hidden=false;conserva();agg();
  if(!(S.visto>2))$('#aiuto').textContent='Di lato per mirare, indietro per caricare. Lascia quando la linea è verde.';
  else if(P.putt&&!(S.vistoP>1))$('#aiuto').textContent='Porta la linea bianca sui punti gialli, poi tira indietro'+(P.aiuto?' fino alla tacca gialla.':'.')+' Aspetta la linea verde e lascia.'}
 function calcQ(){const D=dosa(P.c,P.pos,P.B,opz(1,P.ang));P.q=D.p;return D.manca}
@@ -245,7 +245,9 @@ function ciclo(t){requestAnimationFrame(ciclo);piove(S.suono&&sc.met==='pioggia'
    const X=Math.sin(P.ang),Y=Math.cos(P.ang),L=P.cade||[A.x,A.y],vx=L[0]-A.x,vy=L[1]-A.y,q=hyp(vx,vy),f=Math.min(1,90/(q||1)),mx=A.x+vx*f/2,my=A.y+vy*f/2,H=Math.max(30,q*f*.5/.52+9,(q*f*.5+9)/sc.cam.aspect*.8),g=c.alt(A.x,A.y);P.mpx=2*H/innerHeight;sc.punta([mx,my-.01,g+H/Math.tan(sc.cam.fov*Math.PI/360)],[mx,my,g],k,[(A.x-b.x)/P.d,(A.y-b.y)/P.d,0])}
   else if(P.alto){P.mpx=0;const mx=(b.x+A.x)/2,my=(b.y+A.y)/2,D=Math.max(P.d,14),h=(P.putt?D*.62:D*.85+3)/Math.tan(sc.cam.fov*Math.PI/360)*1.12+4,ux=(A.x-b.x)/P.d,uy=(A.y-b.y)/P.d;sc.punta([mx,my-.01,h],[mx,my,0],k,[ux,uy,0])}
   else if(P.putt){const a=P.lin.dritto+(P.ang-P.lin.dritto)*.4,X=Math.sin(a),Y=Math.cos(a),D=3+P.d*.22,lx=sc.manc?-.42:.42;sc.punta([b.x-X*D+Y*lx,b.y-Y*D-X*lx,z+1.75+P.d*.15],[b.x+X*P.d*.5+Y*lx*.3,b.y+Y*P.d*.5-X*lx*.3,z],k)}
-  else daDietro(b,P.ang,k);
+  else{ // da dietro: nei colpi lunghi si parte già alti e caricando la camera sale, finché giocatore e arrivo stanno insieme nell'inquadratura
+   const L=P.cade||[P.B.x,P.B.y],e=cl(hyp(L[0]-b.x,L[1]-b.y),25,230),m=p!=null?1:P.d>90?.32:0;P.alz=quieto?m:(P.alz??m)+(m-(P.alz??m))*(1-Math.exp(-dt*(p!=null?4.2:2.6)));const u=P.alz,X=Math.sin(P.ang),Y=Math.cos(P.ang),l=(sc.manc?-1:1)*(1-u)*.32,D=5+u*(e*.1-1),H=2.3+u*(e*.078),t=(.295*(1-u)+.355*u)-(innerHeight<560?.09*u:0);
+   sc.punta([b.x-X*D-Y*l,b.y-Y*D+X*l,z+H],[b.x+X*(20-D),b.y+Y*(20-D),z+H-20*t],k);sc.velo=hyp(D,H)}
   P.k=-(p||0)*(P.putt?.75:2.5);sc.golf.mazza(P.m,kit());sc.golf.posa(P.k);sc.golf.corpo((p||0)*.8+Math.sin(tt*2.2)*.12);sc.apri=0;sc.ampio=P.putt?cl(P.d*.55+1.4,3,9):4.2;sc.posa(b,ang,!P.alto);sc.posaRiv(0,0,0,false);P.tee=P.colpi===0&&P.m<3?.07:0;P.posa=Math.max(0,(P.posa||0)-dt);sc.mettiPalla(b.x,b.y,z+P.tee+(P.posa?.5*Math.abs(Math.cos((1-P.posa/.55)*4.7))*(P.posa/.55)**1.5:0));sc.piolo.visible=!!P.tee&&!P.alto;sc.piolo.position.set(b.x,z,-b.y);sc.fr.visible=P.putt;sc.bandierina(P.alto?Math.atan2(A.x-b.x,A.y-b.y):null,P.d>45&&P.alGreen?1:cl(P.d/45,.45,5));
   if(P.putt){const l=vis*P.corsa,n=Math.min(40,Math.ceil(l/.35)+1);sc.linea(sc.punti,Array.from({length:n},(_,i)=>[b.x+s*l*(i+1)/n,b.y+co*l*(i+1)/n]),.018);const g=P.lin.path.slice(0,Math.ceil(P.lin.path.length*Math.min(1,[.3,.6,1][P.aiuto]+P.st.gui))),st=Math.max(1,Math.ceil(g.length/45));sc.linea(sc.guida,g.filter((_,i)=>i%st===0),.026,.07);sc.mira()}
   else{const T=traiettoria(c,b,opz(vis,ang)),e=T.at(-1),cd=p==null&&(P.cade=e),st=Math.max(1,Math.ceil(T.length/44));sc.linea(sc.punti,T.filter((_,i)=>i%st===0&&i),.03);sc.mira(e[0],e[1],e[2],p==null?3.2:Math.max(1.2,hyp(e[0]-b.x,e[1]-b.y)*T0));sc.guida.count=0}
@@ -265,6 +267,7 @@ function ciclo(t){requestAnimationFrame(ciclo);piove(S.suono&&sc.met==='pioggia'
  if(fase==='cade'){P.t+=dt/.5;sc.cade(Math.min(1,P.t));if(P.t>=1){P.r&&(P.dirp=null);evento('buca');fine('buca')}}
  if(fase==='festa'){P.t+=dt;const a=P.t*.7+P.o.ang;sc.fr.visible=false;sc.viaPalla();sc.scia.count=0;const th=a+3;const fx=-Math.cos(th)*.5-Math.sin(th)*.35,fy=Math.sin(th)*.5-Math.cos(th)*.35;sc.punta([A.x+fx+Math.sin(th)*5.4,A.y+fy+Math.cos(th)*5.4,c.alt(A.x,A.y)+1.7],[A.x+fx,A.y+fy,c.alt(A.x,A.y)+.95],k);sc.posa({x:A.x-Math.cos(th)*.66-Math.sin(th)*.5,y:A.y+Math.sin(th)*.66-Math.cos(th)*.5},th-1.9,true,0);const sa=Math.abs(Math.sin(P.t*7));sc.golf.g.position.y+=sa*.35;sc.golf.festa(P.t);sc.golf.corpo(1.3-2*Math.min(1,sa*2))}
  $('#hud').classList.toggle('carica',fase==='mira'&&P.forza!=null);
+ if(fase!=='mira'&&fase!=='swing'&&fase!=='urto')sc.velo=0;
  if(fase!=='mira'){sc.fr.visible=false;sc.bandierina()}sc.disegna(dt)}
 menu();if(!S.io.fatto){tab='pers';atelier(1)}requestAnimationFrame(ciclo);
 document.addEventListener('visibilitychange',()=>{ult=performance.now();try{ac?.[document.hidden?'suspend':'resume']()}catch{}});
