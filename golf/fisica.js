@@ -7,7 +7,7 @@ export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15
 export const SUP={
  tee:    {nome:'Tee',      rb:.28,hf:.42,mu:2.2,grip:.7, lie:1},
  fairway:{nome:'Fairway',  rb:.28,hf:.42,mu:2.2,grip:.7, lie:1},
- green:  {nome:'Green',    rb:.26,hf:.33,mu:1.0,grip:1,  lie:1},
+ green:  {nome:'Green',    rb:.26,hf:.33,mu:.74,grip:1,  lie:1},
  rough:  {nome:'Rough',    rb:.20,hf:.32,mu:5,  grip:.25,lie:.88},
  forest: {nome:'Bosco',    rb:.18,hf:.28,mu:6,  grip:.2, lie:.78},
  path:   {nome:'Stradina', rb:.5, hf:.7, mu:1.4,grip:.2, lie:.95},
@@ -106,12 +106,14 @@ export function passo(c,s,cup=true){ // avanza DT; restituisce un evento o undef
  }else if(s.m==='roll'){
   if(!s.ks||(s.k=(s.k||0)+1)%4===0){s.ks=c.sup(s.x,s.y);s.pg=c.pend(s.x,s.y)}
   const S=SUP[s.ks];s.sup=s.ks;if(s.ks==='water'){s.m='stop';return'acqua'} if(s.ks==='ob'){s.m='stop';return'ob'}
-  const[gx,gy]=s.pg;s.vx-=gx*7*DT;s.vy-=gy*7*DT;let v=Math.hypot(s.vx,s.vy);
+  const[gx,gy]=s.pg;const pg=s.ks==='green'?5.2:7;s.vx-=gx*pg*DT;s.vy-=gy*pg*DT;let v=Math.hypot(s.vx,s.vy);
   if(s.mag&&cup){const a=c.asta.x-s.x,b=c.asta.y-s.y,d=Math.hypot(a,b);if(d<2.2){s.vx+=a/d*5*DT;s.vy+=b/d*5*DT}}
-  const f=S.mu*DT;if(v<=f||(v<.09&&Math.hypot(gx,gy)*7<S.mu)){s.vx=s.vy=0;s.m='stop';return'ferma'}
+  const f=S.mu*DT;if(v<=f||(v<.09&&Math.hypot(gx,gy)*pg<S.mu)){s.vx=s.vy=0;s.m='stop';return'ferma'}
   s.vx-=s.vx/v*f;s.vy-=s.vy/v*f;s.x+=s.vx*DT;s.y+=s.vy*DT;s.z=c.alt(s.x,s.y);
   if(s.t>40){s.m='stop';return'ferma'}}
- if(cup&&s.m!=='stop'){const d=Math.hypot(s.x-c.asta.x,s.y-c.asta.y),v=Math.hypot(s.vx,s.vy);if(d<(s.mag?.34:s.presa||.105)&&v<(s.mag?5:2.1)&&s.z-c.alt(s.x,s.y)<.25){s.m='stop';return'buca'}}
+ if(cup&&s.m!=='stop'){const d=Math.hypot(s.x-c.asta.x,s.y-c.asta.y),v=Math.hypot(s.vx,s.vy);if(d<(s.mag?.34:s.presa||.105)&&v<(s.mag?5:1.85)&&s.z-c.alt(s.x,s.y)<.25){s.m='stop';return'buca'}
+  // sbordata: chi passa sul bordo troppo forte viene deviato e rallentato, una volta sola
+  if(s.m==='roll'&&d<.115&&!s.bordo){s.bordo=1;const u=(c.asta.x-s.x)/(d||1),w=(c.asta.y-s.y)/(d||1),q=cl(d/.115,0,1)*.42*v;s.vx=(s.vx+u*q)*.72;s.vy=(s.vy+w*q)*.72;ev='bordo'}}
  return ev}
 
 export function traiettoria(c,b,o){const s=lancia(c,b,o.vedeVento?o:{...o,vento:[0,0]}),p=[];let i=0;while(s.m==='air'&&i++<2400){if(i%10===1)p.push([s.x,s.y,s.z]);const e=passo(c,s,false);if(e==='rimbalzo'||e==='acqua'||e==='ob')break}p.push([s.x,s.y,s.z]);return p}
@@ -145,5 +147,6 @@ export function colpoRivale(c,b,w,e,R=Math.random){const g=()=>(R()+R()+R()-1.5)
  let D=dosa(c,b,B,{...o,potenza:1});while(D.manca>3&&o.mazza>0){o.mazza--;D=dosa(c,b,B,{...o,potenza:1})}
  o.potenza=cl(D.p*(1+g()*e.forza),.04,1.05);return o}
 
-// Quanto ondeggiano mira (radianti) e forza (frazione) mentre si tira indietro: le mazze e i giocatori precisi tremano meno
-export function tremore(putt,p,pre,ab){const k=(1-pre*.75)*(ab==='fermo'?.5:ab==='grinta'?1.6:1);return putt?{ang:.062*k,forza:.22*k}:{ang:(.1+Math.max(0,p-1)*.7)*k,forza:.17*k}}
+// Quanto ondeggia la mira (radianti) mentre si carica. Tenendo fermo il dito per circa un secondo (t) si stringe; dopo 4 secondi le braccia si stancano
+export const calma=t=>cl(.22+.78*Math.exp(-t/.55)+Math.max(0,t-4)*.12,.22,1);
+export function tremore(putt,p,pre,ab,t=0){const k=(1-pre*.75)*(ab==='fermo'?.5:ab==='grinta'?1.6:1)*calma(t);return(putt?.12:.17+Math.max(0,p-1)*.8)*k}

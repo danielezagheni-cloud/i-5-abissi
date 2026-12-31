@@ -8,7 +8,7 @@ export const OGG=[
  {id:'p4',t:'palla',r:'r',n:'Breva del lago',col:'#23c4e8',pot:30,eff:30,ven:80},
  {id:'p5',t:'palla',r:'e',n:'Panettone',col:'#c4702a',pot:75,eff:60,ven:45},
  {id:'p6',t:'palla',r:'l',n:'Madonnina',col:'#ffb800',pot:90,eff:95,ven:85},
- {id:'g0',t:'pers',r:'c',n:'Il Socio',base:1,look:'tu',ab:'',pot:10,pre:10,eff:10,ven:10,d:'Nessuna abilità, ma tanta passione.'},
+ {id:'g0',t:'pers',r:'c',n:'Il Socio',base:1,look:'tu',ab:'',pot:10,pre:10,eff:10,ven:10,d:'Il tuo personaggio: vestilo come vuoi. Nessuna abilità, ma tanta passione.'},
  {id:'g1',t:'pers',r:'r',n:'Rory McDrive',look:'ricciolo',ab:'drive',an:'Swing esplosivo',pot:65,pre:30,eff:25,ven:20,d:'Driver e legno 3 vanno il 7% più lunghi.'},
  {id:'g2',t:'pers',r:'r',n:'Scottie Sheffer',look:'metronomo',ab:'fermo',an:'Mano ferma',pot:15,pre:75,eff:30,ven:25,d:'La mira trema la metà, anche oltre il 100%.'},
  {id:'g3',t:'pers',r:'r',n:'John Dalì',look:'grinta',ab:'grinta',an:'A tutta',pot:80,pre:0,eff:20,ven:10,d:'Dal tee tira il 10% più lungo, ma la mira trema di più.'},
@@ -29,8 +29,53 @@ export const OGG=[
  {id:'s1',t:'sacca',r:'c',n:'Tela cerata',col:'#e8542f',tas:2,for:10},
  {id:'s2',t:'sacca',r:'r',n:'Seta di Como',col:'#2f6fed',tas:3,for:30},
  {id:'s3',t:'sacca',r:'e',n:'Notte alla Scala',col:'#b3123c',tas:3,for:65},
- {id:'s4',t:'sacca',r:'l',n:'Corona Ferrea',col:'#d69a00',tas:4,for:100}];
-export const STAT={pot:'Potenza',eff:'Effetto',ven:'Vento',pre:'Precisione',tas:'Tasche',for:'Fortuna'};
+ {id:'s4',t:'sacca',r:'l',n:'Corona Ferrea',col:'#d69a00',mot:'stelle',col2:'#7a1022',tas:4,for:100},
+ {id:'s5',t:'sacca',r:'r',n:'Scozzese',col:'#c5283d',mot:'scozia',col2:'#1d3f8f',tas:3,for:20},
+ {id:'s6',t:'sacca',r:'e',n:'Arlecchino',col:'#ff2e74',mot:'rombi',col2:'#23c4e8',tas:4,for:50},
+ {id:'p7',t:'palla',r:'r',n:'Pois',col:'#ffffff',mot:'pois',col2:'#ff2e74',pot:45,eff:35,ven:20},
+ {id:'p8',t:'palla',r:'e',n:'Anguria',col:'#39b54a',mot:'spicchi',col2:'#0c6b34',pot:55,eff:80,ven:40},
+ // shaft: spinta ed effetto
+ {id:'a0',t:'asta',r:'c',n:'Acciaio di serie',base:1,col:'#e6ecf1',tex:'serie',pot:10,eff:10},
+ {id:'a1',t:'asta',r:'c',n:'Grafite nera',col:'#2a2733',tex:'lacca',pot:35,eff:15},
+ {id:'a2',t:'asta',r:'c',n:'Bambù',col:'#d8b365',tex:'bambu',pot:15,eff:40},
+ {id:'a3',t:'asta',r:'r',n:'Rame',col:'#d9814e',tex:'metallo',pot:45,eff:50},
+ {id:'a4',t:'asta',r:'r',n:'Carbonio',col:'#3a4252',col2:'#8fa3bd',tex:'trama',pot:65,eff:35},
+ {id:'a5',t:'asta',r:'e',n:'Arcobaleno',col:'#ffffff',tex:'arcobaleno',pot:70,eff:80},
+ {id:'a6',t:'asta',r:'l',n:'Fulmine d’oro',col:'#ffc21a',tex:'metallo',pot:100,eff:85},
+ // grip: precisione e quanto in fretta la mira si ferma
+ {id:'h0',t:'grip',r:'c',n:'Gomma nera',base:1,col:'#1b1722',pre:10,cal:10},
+ {id:'h1',t:'grip',r:'c',n:'Corda',col:'#e3cfa4',mot:'corda',col2:'#a58754',pre:15,cal:35},
+ {id:'h2',t:'grip',r:'c',n:'Rosa pop',col:'#ff2e74',mot:'righe',col2:'#ffffff',pre:35,cal:15},
+ {id:'h3',t:'grip',r:'r',n:'Cuoio cucito',col:'#9a5a2e',mot:'corda',col2:'#f1dcb4',pre:55,cal:40},
+ {id:'h4',t:'grip',r:'r',n:'Tricolore',col:'#ffffff',mot:'tricolore',col2:'#1f9a4c',pre:35,cal:60},
+ {id:'h5',t:'grip',r:'e',n:'Squame di drago',col:'#12b886',mot:'squame',col2:'#0a5a48',pre:80,cal:65},
+ {id:'h6',t:'grip',r:'l',n:'Fiamma',col:'#ffc21a',mot:'fiamme',col2:'#e4261c',pre:90,cal:95},
+ // putter: precisione, linea gialla visibile, buca più generosa
+ {id:'u0',t:'putter',r:'c',n:'Blade del circolo',tipo:'blade',base:1,col:'#c9d2da',pre:20,gui:0,buc:0},
+ {id:'u1',t:'putter',r:'c',n:'Mezzaluna',tipo:'mezzaluna',col:'#ff7a2e',pre:30,gui:20,buc:10},
+ {id:'u2',t:'putter',r:'c',n:'Martello',tipo:'martello',col:'#3c9d6b',pre:20,gui:5,buc:35},
+ {id:'u3',t:'putter',r:'r',n:'Due palle',tipo:'duepalle',col:'#2f6fed',pre:35,gui:70,buc:20},
+ {id:'u4',t:'putter',r:'r',n:'Zanna',tipo:'zanna',col:'#b4488f',pre:60,gui:35,buc:25},
+ {id:'u5',t:'putter',r:'e',n:'Spider',tipo:'spider',col:'#e4261c',pre:85,gui:55,buc:50},
+ {id:'u6',t:'putter',r:'l',n:'Astronave',tipo:'astronave',col:'#ffc21a',pre:95,gui:100,buc:90}];
+export const TIPI=[['mazze','Teste'],['asta','Shaft'],['grip','Grip'],['putter','Putter'],['palla','Palle'],['sacca','Sacche']];
+// personalizzazione del proprio personaggio
+export const STILE={
+ pelle:['Pelle',['#ffe0c8','#ffd0a6','#f0b88a','#d19a68','#a9704a','#7a4a30','#4d2d1e']],
+ taglio:['Acconciatura',{corti:'Corti',ricci:'Ricci',lunghi:'Lunghi',coda:'Coda',ciuffo:'Ciuffo',rasati:'Rasati'}],
+ capelli:['Colore capelli',['#1a100d','#4a2414','#8a4b22','#e2a13a','#f6dc8c','#c23b22','#d9d9e2','#ff5fa2','#2fa8ff']],
+ viso:['Barba',{no:'Niente',baffi:'Baffi',barba:'Barba',tutto:'Barba e baffi'}],
+ occhi:['Occhiali',{no:'Niente',lenti:'Da vista',sole:'Da sole'}],
+ testa:['Cappello',{cappellino:'Cappellino',visiera:'Visiera',coppola:'Coppola',pescatore:'Pescatore',no:'Niente'}],
+ cap:['Colore cappello',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#12784f','#ff7a2e','#8f3df0']],
+ maglia:['Maglia',['#ff2e74','#ffd21f','#2f6fed','#23c4e8','#12b886','#8f3df0','#ff7a2e','#ffffff','#17141c']],
+ mot:['Fantasia',{no:'Tinta unita',righe:'Righe',rombi:'Rombi',pois:'Pois'}],
+ riga:['Dettagli',['#ffd21f','#ffffff','#17141c','#ff2e74','#23c4e8','#9ff04a','#ff7a2e']],
+ pant:['Pantaloni',['#2b1150','#ffffff','#17141c','#c9b48a','#1d3f8f','#7a1022','#12784f','scacchi']],
+ scarpe:['Scarpe',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#8a5a3c']],
+ mano:['Gioca da',{destra:'Destra',manca:'Mancino'}]};
+export const IO={nome:'',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',viso:'no',occhi:'no',testa:'cappellino',cap:'#ffffff',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',pant:'#2b1150',scarpe:'#ffffff',mano:'destra'};
+export const STAT={pot:'Potenza',eff:'Effetto',ven:'Vento',pre:'Precisione',tas:'Tasche',for:'Fortuna',cal:'Calma',gui:'Linea',buc:'Buca'};
 export const BONUS={
  turbo:{n:'Turbo',d:'Il prossimo colpo va il 15% più lungo',col:'#ff7a1a',p:'M13 2 4 14h6l-1 8 9-12h-6z'},
  calma:{n:'Bonaccia',d:'Niente vento sul prossimo colpo',col:'#12b5d8',p:'M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7',s:1},
@@ -39,14 +84,9 @@ export const BONUS={
  carta:{n:'Carta',d:'Una carta subito nella raccolta',col:'#ffc400',p:'M6 2h12v20H6z'}};
 export const CAMPO={k:'brianza',n:'Golf Brianza',dove:'Usmate Velate, Monza e Brianza'};
 export const RIVALI=[
- {k:'pino',b:'Pino',err:{ang:.115,forza:.12,putt:.06},n:'Pino Slice',lv:'Facile',col:'#3aa0ff',vento:3,aiuto:2},
- {k:'gina',b:'Gina',err:{ang:.085,forza:.09,putt:.038},n:'Gina Birdie',lv:'Medio',col:'#8f3df0',vento:4.5,aiuto:1},
- {k:'commenda',b:'Commenda',err:{ang:.052,forza:.056,putt:.021},n:'Il Commenda',lv:'Difficile',col:'#12784f',vento:6,aiuto:0}];
+ {k:'pino',put:'mezzaluna',b:'Pino',err:{ang:.098,forza:.103,putt:.05},n:'Pino Slice',lv:'Facile',col:'#3aa0ff',vento:3,aiuto:2},
+ {k:'gina',put:'spider',b:'Gina',err:{ang:.064,forza:.07,putt:.029},n:'Gina Birdie',lv:'Medio',col:'#8f3df0',vento:4.5,aiuto:1},
+ {k:'commenda',put:'blade',b:'Commenda',err:{ang:.045,forza:.048,putt:.018},n:'Il Commenda',lv:'Difficile',col:'#12784f',vento:6,aiuto:0}];
 // un suggerimento del caddie per ogni buca, al primo colpo
 export const CADDIE=['In discesa verso il lago: tieniti corto','Fairway stretto, occhio al bunker a destra','Due bunker ai lati: mira al centro','Gomito secco a destra dopo 200 metri','Il green è un’isola: o dentro o in acqua','Si parte sopra il lago, poi si sale a sinistra','Fuori limite a destra, bosco a sinistra','Par 3 in discesa: basta meno forza','Salita stretta fra due bunker','Il lago difende il green','Lungo par 5, bunker a sinistra','Green piccolo e rialzato','La più dura: lago a destra e gomito a sinistra','Lago a sinistra sul primo colpo','Primo colpo in salita fra gli alberi','Cinque bunker davanti al green','Gomito a destra: stai largo a sinistra','Ultima salita, due bunker a sinistra del green'];
-const st=(c,k)=>`<svg viewBox="0 0 80 80" aria-hidden="true">${k}</svg>`;
-export function icona(o){const c=o.col;
- if(o.t==='palla')return st(c,`<ellipse cx="40" cy="70" rx="22" ry="4" fill="#2b1150" opacity=".25"/><circle cx="40" cy="38" r="29" fill="${c}" stroke="#2b1150" stroke-width="3"/><path d="M40 67a29 29 0 0 0 27-39c1 20-14 33-40 36 4 2 8 3 13 3z" fill="#2b1150" opacity=".16"/>${[[30,28],[42,24],[53,31],[25,40],[37,38],[49,42],[31,51],[43,53]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#2b1150" opacity=".2"/>`).join('')}<path d="M20 28q6-11 17-13" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/>`);
- if(o.t==='mazze')return st(c,`<g stroke="#2b1150" stroke-width="3" stroke-linejoin="round"><path d="M58 6 34 56" stroke-width="8"/><path d="M58 6 34 56" stroke="#eef3f7" stroke-width="3"/><path d="M60 3 53 18" stroke-width="9" stroke-linecap="round"/><path d="M37 50C20 46 8 54 9 63c1 8 22 11 31 5 5-4 4-12-3-18z" fill="${c}"/><path d="M22 6l24 50" stroke-width="8"/><path d="M22 6l24 50" stroke="#eef3f7" stroke-width="3"/><path d="M20 3l7 15" stroke-width="9" stroke-linecap="round"/><path d="M42 52l9-3 17 9c4 3 2 11-3 12l-17 1z" fill="${c}"/><path d="M52 57l11 6M50 62l11 5" stroke-width="2"/></g>`);
- return st(c,`<g stroke="#2b1150" stroke-width="3" stroke-linejoin="round"><path d="M30 24 22 6M40 22V4M50 24l9-16" stroke-width="5"/><circle cx="21" cy="7" r="5" fill="#fff"/><circle cx="40" cy="6" r="5" fill="#ffd21f"/><circle cx="60" cy="8" r="5" fill="#fff"/><path d="M22 24h36l-4 50H26z" fill="${c}"/><path d="M20 20h40v9H20z" fill="#fff"/><path d="M29 48h22v17H31z" fill="#fff" opacity=".35"/><path d="M57 34c13 4 12 24-1 30" fill="none" stroke-width="4"/></g>`)}
 export const simbolo=k=>{const b=BONUS[k];return`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b.p}" ${b.s?'fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"':'fill="#fff"'}/></svg>`};

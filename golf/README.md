@@ -6,7 +6,8 @@ Si gioca un colpo a testa: l'avversario tira davvero (`colpoRivale` in fisica.js
 - `geo.js`: forme, rilievo e dati delle buche (generato da `strumenti/esporta_campi.py`)
 - `fisica.js`: terreno, volo, rotolamento, linea ideale del putt, consigli del caddie
 - `scena.js`: grafica 3D e figure. `gioco.js`: partita, gesto, carte, menu. `dati.js`: oggetti, bonus, avversari
-- `mazze3d.js`: modelli delle mazze (driver, legni, ibrido, ferri, wedge, putter)
+- `mazze3d.js`: teste, shaft, grip e putter (blade, mezzaluna, martello, due palle, zanna, spider, astronave) e le fantasie
+- `dettagli.js`: arredo del campo e sacca (canne, cespugli, cartelli, cart, papere)
 - `strumenti/prova.mjs`: gioca le 18 buche seguendo i suggerimenti (`node golf/strumenti/prova.mjs`)
 - `strumenti/prova_difficolta.mjs`: percentuale di partite vinte da un giocatore medio simulato (0, 1 o 2 = avversario)
 - `strumenti/prova_rivali.mjs`: media dei colpi di ogni avversario
@@ -14,8 +15,10 @@ Si gioca un colpo a testa: l'avversario tira davvero (`colpoRivale` in fisica.js
 
 Giocatori: stanno in `dati.js` (`t:'pers'`), aspetto in `LOOK` di `scena.js`. I nomi richiamano campioni veri: **cambiarli, con l'aspetto, prima di una pubblicazione** (campo `n`).
 
-Difficoltà: `tremore` in fisica.js (oscillazione di mira e forza), `aiuto` e `vento` per avversario in dati.js.
+Difficoltà: `tremore` e `calma` in fisica.js (oscillazione della mira, che si stringe tenendo fermo il dito), `aiuto` e `vento` per avversario in dati.js.
 Due giocatori: stesso telefono, `P.due` in gioco.js; `P` è chi tira, `P.r` l'altro.
+
+Pezzi da sbloccare e opzioni del personaggio: `OGG`, `TIPI`, `STILE` in dati.js.
 
 Grafica: ombre vere per figure, mazze e bandiera; quelle degli alberi sono disegnate una volta per buca (`ombreAlberi`). Se il telefono rallenta, `qualita` in scena.js riduce la risoluzione; `#max` nell'indirizzo la tiene fissa.
 

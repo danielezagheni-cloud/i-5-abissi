@@ -1,7 +1,8 @@
 // Tutto ciò che si vede: campo, cielo, alberi, golfista, palla, traiettorie.
 import*as T from'three';
 import{rng}from'./fisica.js';
-import{superdado,testaMazza,astaMazza}from'./mazze3d.js';
+import{arreda,sacca}from'./dettagli.js';
+import{superdado,testaMazza,astaMazza,motivo,stoffa}from'./mazze3d.js';
 const C=h=>new T.Color(h),V=(x,y,z)=>new T.Vector3(x,z,-y); // golf (x,y,quota) -> three
 const cl=(v,a,b)=>v<a?a:v>b?b:v;
 // direzione da cui arriva il sole (coordinate three) e scostamento dell'ombra per metro di altezza (coordinate golf)
@@ -10,13 +11,15 @@ const lam=(c,o)=>new T.MeshLambertMaterial({color:c,...o});
 
 let pb;const pelleBalla=()=>pb??=(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,128);for(let j=0;j<11;j++)for(let i=0;i<22;i++){const x=(i+(j%2)/2)*11.7,y=6+j*11.6;g.fillStyle='#d3dae2';g.beginPath();g.arc(x,y,3.7,0,7);g.fill();g.fillStyle='#eef2f6';g.beginPath();g.arc(x+.8,y+1,2.7,0,7);g.fill()}g.fillStyle='#ff2e74';g.fillRect(0,58,256,12);g.fillStyle='#2b1150';for(const x of[30,158]){g.beginPath();g.arc(x,30,10,0,7);g.fill()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;return t})();
 
+const tessuto=()=>{const n=512,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),R=rng(21);g.fillStyle='#7f7f7f';g.fillRect(0,0,n,n);g.lineCap='round';for(let i=0;i<9000;i++){const x=R()*n,y=R()*n,l=7+R()*13,a=-1.57+(R()-.5)*1.1,v=R(),k=v<.5?40+R()*50:165+R()*80;g.strokeStyle=`rgba(${k|0},${k|0},${k|0},.5)`;g.lineWidth=.8+R()*1.5;for(const ox of[0,x<24?n:x>n-24?-n:0])for(const oy of[0,y<24?n:y>n-24?-n:0]){g.beginPath();g.moveTo(x+ox,y+oy);g.quadraticCurveTo(x+ox+Math.cos(a)*l*.5,y+oy+Math.sin(a)*l*.6,x+ox+Math.cos(a)*l*1.1,y+oy+Math.sin(a)*l);g.stroke();if(!ox&&!oy)break}}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t};
+
 export class Scena{
- constructor(cv){
+ constructor(cv,graf=0){
   this.r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});this.r.setPixelRatio(Math.min(devicePixelRatio||1,2));
   this.s=new T.Scene;this.cam=new T.PerspectiveCamera(52,1,.05,2600);this.s.fog=new T.Fog('#bfeef2',260,1500);
   this.r.shadowMap.enabled=true;this.r.shadowMap.type=T.PCFSoftShadowMap;this.liv=0;this.lento=0;this.nf=0;
   this.s.add(new T.HemisphereLight('#e6f5ff','#9dbb78',1.8));
-  const d=this.sole=new T.DirectionalLight('#fff0cf',2.9);d.castShadow=true;d.shadow.mapSize.set(1024,1024);d.shadow.bias=-.0006;d.shadow.normalBias=.012;d.shadow.radius=3;this.s.add(d,d.target);this.fuoco=V(0,0,0);this.ampio=2.6;
+  const d=this.sole=new T.DirectionalLight('#fff0cf',2.9);d.castShadow=true;d.shadow.mapSize.set(2048,2048);d.shadow.bias=-.0006;d.shadow.normalBias=.012;d.shadow.radius=3;this.s.add(d,d.target);this.fuoco=V(0,0,0);this.ampio=2.6;
   this.fronte=new T.DirectionalLight('#fff4e0',.35);this.fronte.position.set(20,25,90);this.s.add(this.fronte);this.ambiente();
   this.eye=V(0,-6,3);this.look=V(0,30,0);this.up=new T.Vector3(0,1,0);this.t=0;this.gruppo=null;
   this.palla=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshStandardMaterial({color:'#fff',roughness:.3,envMapIntensity:.7,map:pelleBalla()}));this.s.add(this.palla);this.palla2=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshStandardMaterial({color:'#fff',roughness:.3,envMapIntensity:.7,map:pelleBalla()}));this.s.add(this.palla2);
@@ -25,7 +28,7 @@ export class Scena{
   this.punti=dot(90,'#ffffff',.92);this.guida=dot(90,'#ffd21f');this.scia=dot(60,'#ffffff',.6);this.storia=[];
   this.anello=new T.Mesh(new T.RingGeometry(.72,1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ff2e74',transparent:true,opacity:.95,depthTest:false,fog:false}));this.anello.visible=false;this.anello.renderOrder=5;this.s.add(this.anello);
   this.segno=new T.Mesh(new T.ConeGeometry(.55,1.1,4).rotateX(Math.PI).translate(0,1,0),new T.MeshBasicMaterial({color:'#ff2e74',depthTest:false,fog:false}));this.segno.renderOrder=6;this.segno.visible=false;this.s.add(this.segno);
-  this.golf=golfista(LOOK.tu);this.s.add(this.golf.g);this.riv=null;this.cielo();this.dim()}
+  this.grafica(graf);this.golf=golfista(LOOK.tu);this.s.add(this.golf.g);this.riv=null;this.cielo();this.dim()}
  dim(){const c=this.r.domElement,w=c.clientWidth||1,h=c.clientHeight||1;this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.fov=w/h<.8?58:46;this.cam.updateProjectionMatrix()}
  // piccola stanza luminosa che si riflette su vinile e metalli
  ambiente(){const s=new T.Scene,c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d'),L=x.createLinearGradient(0,0,0,128);[[0,'#8fd3f2'],[.42,'#eaf8ff'],[.5,'#fff3d2'],[.52,'#7fb65a'],[1,'#3f7a34']].forEach(q=>L.addColorStop(...q));x.fillStyle=L;x.fillRect(0,0,256,128);x.fillStyle='#fff';x.fillRect(20,14,46,20);x.fillRect(150,8,60,14);x.fillStyle='#24472c';for(let i=0;i<256;i+=9)x.fillRect(i,58-(i*7%11),7,8+(i*7%11));
@@ -60,26 +63,26 @@ export class Scena{
   const B=240,assi=(o,n,L)=>{const q=[];for(let v=o-B;v<o;v+=12)q.push(v);for(let i=0;i<n;i++)q.push(o+i*c.P);for(let v=o+(n-1)*c.P+12;v<=o+L+B;v+=12)q.push(v);return q},xs=assi(c.x0,c.gx,c.W),ys=assi(c.y0,c.gy,c.H),nx=xs.length-1,ny=ys.length-1,pos=new Float32Array((nx+1)*(ny+1)*3),ix=[];
   for(let j=0,k=0;j<=ny;j++)for(let i=0;i<=nx;i++,k+=3){const x=xs[i],y=ys[j];pos[k]=x;pos[k+1]=c.alt(x,y);pos[k+2]=-y;if(i<nx&&j<ny){const a=j*(nx+1)+i,b=a+nx+1;ix.push(a,a+1,b,a+1,b+1,b)}}
   const geo=new T.BufferGeometry;geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();
-  this.uT=this.uT||{value:0};const M=lam('#fff');M.onBeforeCompile=s=>{Object.assign(s.uniforms,{m1:{value:m1},m2:{value:m2},m3:{value:m3},o:{value:new T.Vector4(c.x0,c.y0,c.W,c.H)},uT:this.uT,...Object.fromEntries(Object.entries({cR:'#4aa63a',cR2:'#358c31',cF:'#8fdc46',cF2:'#6fc235',cG:'#c2f26c',cG2:'#a6e254',cS:'#ffe9b4',cS2:'#dba957',cW:'#0f8fc9',cW2:'#7fe3f2',cT:'#6acb41',cP:'#e6d3ae'}).map(([k,v])=>[k,{value:C(v)}]))});
+  this.uT=this.uT||{value:0};const M=lam('#fff');M.onBeforeCompile=s=>{Object.assign(s.uniforms,{m1:{value:m1},m2:{value:m2},m3:{value:m3},tx:{value:this.tx??=tessuto()},pin:{value:new T.Vector2(c.asta.x,c.asta.y)},o:{value:new T.Vector4(c.x0,c.y0,c.W,c.H)},uT:this.uT,...Object.fromEntries(Object.entries({cR:'#55b342',cR2:'#409a38',cF:'#8fdc46',cF2:'#6fc235',cG:'#c2f26c',cG2:'#a6e254',cS:'#ffe9b4',cS2:'#dba957',cW:'#0f8fc9',cW2:'#7fe3f2',cT:'#6acb41',cP:'#e6d3ae'}).map(([k,v])=>[k,{value:C(v)}]))});
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vG;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG=vec2(position.x,-position.z);');
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec2 vG;uniform sampler2D m1,m2,m3;uniform vec4 o;uniform float uT;uniform vec3 cR,cR2,cF,cF2,cG,cG2,cS,cS2,cW,cW2,cT,cP;
+varying vec2 vG;uniform sampler2D m1,m2,m3,tx;uniform vec2 pin;uniform vec4 o;uniform float uT;uniform vec3 cR,cR2,cF,cF2,cG,cG2,cS,cS2,cW,cW2,cT,cP;
 float e(float v){float w=max(fwidth(v),.02);return smoothstep(.5-w,.5+w,v);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(12.99,78.2)),dot(i+vec2(1,0),vec2(12.99,78.2)),dot(i+vec2(0,1),vec2(12.99,78.2)),dot(i+1.,vec2(12.99,78.2))))*4375.5);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}`)
-   .replace('#include <map_fragment>',`vec2 uv=(vG-o.xy)/o.zw;vec3 a=vec3(0),b=vec3(0);if(uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.){a=texture2D(m1,uv).rgb;b=texture2D(m2,uv).rgb;}
+   .replace('#include <map_fragment>',`if(distance(vG,pin)<.1)discard;vec2 uv=(vG-o.xy)/o.zw;vec3 a=vec3(0),b=vec3(0);if(uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.){a=texture2D(m1,uv).rgb;b=texture2D(m2,uv).rgb;}
 float dist=length(vViewPosition),far=smoothstep(260.,50.,dist),vic=smoothstep(34.,5.,dist);float sh=0.;if(uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.)sh=texture2D(m3,uv).r;
 // fili d'erba: rumore allungato, visibile solo da vicino
-float filo=n2(vec2(vG.x*46.+n2(vG*3.)*5.,vG.y*13.))*.6+n2(vG*31.)*.4-.5;float mac=n2(vG*.16)*.6+n2(vG*.47)*.4;
-vec3 k=mix(cR2,cR,smoothstep(.3,.7,mac));k*=1.+far*(n2(vG*2.6)-.5)*.26+vic*filo*.55;
-float bor=smoothstep(.06,.42,a.r);k=mix(k,mix(cR,cF2,.55)*(1.+vic*filo*.35),bor*.75); // semirough intorno al fairway
+float fA=texture2D(tx,vG*.62).r-.5,fB=texture2D(tx,vG.yx*.17+.3).r-.5,fC=texture2D(tx,vG*2.1).r-.5,vic2=smoothstep(90.,14.,dist);float filo=(fA*1.25+fB*.7)*1.5,corto=(fC*1.3+fA*.5);float mac=n2(vG*.16)*.6+n2(vG*.47)*.4;
+vec3 k=mix(cR2,cR,smoothstep(.3,.7,mac));k*=1.+far*(n2(vG*2.6)-.5)*.26+vic2*filo*.62;
+float bor=smoothstep(.06,.42,a.r);k=mix(k,mix(cR,cF2,.55)*(1.+vic2*filo*.42),bor*.75); // semirough intorno al fairway
 float st=smoothstep(.42,.58,abs(fract(vG.y/18.)*2.-1.)),su2=smoothstep(.42,.58,abs(fract(vG.x/18.)*2.-1.));
-k=mix(k,mix(cF,cF2,abs(st-su2)*.8+.1)*(1.+far*(n2(vG*4.)-.5)*.07+vic*filo*.2),e(a.r));
-k=mix(k,cT*(.93+.13*smoothstep(.4,.6,abs(fract(vG.x/2.4)*2.-1.)))*(1.+vic*filo*.18),e(b.g));
+k=mix(k,mix(cF,cF2,abs(st-su2)*.8+.1)*(1.+far*(n2(vG*4.)-.5)*.07+vic2*filo*.3),e(a.r));
+k=mix(k,cT*(.93+.13*smoothstep(.4,.6,abs(fract(vG.x/2.4)*2.-1.)))*(1.+vic2*corto*.42),e(b.g));
 k=mix(k,cP*(.94+.12*n2(vG*7.)),e(b.b));
 k*=1.-.16*smoothstep(.12,.45,a.g)*(1.-e(a.g)); // collare del green
-k=mix(k,mix(cG,cG2,smoothstep(.4,.6,abs(fract((vG.x+vG.y)/5.)*2.-1.)))*(1.+vic*filo*.09),e(a.g));
+k=mix(k,mix(cG,cG2,smoothstep(.4,.6,abs(fract((vG.x+vG.y)/3.4)*2.-1.)))*(1.+vic*corto*.36+vic2*fB*.12)*(.97+.06*n2(vG*.7)),e(a.g));
 float lab=smoothstep(.2,.5,a.b)*(1.-smoothstep(.5,.62,a.b));k=mix(k,cR2*.62,lab*.8); // labbro del bunker
-float ras=sin((vG.x*.8+vG.y*.6+n2(vG*.6)*2.2)*13.);k=mix(k,mix(cS2,cS,smoothstep(.52,.98,a.b))*(1.+far*(n2(vG*9.)-.5)*.1+smoothstep(26.,6.,dist)*ras*.045),e(a.b));
+float ras=sin((vG.x*.8+vG.y*.6+n2(vG*.6)*2.2)*13.);k=mix(k,mix(cS2,cS,smoothstep(.52,.98,a.b))*(1.+far*(n2(vG*9.)-.5)*.1+smoothstep(26.,6.,dist)*(ras*.055+fC*.16)),e(a.b));
 k*=mix(vec3(1),vec3(.42,.55,.66),sh*.92);
 // acqua: fondo scuro, riva chiara, cielo riflesso a sguardo radente e scintille di sole
 float acq=e(b.r)*(1.-e(b.b));if(acq>0.){vec2 q=vG*.55;float w1=n2(q+uT*.4),w2=n2(q*1.9-uT*.55),w3=n2(vG*3.1+vec2(uT*.9,-uT*.6));float gz=1.-abs(normalize(vViewPosition).z*0.+dot(normalize(vViewPosition),normalize((viewMatrix*vec4(0,1,0,0)).xyz)));
@@ -90,7 +93,8 @@ diffuseColor.rgb=k;`)};
   const A=c.asta,z=c.alt(A.x,A.y),f=this.asta=new T.Group;const pole=new T.Mesh(new T.CylinderGeometry(.022,.022,2.3,8).translate(0,1.15,0),lam('#fff'));pole.castShadow=true;
   this.band=new T.Mesh(new T.PlaneGeometry(.8,.5,8,1).translate(.4,2.02,0),new T.MeshBasicMaterial({color:'#ff2e74',side:T.DoubleSide,fog:false}));this.bp=this.band.geometry.attributes.position.array.slice();
   this.band.castShadow=true;f.add(pole,this.band);f.position.copy(V(A.x,A.y,z));g.add(f);
-  const buca=new T.Mesh(new T.CircleGeometry(.1,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#1d1030'}));buca.position.copy(V(A.x,A.y,z+.012));const orlo=new T.Mesh(new T.RingGeometry(.1,.122,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#fff'}));orlo.position.copy(V(A.x,A.y,z+.014));g.add(buca,orlo);
+  const cup=new T.Group,muro=new T.Mesh(new T.CylinderGeometry(.103,.1,.2,36,1,true).translate(0,-.112,0),new T.MeshLambertMaterial({color:'#ffffff',side:T.BackSide})),terra=new T.Mesh(new T.CylinderGeometry(.104,.104,.05,36,1,true).translate(0,-.02,0),new T.MeshBasicMaterial({color:'#5b4326',side:T.BackSide})),fondo=new T.Mesh(new T.CircleGeometry(.102,28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#2a2036'})),orlo=new T.Mesh(new T.RingGeometry(.099,.112,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#f6ffe4'}));fondo.position.y=-.21;orlo.position.y=.006;cup.add(muro,terra,fondo,orlo);cup.position.copy(V(A.x,A.y,z));g.add(cup);
+  this.anima=arreda(g,c,this.uT,this.chioma(false),m=>{m.onBeforeCompile=s=>{s.uniforms.uT=this.uT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x+=sin(uT*1.6+instanceMatrix[3].x*.7+instanceMatrix[3].z*.4)*.07*position.y*position.y;')};return m});
   this.bonus=bonus.map(b=>this.premio(g,c,b));this.frecce(g,c)}
  // chioma: più palle di foglie fuse insieme, scure sotto e chiare in cima
  chioma(alta){const R=rng(alta?31:17),P=[],N=[],K=[],pz=(geo,x,y,z,sx,sy,sz)=>{const q=geo.attributes.position,v=new T.Vector3;for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i);const b=1+.17*Math.sin(v.x*7+x*9)*Math.sin(v.y*6+y*5)*Math.sin(v.z*7+z*7),X=v.x*sx*b+x,Y=v.y*sy*b+y,Z=v.z*sz*b+z,n=new T.Vector3(v.x/sx+X*.5,v.y/sy+Y*.4,v.z/sz+Z*.5).normalize();P.push(X,Y,Z);N.push(n.x,n.y,n.z);const h=cl((Y+1)/2,0,1),k=.5+.62*h**1.15;K.push(k,k*(.97+.05*h),k*.9)}};
@@ -120,9 +124,9 @@ diffuseColor.rgb=k;`)};
   const s=new T.Shape([[-.09,-.1],[0,-.05],[.09,-.1],[0,.13]].map(q=>new T.Vector2(...q)));const m=this.fr=new T.InstancedMesh(new T.ShapeGeometry(s).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.85,fog:false}),Math.max(1,p.length));m.count=p.length;m.userData=p;m.visible=false;m.frustumCulled=false;
   p.forEach((q,i)=>m.setColorAt(i,C(q[4]<.012?'#ffffff':q[4]<.026?'#19b5e6':'#ff2e74')));g.add(m)}
  linea(m,pts,r,alto=.05){const D=new T.Object3D;m.count=Math.min(90,pts.length);for(let i=0;i<m.count;i++){const p=pts[i],z=p[2]??this.c.alt(p[0],p[1])+alto;D.position.copy(V(p[0],p[1],z));const d=D.position.distanceTo(this.cam.position);D.scale.setScalar(Math.max(r,d*.0021));D.updateMatrix();m.setMatrixAt(i,D.matrix)}m.instanceMatrix.needsUpdate=true}
- colora(b){this.palla.material.color.set(b.col);this.scia.material.color.set(b.scia||b.col)}
+ colora(b){const m=this.palla.material,t=b.mot?motivo(b.mot,b.col,b.col2,6,3):pelleBalla();if(m.map!==t)m.map=t;m.color.set(b.mot?'#fff':b.col);this.scia.material.color.set(b.scia||b.col)}
  // ultimo istante del putt: la palla scende nella buca
- cade(u){const a=this.c.asta,r=.05;this.palla.scale.setScalar(r);const q=V(a.x,a.y,this.c.alt(a.x,a.y)+r*1.04*(1-u)-.09*u*u);this.palla.position.lerp(q,.35);this.palla.position.y=q.y;this.ombra.scale.setScalar(.001);this.palla.visible=u<.85}
+ cade(u){const a=this.c.asta,r=.05,z=this.c.alt(a.x,a.y),t=u*.5,h=Math.max(-.16,r*1.04-4.9*t*t*1.4),q=V(a.x,a.y,z+h);this.palla.scale.setScalar(r);const e=.16+u*.5;this.palla.position.x+=(q.x-this.palla.position.x)*e;this.palla.position.z+=(q.z-this.palla.position.z)*e;this.palla.position.y=q.y+(h<=-.16?Math.abs(Math.sin(u*14))*.03*(1-u):0);this.ombra.scale.setScalar(.001);this.palla.visible=true}
  // bandierina disegnata a terra, per ritrovare la buca nella vista dall'alto
  bandierina(ang,k=1){if(!this.sg){const F=(p,c,h,o)=>{const s=new T.Shape;p.forEach((q,i)=>s[i?'lineTo':'moveTo'](q[0],q[1]));const m=new T.Mesh(new T.ShapeGeometry(s).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:c,depthTest:false,transparent:true}));m.renderOrder=o;m.position.y=h;return m},D=(r,c,o)=>{const m=new T.Mesh(new T.CircleGeometry(r,28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:c,depthTest:false,transparent:true}));m.renderOrder=o;return m};
    this.sg=new T.Group;this.sg.add(D(.95,'#ffffff',20),D(.6,'#2b1150',21),F([[-.42,0],[.42,0],[.42,7.3],[-.42,7.3]],'#2b1150',0,22),F([[-.1,6.9],[5.6,4.9],[-.1,2.7]].map(([x,y])=>[x*1.12-.3,(y-4.9)*1.35+4.9]),'#2b1150',0,22),F([[.3,6.6],[4.7,4.9],[.3,3.2]],'#ffd21f',0,23));this.s.add(this.sg)}
@@ -137,20 +141,32 @@ diffuseColor.rgb=k;`)};
  // camera: eye/look in coordinate golf
  punta(e,l,k=1,up){const E=V(...e),L=V(...l);this.eye.lerp(E,k);this.look.lerp(L,k);this.up.lerp(up?V(...up).normalize():new T.Vector3(0,1,0),k).normalize()}
  giocatore(k,manc){if(this.gk===k)return;this.gk=k;this.manc=manc;if(this.golf)this.s.remove(this.golf.g);this.figs??={};this.golf=this.figs[k]??=golfista(LOOK[k]);this.s.add(this.golf.g)}
+ rifai(k,L){LOOK[k]=L;if(this.figs?.[k]){this.figs[k].g.traverse(o=>o.geometry?.dispose());if(this.gk===k){this.s.remove(this.golf.g);this.gk=null}delete this.figs[k]}}
  rivale(k){if(this.riv)this.s.remove(this.riv.g);this.riv=k?golfista(LOOK[k]):null;if(k)this.s.add(this.riv.g)}
  posaRiv(x,y,ang,vis){if(!this.riv)return;const g=this.riv.g;g.visible=vis;if(!vis)return;g.position.copy(V(x,y,this.c.alt(x,y)));g.rotation.y=Math.PI/2-ang;this.riv.posa(Math.sin(this.t*1.3)*.07);this.riv.testa.rotation.y=Math.sin(this.t*.5)*.25}
  // ritratto della figura, per le scatole nei menu
  ritratto(k,base,n=260){const s=this.studio();const f=golfista(LOOK[k]);f.posa(-.1);f.g.rotation.y=-.42;s.add(f.g);if(base){const p=new T.Mesh(new T.CylinderGeometry(.42,.46,.07,40),vin(base));p.position.y=-.035;s.add(p)}const c=new T.PerspectiveCamera(24,1,.1,20);c.position.set(4.1,1.15,0);c.lookAt(0,.79,0);return this.foto(s,c,n)}
  studio(){const s=new T.Scene;s.environment=this.env;s.environmentIntensity=.6;s.add(new T.HemisphereLight('#fff','#c9b8e8',1.9));const d=new T.DirectionalLight('#fff6e6',2.6);d.position.set(3,4,2);s.add(d);return s}
  // teste di mazza viste da vicino, per il selettore e la sacca
+ // foto degli oggetti per la raccolta: grip, shaft, palle, sacche e mazza montata
+ fotoOgg(o,K,n=240){const s=this.studio(),c=new T.OrthographicCamera(-1,1,1,-1,.1,20);let w=.3;c.position.set(.6,.9,4);
+  if(o.t==='palla'){const m=new T.Mesh(new T.SphereGeometry(.2,40,28),new T.MeshStandardMaterial({color:o.mot?'#fff':o.col,map:o.mot?motivo(o.mot,o.col,o.col2,6,3):pelleBalla(),roughness:.25,envMapIntensity:.9}));m.rotation.set(.3,.5,.15);s.add(m);w=.27}
+  else if(o.t==='sacca'){const g=sacca(o);g.position.y=-.55;g.rotation.y=-.5;s.add(g);w=.8}
+  else{const i=o.t==='grip'?0:4,k={...K,[o.t]:o},a=astaMazza(i,k,o.t==='kit'?1:.9);if(o.t==='kit'){[[0,.17,-.5],[4,.0,-.78],[8,-.19,-.5]].forEach(([i,y,x])=>{const a=astaMazza(i,K,1),t=testaMazza(i,K),p=new T.Group;t.position.set(0,-1,0);a.position.z=t.userData.asse;p.add(a,t);p.rotation.set(0,0,Math.PI/2);p.rotation.order='ZYX';p.rotation.y=-.9;p.position.set(x,y,0);s.add(p)});w=.66;c.position.set(0,1.2,4)}
+   else{a.position.y=o.t==='grip'?.31:.62;a.rotation.z=0;const p=new T.Group;p.add(a);p.rotation.z=-.75;s.add(p);w=o.t==='grip'?.13:.12;p.scale.set(1.5,1,1.5)}}
+  c.left=c.bottom=-w;c.right=c.top=w;c.lookAt(0,0,0);c.updateProjectionMatrix();return this.foto(s,c,n)}
  fotoMazze(L,col,n=200){const s=this.studio();L.forEach((i,j)=>{const g=testaMazza(i,col),a=astaMazza(i,col,1);a.position.set(0,0,g.userData.asse);const p=new T.Group;a.children.forEach(o=>o.position.y+=1);a.rotation.z=.62;p.add(g,a);p.position.set((j-(L.length-1)/2)*.27,0,(j%2)*.1);s.add(p)});const w=L.length>1?.37:[.17,.15,.13,.135,.135,.135,.14,.14,.15][L[0]],c=new T.OrthographicCamera(-w,w,w,-w,.1,9);c.position.set(L.length>1?.9:.5,1.25,2.2);if(L.length>1)c.lookAt(.06,-.06,.1);else c.lookAt(.055,-.035,.08);return this.foto(s,c,n)}
  foto(s,c,n){
   const rt=new T.WebGLRenderTarget(n,n,{samples:4,colorSpace:T.SRGBColorSpace});this.r.setRenderTarget(rt);this.r.setClearColor(0,0);this.r.clear();this.r.render(s,c);const b=new Uint8Array(n*n*4);this.r.readRenderTargetPixels(rt,0,0,n,n,b);this.r.setRenderTarget(null);rt.dispose();s.traverse(o=>o.geometry?.dispose());
   const v=document.createElement('canvas');v.width=v.height=n;const x=v.getContext('2d'),im=x.createImageData(n,n);for(let j=0;j<n;j++)im.data.set(b.subarray((n-1-j)*n*4,(n-j)*n*4),j*n*4);x.putImageData(im,0,0);return v.toDataURL()}
  posa(b,ang,vis,asseLato,f=this.golf,manc=this.manc){asseLato??=f.lato;const g=f.g,sin=manc&&asseLato;g.visible=vis;if(!vis)return;if(sin)asseLato=-asseLato;g.scale.z=sin?-1:1;const sx=-Math.cos(ang),sy=Math.sin(ang),x=b.x+sx*asseLato,y=b.y+sy*asseLato;g.position.copy(V(x,y,this.c.alt(x,y)));g.rotation.y=-ang+(sin?Math.PI:0);if(f.num)f.num.scale.x=sin?-1:1;this.fuoco.copy(g.position);this.semina(b.x,b.y)}
- // se il telefono non regge, prima cala la risoluzione e poi spariscono i ciuffi d'erba
- qualita(dt){if(location.hash==='#max'||this.liv>2)return;this.nf++;this.lento=this.lento*.96+dt*.04;if(this.nf>120&&this.lento>.03){this.liv++;this.nf=0;this.lento=0;this.r.setPixelRatio(Math.min(devicePixelRatio||1,[2,1.5,1.25,1][this.liv]));this.dim();if(this.liv>1&&this.erba)this.erba.count=this.fiori.count=0}}
- disegna(dt){this.t+=dt;this.qualita(dt);{const L=this.sole,A=this.ampio,c=L.shadow.camera;if(c.right!==A){c.left=c.bottom=-A;c.right=c.top=A;c.near=1;c.far=60;c.updateProjectionMatrix()}L.target.position.copy(this.fuoco);L.position.copy(this.fuoco).addScaledVector(SOLE,30)}if(this.p2){const r=Math.max(.05,this.p2.distanceTo(this.cam.position)*.0052);this.palla2.scale.setScalar(r);this.palla2.position.copy(this.p2);this.palla2.position.y+=r*1.04}if(this.uT)this.uT.value=this.t;
+ // 0 automatica, 1 alta, 2 leggera. In automatico cala solo se va davvero a scatti: i 30 fotogrammi del risparmio energetico vanno bene
+ grafica(m){this.modo=m;this.livello(m===2?2:0)}
+ livello(l){this.liv=l;this.nf=0;this.lento=0;const n=l?1024:2048,S=this.sole.shadow;if(S.mapSize.x!==n){S.mapSize.set(n,n);S.map?.dispose();S.map=null}this.r.setPixelRatio(Math.min(devicePixelRatio||1,[this.modo===1?3:2.25,1.75,1.4][l]));this.dim();if(l>1&&this.erba)this.erba.count=this.fiori.count=0;else this.er=null}
+ qualita(dt){if(this.modo||this.liv>1)return;this.nf++;this.lento=this.lento*.97+dt*.03;if(this.nf>240&&this.lento>.043)this.livello(this.liv+1)}
+ // sacca appoggiata vicino a chi tira
+ borsa(p,ang,o){const id=o&&o.col+o.mot;if(o&&this.bcol!==id){if(this.bs)this.s.remove(this.bs);this.bs=sacca(o);this.bcol=id;this.s.add(this.bs)}if(!this.bs)return;this.bs.visible=!!p;if(!p)return;const X=Math.sin(ang),Y=Math.cos(ang),x=p.x+Y*1.3+X*2.6,y=p.y-X*1.3+Y*2.6;this.bs.position.copy(V(x,y,this.c.alt(x,y)));this.bs.rotation.y=-ang+2.4;this.bs.visible=!['water','bunker'].includes(this.c.sup(x,y))}
+ disegna(dt){this.t+=dt;this.qualita(dt);{const L=this.sole,A=this.ampio,c=L.shadow.camera;if(c.right!==A){c.left=c.bottom=-A;c.right=c.top=A;c.near=1;c.far=60;c.updateProjectionMatrix()}L.target.position.copy(this.fuoco);L.position.copy(this.fuoco).addScaledVector(SOLE,30)}if(this.p2){const r=Math.max(.05,this.p2.distanceTo(this.cam.position)*.0052);this.palla2.scale.setScalar(r);this.palla2.position.copy(this.p2);this.palla2.position.y+=r*1.04}if(this.uT)this.uT.value=this.t;this.anima?.(this.t);
   if(this.c){const a=this.band.geometry.attributes.position,p=this.bp;for(let i=0;i<a.count;i++){const x=p[i*3];a.array[i*3+2]=Math.sin(x*7-this.t*6)*.09*x/.8}a.needsUpdate=true;
    const d=this.asta.position.distanceTo(this.eye);this.asta.scale.setScalar(cl(d/42,1,5));
    for(const G of this.bonus){const u=G.userData;u.box.rotation.y+=dt*1.8;u.box.position.y=u.h+Math.sin(this.t*2.4)*.15*u.b.r/4}
@@ -181,30 +197,35 @@ export const LOOK={
  commenda:{pelle:'#ffc9a3',capelli:'#d9d9e2',maglia:'#123c2e',riga:'#d6b04a',pant:'#4b2a3f',cap:'#123c2e',vis:'#123c2e',coppola:1,lenti:1,baffi:1}};
 let scacchi;const tartan=()=>scacchi??=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');['#ff2e74','#ffd21f','#23c4e8','#8f3df0'].forEach((k,i)=>{x.fillStyle=k;x.fillRect(i%2*32,(i>>1)*32,32,32)});const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,2);return new T.MeshPhongMaterial({map:t,specular:'#555',shininess:40})})();
 export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan()}:L0,g=new T.Group,M=(geo,c,x,y,z,p=g)=>{const m=new T.Mesh(geo,c.isMaterial?c:vin(c));m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=!m.material.userData.parte&&!m.material.transparent;p.add(m);return m},S=(r,c,x,y,z,sx=1,sy=1,sz=1,p=g)=>{const m=M(new T.SphereGeometry(r,24,16),c,x,y,z,p);m.scale.set(sx,sy,sz);return m},K=(a,b,h,c,x,y,z,p=g)=>M(new T.CylinderGeometry(a,b,h,20),c,x,y,z,p);
- for(const z of[-.125,.125]){K(.095,.085,.24,L.pant,0,.2,z);M(dado(.15,.075,.1,3),'#ffffff',.045,.075,z)}
+ for(const z of[-.125,.125]){K(.095,.085,.24,L.pant,0,.2,z);M(dado(.15,.075,.1,3),L.scarpe||'#ffffff',.045,.075,z)}
  M(dado(.17,.12,.22,3),L.pant,0,.34,0);const busto=new T.Group;busto.position.set(0,.36,0);busto.rotation.z=-.1;g.add(busto);
  M(dado(.185,.2,.235,2.8),L.maglia,0,.2,0,busto);M(dado(.189,.035,.239,2.8),L.riga,0,.17,0,busto);
+ M(dado(.176,.026,.226,3),'#17121f',0,.045,0,busto);M(dado(.03,.024,.045,3),'#e9c24a',.165,.045,0,busto); // cintura e fibbia
+ {const co=M(new T.TorusGeometry(.105,.026,8,24),L.riga,.012,.385,0,busto);co.rotation.x=Math.PI/2;co.scale.y=1.15}for(const y of[.3,.245])M(new T.SphereGeometry(.011,10,8),'#ffffff',.176-(y-.2)*.18,y,0,busto);
+ for(const z of[-.125,.125]){M(dado(.158,.022,.106,3.2),L.riga==='#ffffff'?L.maglia:L.riga,.046,.022,z);for(let i=0;i<3;i++)M(new T.BoxGeometry(.008,.008,.07),'#b9c2cc',.075+i*.028,.146-i*.011,z)}
  const testa=new T.Group;testa.position.set(.03,.76,0);busto.add(testa);
  const A=.36,B=.385,D=.46;M(dado(A,B,D),L.pelle,0,0,0,testa); // il testone
  const nero=new T.MeshStandardMaterial({color:'#0b0710',roughness:.06,envMapIntensity:1.3});
  for(const z of[-.215,.215]){const o=S(.092,nero,A-.012,-.045,z,.34,1,1,testa);const l=S(.02,new T.MeshBasicMaterial({color:'#fff'}),A+.018,-.012,z+.03,.5,1,1,testa);
   if(L.lenti){const a=new T.Mesh(new T.TorusGeometry(.125,.014,8,28),vin('#d6b04a'));a.rotation.y=Math.PI/2;a.position.set(A+.02,-.045,z);testa.add(a)}}
+ if(!L.sole&&!L.cap)for(const z of[-.215,.215]){const b=M(new T.CapsuleGeometry(.017,.1,4,8),L.capelli,A-.006,.082,z,testa);b.rotation.x=Math.PI/2+Math.sign(z)*.14}
  if(L.lenti)K(.012,.012,.18,'#d6b04a',A+.022,-.03,0,testa).rotation.x=Math.PI/2;
  M(new T.ConeGeometry(.04,.055,3),L.pelle,A+.012,-.135,0,testa).rotation.set(0,Math.PI/2,0); // nasino
  if(L.baffi)for(const z of[-1,1]){const b=M(new T.CapsuleGeometry(.034,.12,4,10),L.capelli,A+.015,-.2,z*.085,testa);b.rotation.x=Math.PI/2+z*.28}
  for(const z of[-1,1])S(.075,L.pelle,-.02,-.06,z*(D-.005),1,1.1,.5,testa);
  // capelli a caschetto: dietro e ai lati, con la basetta davanti all'orecchio
- M(dado(A+.035,B+.03,D+.035),parte(L.capelli,'p.x<-.1?p.y>-.3:p.x<.13?p.y>.05:p.y>.2'),0,.01,0,testa);
- if(L.coda){S(.06,L.cap,-A-.06,.1,0,1,1,1,testa);const c=M(dado(.11,.24,.13,2.6),L.capelli,-A-.16,-.1,0,testa);c.rotation.z=-.35}
+ if(!L.rasato)M(dado(A+.035,B+.03,D+.035),parte(L.capelli,'p.x<-.1?p.y>-.3:p.x<.13?p.y>.05:p.y>.2'),0,.01,0,testa);
+ if(L.coda){S(.06,L.cap||L.riga,-A-.06,.1,0,1,1,1,testa);const c=M(dado(.11,.24,.13,2.6),L.capelli,-A-.16,-.1,0,testa);c.rotation.z=-.35}
  const cs=.075,cm=k=>parte(L.cap,k);
- if(L.coppola){const c=M(dado(A+.12,.15,D+.09,2.8),L.cap,.03,B-.02,0,testa);c.rotation.z=-.07;S(.035,L.cap,.03,B+.14,0,1,.6,1,testa)}
+ if(L.pesca){M(dado(A+cs,B+cs,D+cs,3),cm('p.y>.14'),0,.01,0,testa);const f=M(new T.CylinderGeometry(D+.07,D+.24,.12,40,1,true),(()=>{const m=vin(L.cap);m.side=T.DoubleSide;return m})(),0,.15,0,testa);f.scale.x=.84}
+ else if(L.coppola){const c=M(dado(A+.12,.15,D+.09,2.8),L.cap,.03,B-.02,0,testa);c.rotation.z=-.07;S(.035,L.cap,.03,B+.14,0,1,.6,1,testa)}
  else if(L.visiera)M(dado(A+cs,B+.03,D+cs),cm('p.y>.13&&p.y<.27'),0,.02,0,testa);
  else if(L.cap){M(dado(A+cs,B+cs,D+cs),cm('p.y>.14'),0,.01,0,testa);S(.045,L.vis,0,B+cs+.015,0,1,.7,1,testa)}
- if(L.cap&&!L.coppola){const v=M(new T.CylinderGeometry(D*.86,D*.86,.035,36,1,false,0,Math.PI),L.vis,A+.02,.15,0,testa);v.scale.x=.62;v.rotation.z=-.1}
+ if(L.cap&&!L.coppola&&!L.pesca){const v=M(new T.CylinderGeometry(D*.86,D*.86,.035,36,1,false,0,Math.PI),L.vis,A+.02,.15,0,testa);v.scale.x=.62;v.rotation.z=-.1}
  if(L.barba)M(dado(A+.02,B+.02,D+.02),parte(L.barba,'p.x>-.12&&p.y<-.2'),0,0,0,testa);
- if(L.ricci){const q=rng(9);for(let i=0;i<70;i++){const a=q()*6.283,h=.02+q()*.42,k=Math.min(1,1.25-h),x=Math.cos(a)*(A+.03)*k,z=Math.sin(a)*(D+.02)*k;if(x>.12&&h<.27)continue;S(.095+q()*.04,L.capelli,x,h+.02,z,1,1,1,testa)}}
- if(L.lungo){M(dado(.13,.33,D*.86,2.6),L.capelli,-A-.02,-.2,0,testa);M(dado(A+.05,.13,D+.05,2.8),L.capelli,-.02,B-.04,0,testa)}
- if(L.ciuffo){const c=M(dado(.3,.12,D*.82,2.4),L.capelli,.1,B+.02,.03,testa);c.rotation.z=.12;c.rotation.x=.08}
+ if(L.ricci){const q=rng(9);const cop=L.cap&&!L.visiera;for(let i=0;i<(cop?170:70);i++){const a=q()*6.283,h=.02+q()*.42,k=Math.min(1,1.25-h),x=Math.cos(a)*(A+.03)*k,z=Math.sin(a)*(D+.02)*k;if(x>.12&&(cop||h<.27)||cop&&h>.1)continue;S(.095+q()*.04,L.capelli,x,h+.02,z,1,1,1,testa)}}
+ if(L.lungo){M(dado(.13,.33,D*.86,2.6),L.capelli,-A-.02,-.2,0,testa);if(!L.cap)M(dado(A+.05,.13,D+.05,2.8),L.capelli,-.02,B-.04,0,testa)}
+ if(L.ciuffo&&(!L.cap||L.visiera)){const c=M(dado(.3,.12,D*.82,2.4),L.capelli,.1,B+.02,.03,testa);c.rotation.z=.12;c.rotation.x=.08}
  if(L.sole){for(const z of[-.215,.215])M(dado(.03,.1,.17,3),nero,A+.045,-.03,z,testa);M(dado(.02,.018,.1),nero,A+.045,.02,0,testa)}
  if(L.corona){const o=new T.MeshPhongMaterial({color:'#ffc400',specular:'#fff',shininess:90});M(new T.CylinderGeometry(.2,.17,.09,20,1,true),(o.side=T.DoubleSide,o),0,B+.09,0,testa);for(let i=0;i<7;i++){const a=i/7*6.283;M(new T.ConeGeometry(.05,.13,8),o,Math.cos(a)*.185,B+.18,Math.sin(a)*.185,testa)}}
  if(L.alloro)for(const z of[-1,1])for(let i=0;i<7;i++){const a=i/6*2.1+.35,f=M(dado(.028,.05,.085,2.2),new T.MeshPhongMaterial({color:'#ffb800',specular:'#fff',shininess:90}),Math.cos(a)*(A+.06),.2+i%2*.05,z*Math.sin(a)*(D+.05),testa);f.rotation.y=z*(a+.5);f.rotation.x=.4}
@@ -214,6 +235,6 @@ export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan()}:L
  S(.07,'#fff',.01,-.29,0,1,1.05,1.1,br);let cur='';const club=new T.Group;br.add(club);
  const F={g,testa,lato:.92,num:null,mz:0,posa(k){br.rotation.x=k;busto.rotation.y=k*.2;testa.rotation.y=-k*.17},
   // cambia mazza: lunghezza dell'asta e distanza dalla palla dipendono dal tipo
-  mazza(i,col){const id=i+col;this.mz=i;if(id===cur)return;cur=id;club.traverse(o=>{o.geometry?.dispose()});club.clear();this.lato=[1.02,.98,.95,.92,.9,.88,.87,.86,.88][i];const dx=this.lato-.13,th=Math.atan2(dx,.62),L=Math.hypot(dx,.62);piano.rotation.z=th;
+  mazza(i,col){const id=i+(col.id||col.col);this.mz=i;if(id===cur)return;cur=id;club.traverse(o=>{o.geometry?.dispose()});club.clear();this.lato=[1.02,.98,.95,.92,.9,.88,.87,.86,.88][i];const dx=this.lato-.13,th=Math.atan2(dx,.62),L=Math.hypot(dx,.62);piano.rotation.z=th;
    const t=testaMazza(i,col),a=astaMazza(i,col,L);t.position.y=-L;t.rotation.z=-th;a.rotation.x=-Math.atan2(t.userData.asse,L-.3)*1;a.position.set(0,-.3*(1-Math.cos(a.rotation.x)),-.3*Math.sin(-a.rotation.x)*-0);this.num=t.userData.num||null;club.add(a,t)}};
- F.mazza(0,'#ffd21f');return F}
+ F.mazza(0,{col:'#ffd21f'});return F}

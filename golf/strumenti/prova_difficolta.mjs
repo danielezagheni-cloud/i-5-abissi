@@ -4,7 +4,7 @@ const ri=+(process.argv[2]||0),prima=process.argv[3]==='prima',r=RIVALI[ri],R=rn
 const st={pot:1.02,eff:.78,vento:.1},pre=.25,ai=prima?2:r.aiuto;
 function io(c,b,w){const su=c.sup(b.x,b.y),lie=SUP[su].lie,d=Math.hypot(c.asta.x-b.x,c.asta.y-b.y),putt=su==='green';
  // chi gioca azzecca in parte il momento giusto, compensa metà del vento e senza aiuti legge peggio
- const T=prima?{ang:putt?.0033:.0075,forza:0}:tremore(putt,1,pre,''),ea=u()*T.ang*.6+g()*.004,ef=u()*T.forza*.6+g()*.025;
+ const T=prima?(putt?.0033:.0075):tremore(putt,1,pre,'',.9),ea=u()*T*.8+g()*.006,ef=g()*(putt?.075:.05);
  if(putt){const l=linea(c,b),C=corsaMax(d);return{mazza:8,ang:l.ang+ea+g()*[.03,.012,.002][ai],potenza:Math.min(1.1,l.R/C*(1+ef+g()*[.09,.04,0][ai])),corsa:C,lie,st}}
  const B=bersaglio(c,b,MAZZE[0].c*lie),o={mazza:mazzaPer(Math.hypot(B.x-b.x,B.y-b.y),st,lie),lie,st,ang:Math.atan2(B.x-b.x,B.y-b.y),vento:w.map(v=>v*.5)};let D=dosa(c,b,B,{...o,potenza:1});while(D.manca>3&&o.mazza>0){o.mazza--;D=dosa(c,b,B,{...o,potenza:1})}
  o.ang+=ea;o.potenza=Math.min(1.1,D.p*(1+ef+g()*[.03,.015,0][ai]));return o}
