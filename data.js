@@ -213,7 +213,7 @@ export const SKMAX=3,skBonus=cls=>[pick(CLASSES[cls].skills),ri(1,3)];
 export const FORGIA=5;
 // oggetto misterioso: il contenuto si decide quando Orsolo lo identifica
 // prezzi fissi di Orsolo
-export const PREZZI={pozione:200,fagotto:800,oblio:10000};
+export const PREZZI={pozione:200,fagotto:800,oblio:10000,fusione:1000};
 export const MIS='#8ff0d4',PERG=5000,rc=it=>it.mis?MIS:RAR[it.q].c;
 export const makeMis=ilvl=>({id:++uid,slot:pick(Object.keys(SLOTS)),q:3,mis:1,ilvl,aff:{},name:'Oggetto misterioso',val:Math.round((4+ilvl*3)*6)});
 export const reveal=(it,ilvl,cls)=>{const l=Math.max(it.ilvl,ilvl);return rnd()<EPICO?makeEpic(l,cls,pick(Object.keys(SETS)),it.slot):makeItem(l,cls,0,3,it.slot)};
