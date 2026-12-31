@@ -126,14 +126,14 @@ export const DOTI={pot:{n:'Potenza',d:'Colpi più lunghi',ab:'drive',an:'Swing e
 // crescita lenta: un punto costa ESP di esperienza più ESPL per ogni livello già raggiunto. Le tappe danno pochi punti pieni,
 // sconfitte e colpi speciali danno solo esperienza
 export const ESP=150,ESPL=25,PREMI={vinta:1,finale:2,persa:30,lungo:25,fuori:25,metri:10};
-// da = prima buca (da 0), q = quante, k = quanto sbaglia l'avversario rispetto al solito. A ogni nuova stagione sbaglia il 7% in meno
+// q = quante buche, k = quanto sbaglia l'avversario rispetto al solito. A ogni nuova stagione sbaglia il 7% in meno
 export const TAPPE=[
- {n:'Gara sociale',da:0,q:3,ri:0,k:1.1,met:'sole',ora:'giorno'},
- {n:'Coppa della pioggia',da:4,q:3,ri:0,k:.88,met:'pioggia',ora:'giorno'},
- {n:'Trofeo dell’alba',da:6,q:6,ri:1,k:1.05,met:'sole',ora:'alba'},
- {n:'Seconde nove',da:9,q:9,ri:1,k:.88,met:'sole',ora:'tramonto'},
- {n:'Campionato d’inverno',da:0,q:12,ri:2,k:1.08,met:'neve',ora:'giorno'},
- {n:'Gran finale',da:0,q:18,ri:2,k:.9,met:'sole',ora:'tramonto'}];
+ {n:'Gara sociale',q:3,ri:0,k:1.1,met:'sole',ora:'giorno'},
+ {n:'Coppa della pioggia',q:3,ri:0,k:.88,met:'pioggia',ora:'giorno'},
+ {n:'Trofeo dell’alba',q:6,ri:1,k:1.05,met:'sole',ora:'alba'},
+ {n:'Coppa del tramonto',q:9,ri:1,k:.88,met:'sole',ora:'tramonto'},
+ {n:'Campionato d’inverno',q:12,ri:2,k:1.08,met:'neve',ora:'giorno'},
+ {n:'Gran finale',q:18,ri:2,k:.9,met:'sole',ora:'tramonto'}];
 export const soglia=l=>5*l*(l+1),grado=x=>{let l=0;while(l<10&&x>=soglia(l+1))l++;return l};
 export const STAT={pot:'Potenza',eff:'Effetto',ven:'Vento',pre:'Precisione',tas:'Tasche',for:'Fortuna',cal:'Calma',gui:'Linea',buc:'Buca'};
 export const BONUS={

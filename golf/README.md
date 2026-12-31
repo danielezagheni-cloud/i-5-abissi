@@ -43,3 +43,5 @@ Carriera: `TAPPE`, `PREMI`, `ESP`, `ESPL` (ritmo di crescita) in dati.js; `gareg
 Campi: `CAMPI` in dati.js (nome, prezzo, rarità); geometrie in `geo_<chiave>.js`, caricate solo quando servono (`scarica`, `usa`, `vetrina` in gioco.js) e generate da `strumenti/esporta_osm.py`. Par e hcp da cartellini pubblici, metri misurati sulla mappa. Ad Arzaga e Chervò gli alberi sono decorativi. Verifiche: `prova.mjs <campo>` gioca le 18 buche, `prova_green.mjs` controlla le pendenze.
 
 Menu: quattro sezioni nella barra in basso; `PAGINE` in gioco.js descrive ogni pagina (contenuto `c`, bottoni fissi `f`, collegamenti `l`), `vai` e `indietro` le impilano. Il guardaroba legge sezioni, gruppi e voci da `SEZ` in dati.js.
+
+Buche: `sorteggia` in gioco.js le pesca da un mazzo per campo (`S.mazzo`), senza ripetizioni finché non sono uscite tutte; vale per Partita e Carriera.
