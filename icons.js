@@ -12,6 +12,7 @@ export const IC={
   amuleto:w(`<path d="M5 3c0 6 3 9 7 9s7-3 7-9"/><path ${f} d="m12 12 3.500 4.500L12 22l-3.500-5.500z"/>`),
   borsa:w(`<path d="M8 8V6a4 4 0 0 1 8 0v2M5 8h14l1.500 12h-17zM9 13h6"/>`),pausa:w(`<path d="M8 5v14M16 5v14" stroke-width="3.500"/>`),x:w(`<path d="M5 5 19 19M19 5 5 19" stroke-width="2.600"/>`),
   pozione:col('#ff4b50',`<path d="M10 3h4M10.500 3v5a7 7 0 1 0 3 0V3"/><path ${f} d="M6 15a6 6 0 0 0 12 0z"/>`),
+  forgia:w(`<path d="M2 9h5M7 7h14c-1 4-4 5-7 5v3l3 4H7l3-4v-3C8 12 7 10 7 7z"/><path d="M12 2v2M16 1l-1 3M8 1l1 3"/>`),
   pergamena:w(`<path d="M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3h9M7 4a3 3 0 0 0-3 3h3M7 4v13M10 8h5M10 12h5"/>`),
   mistero:w(`<path d="M8 8a4 4 0 1 1 5.500 4c-1.500.700-1.500 1.500-1.500 3M12 19v.500" stroke-width="2.400"/>`),
   turbine:col('#ffb066',`<path d="M20 12a8 8 0 1 1-3-6.200M16 12a4 4 0 1 1-1.500-3.100"/><path ${f} d="m20 2-.500 6-5-3z"/>`),
@@ -32,6 +33,13 @@ export const IC={
   trappola:col('#ffb066',`<path d="M3 18h18M4 18c0-9 16-9 16 0"/><path ${f} d="m6 11 1-5 3 4zM10 9l2-5 2 5zM14 10l3-4 1 5z"/>`),
   lupo:col('#8fe0ff',`<path ${f} d="m4 3 5 4h6l5-4v9l-4 4-2 5h-4l-2-5-4-4z"/><path d="M8.500 11.500h1.500M14 11.500h1.500" stroke="#120e0f"/>`),
   freccione:col('#d6ff9a',`<path d="M3 21 18 6" stroke-width="3"/><path ${f} d="m22 2-3 10-7-7z"/><path d="M3 16v5h5"/>`),
+  raccolto:col('#a8e85a',`<path ${f} d="M5 3h9v6H5z"/><path d="M9.500 9v8M2 21h20M4 17l-2-2M15 17l2-3M18 18l3-2"/>`),
+  chiamata:col('#a8e85a',`<path ${f} d="M21 4c-1 6-5 10-10 11l-2-2c1-5 6-9 12-9z"/><path d="M9 9 3 8M10 16l1 6M8 15l-5 5M6 12l-3 2"/>`),
+  duro:col('#a8e85a',`<path d="M12 2 4 5v7c0 5 4 8 8 10 4-2 8-5 8-10V5z"/><path ${f} d="M12 6c2 0 3 2 3 5s-1 6-3 6-3-3-3-6 1-5 3-5z"/>`),
+  pomodori:col('#ff6a4a',`<path ${f} d="M15 10c4-1 7 1 7 5s-3 7-7 7-7-3-7-7 3-6 7-5z"/><path d="M15 10c-1-2-3-2-4-2M15 10c0-2 1-3 3-3M2 2l5 6M8 1l3 4M1 8l4 4"/>`),
+  salamoia:col('#9affe0',`<path d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17M9.500 3.500 12 6l2.500-2.500M9.500 20.500 12 18l2.500 2.500"/><path ${f} d="M12 9c2 0 2.500 1.500 2.500 3s-.5 3-2.500 3-2.500-1.500-2.500-3S10 9 12 9z"/>`),
+  misure:col('#a8e85a',`<path d="M3 3v18M3 3h3M3 9h2M3 15h2M3 21h3"/><path ${f} d="M14 3c3 0 5 4 5 9s-2 9-5 9-5-4-5-9 2-9 5-9z"/>`),
+  gino:col('#ff7a3a',`<path ${f} d="M8 7c4-2 9 0 9 5 0 6-6 9-13 9 4-3 4-6 3-9-1-2-1-4 1-5z"/><path d="M12 6c0-2 1-3 3-4" stroke="#6ab83a"/>`),
   cane:col('#6affa8',`<path ${f} d="M2 9h2l1 3h9l1-4c3-1 5 0 6 2l1 2-4 1-1 2v4h-2v-3H7v3H5v-4c-2-1-2-3-3-6z"/>`),
   falce:w(`<path d="M7 22 13 4"/><path ${f} d="M12 3c5-2 9 1 10 7-3-3-6-4-10.500-3z"/>`),
   pugnali:w(`<path ${f} d="M4 3l8 8-2 2L4 6zM20 3l-8 8 2 2 6-7z"/><path d="m8.500 14.500-4 6M15.500 14.500l4 6M7 13l4 3M17 13l-4 3"/>`),
@@ -49,4 +57,4 @@ export const IC={
   esecuzione:col('#ff6a5a',`<path ${f} d="M10 1h4v12l-2 5-2-5z"/><path d="M6 14h12M4 20c5 3 11 3 16 0" />`),
   capriola:col('#e6d58c',`<path d="M4 16a8 8 0 1 1 13 2"/><path ${f} d="m13 17 7-2-1 7z"/><circle ${f} cx="12" cy="13" r="2.500"/>`),
 };
-export const slotIcon=(s,cls)=>s==='arma'?IC[{guerriero:'spada',maga:'bastone',cacciatrice:'arco',negromante:'falce',ladro:'pugnali'}[cls]]:IC[s];
+export const slotIcon=(s,cls)=>s==='arma'?IC[{denni:'spada',guerriero:'spada',maga:'bastone',cacciatrice:'arco',negromante:'falce',ladro:'pugnali'}[cls]]:IC[s];

@@ -5,6 +5,7 @@ import {SkRig,shadowBlob,part,paint,BONE as BN} from './rig.js';
 export {MAT,part,paint,shadowBlob};
 import {TEX} from './skins.js';
 import {WeaponFX} from './aura.js';
+import {denniParts} from './denni.js';
 const tmp=new THREE.Color(),V3=THREE.Vector3;
 function bevel(w,h,d){const r=Math.min(.055,Math.min(w,h,d)*.26),X=w/2,Y=h/2,Z=d/2,P=[],N=[],c=[];for(const sx of[1,-1])for(const sy of[1,-1])for(const sz of[1,-1])c.push([sx,sy,sz]);
   const at=(k,f)=>{const[a,b,e]=c[k];return[[a*X,b*(Y-r),e*(Z-r)],[a*(X-r),b*Y,e*(Z-r)],[a*(X-r),b*(Y-r),e*Z]][f]},nr=(k,f)=>{const n=[0,0,0];n[f]=c[k][f];return n};
@@ -50,7 +51,7 @@ const AC=i=>i.q===4?EP[i.s][3]:ACC[i.q],CL=i=>i.q===4?EP[i.s][2]:CLO[i.q],MT=i=>
 const acc=i=>i?.q>=3?[AC(i),1.8]:ACC[i?i.q:0],M4=(x=0,y=0,z=0,s=1,rx=0,ry=0,rz=0)=>new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz)).scale(new V3(s,s,s)).setPosition(x,y,z);
 export const SHOW={guerriero:{elmo:{q:0,t:0,b:1},armatura:{q:1,t:0,b:1},guanti:{q:0,t:0,b:1},stivali:{q:0,t:0,b:1},arma:{q:0,t:0,b:0}},
   maga:{elmo:{q:0,t:0,b:0},armatura:{q:0,t:0,b:0},stivali:{q:0,t:0,b:0},arma:{q:1,t:0,b:0}},cacciatrice:{elmo:{q:0,t:0,b:0},armatura:{q:1,t:0,b:0},guanti:{q:0,t:0,b:0},stivali:{q:0,t:0,b:0},arma:{q:0,t:0,b:0}},
-  negromante:{elmo:{q:0,t:0,b:0},armatura:{q:0,t:0,b:0},stivali:{q:0,t:0,b:0},arma:{q:0,t:0,b:0}},ladro:{elmo:{q:0,t:0,b:0},armatura:{q:0,t:0,b:0},guanti:{q:0,t:0,b:0},stivali:{q:0,t:0,b:0},arma:{q:0,t:0,b:0}}};
+  negromante:{elmo:{q:0,t:0,b:0},armatura:{q:0,t:0,b:0},stivali:{q:0,t:0,b:0},arma:{q:0,t:0,b:0}},ladro:{elmo:{q:0,t:0,b:0},armatura:{q:0,t:0,b:0},guanti:{q:0,t:0,b:0},stivali:{q:0,t:0,b:0},arma:{q:0,t:0,b:0}},denni:{elmo:{q:0,t:0,b:2},arma:{q:0,t:0,b:0}}};
 const G2={guerriero:'Knight',maga:'Mage',cacciatrice:'Rogue',negromante:'Mage',ladro:'Rogue'},ROBE=k=>k==='maga'||k==='negromante';
 const PUG=[['Knife',1.25],['Skeleton_Blade',.62],['1H_Sword',.66]];
 const wpn=(k,W)=>{const z=1+W.t*.05,b=W.b;return k==='ladro'?[PUG[b][0],M4(0,0,0,PUG[b][1]*z)]:k==='negromante'?['2H_Staff',M4(-.3,0,0,z,0,0,Math.PI/2)]:k==='guerriero'?[['1H_Sword','Skeleton_Blade','2H_Sword'][b],M4(0,0,0,[1.05,.95,.88][b]*z)]:k==='maga'?[['2H_Staff','Skeleton_Staff','1H_Wand'][b],M4(0,0,0,[1,.85,1.5][b]*z)]:[['1H_Crossbow','2H_Crossbow','Skeleton_Crossbow'][b],b===2?M4(0,0,0,z,0,Math.PI/2):M4(0,0,0,z)]};
@@ -77,7 +78,7 @@ function epico(L,o,z){const H=L.elmo,a=L.armatura,W=L.arma,F=L.full,add=(b,bone)
       if(F==='sangue')for(let i=0;i<5;i++){const w=.3+i*.42,l=1.55-.12*i;b.add(taper([P(.12,.2),P(.2+Math.sin(w)*l*.6,.25+Math.cos(w)*l*.62+.12,.12),P(.2+Math.sin(w+.3)*l,.2+Math.cos(w+.3)*l,.3)],.085,.006),i%2?'#5a0818':e,0,0,0,0,0,0,i%2?1:1.35)}
       if(F==='alba')for(let r=0;r<2;r++)for(let i=0;i<8;i++){const w=.45+i*.24,l=(r?.62:1.05)-.05*i;b.ell(.1,l*.5,.025,r?'#fff6e0':'#ffd86a',(.2+Math.sin(w)*l*.72)*s,.28+Math.cos(w)*l*.72,Z-.12+r*.05,0,0,-w*s,r||i%2?1:1.3)}}
     add(b,BN.chest)}}
-function heroParts(k,L){L=L||SHOW[k];const a=L.armatura,H=L.elmo,G=L.guanti,S=L.stivali,W=L.arma||{q:0,t:0,b:0},c0=CLS[k],o=[];
+function heroParts(k,L){L=L||SHOW[k];if(k==='denni')return denniParts(L||{},{B,BN,M4,AC,MT:i=>i?MT(i):null,taper});const a=L.armatura,H=L.elmo,G=L.guanti,S=L.stivali,W=L.arma||{q:0,t:0,b:0},c0=CLS[k],o=[];
   const ti=(i,x={})=>({2:i?MT(i):null,3:i?LT(i):null,4:i&&i.q>=3?CL(i):c0,5:acc(i),...x});
   const LD=a=>k==='ladro'&&!(a&&a.q>=3)?{4:'#4c3630'}:{}; // il ladro veste scuro, il colore è sul cappuccio
   // corpo, braccia, gambe
@@ -129,6 +130,7 @@ export const KITS={
   mercante:{parts:()=>[['Barbarian_Body',{4:'#1c7470',2:'#c8b890'}],['Mage_ArmLeft',{4:'#1c7470'}],['Mage_ArmRight',{4:'#1c7470'}],['Mage_LegLeft',{}],['Mage_LegRight',{}],['Barbarian_Head',{}],['Mage_Hat',{4:'#1c7470',5:'#d8a030'},{m:M4(0,.02,0,.92)}],
     {geo:new B().box(.8,.85,.42,'#6b4420',0,0,-.5).cyl(.17,.17,.95,'#b8a880',0,.52,-.5,0,0,Math.PI/2).box(.84,.08,.45,'#c79a3c',0,.1,-.5).box(.84,.08,.45,'#c79a3c',0,-.22,-.5).build(),bone:BN.chest},{geo:new B().box(.03,.2,.03,'#333333',0,0,0).box(.2,.24,.2,'#ffb84a',0,-.22,0,0,0,0,2.4).cone(.17,.12,'#333333',0,-.04,0).box(.24,.04,.24,'#333333',0,-.35,0).build(),bone:BN.hr,m:M4(0,0,0,1,Math.PI)}],atk:CA,S:.95}};
 for(const k in G2)KITS[k]={parts:l=>heroParts(k,l),atk:HA[k],S:1,...(k==='ladro'?{alt:['1H_Melee_Attack_Chop',.45]}:{})};
+KITS.denni={parts:l=>heroParts('denni',l),atk:HA.guerriero,alt:['1H_Melee_Attack_Chop',.45],S:.95,sh:.2,w:1.1};
 KITS.servo={parts:()=>[...sk('Minion',{7:'#d8e8d0',6:['#58ff9c',3],4:'#1e2a26'},'Skeleton_Blade')],atk:SL,S:.82};
 KITS.golem={parts:()=>[...sk('Warrior',{7:'#dcd8bc',6:['#58ff9c',3.4],2:'#b8b496',3:'#6a5a40',4:'#3c6a50'},'Skeleton_Axe').filter(p=>!/Helmet|Cloak/.test(p[0])),...[4,9].map(bn=>{const b=new B();b.sph(.3,'#d8d0b0',0,.05,0);for(let i=0;i<5;i++)b.cone(.07,.5,'#e8e0c4',0,-.02+i*.1,-.2-(i%2)*.05,-1.9+i*.4);return{geo:b.build(),bone:bn}}),{geo:new B().add(new THREE.OctahedronGeometry(.13).scale(1,1.4,.7),'#58ff9c',0,.05,.36,0,0,0,2.4).build(),bone:BN.chest}],atk:SL,S:1.65,w:1.2};
 

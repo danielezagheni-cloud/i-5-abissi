@@ -23,6 +23,9 @@ export const CLASSES={
   ladro:{name:'Ladro',desc:'Due pugnali e nessun rumore. Colpisce alle spalle e sparisce.',main:'destrezza',
     attr:{forza:9,destrezza:15,intelletto:5,vitalita:11},range:2.2,aspd:2.5,speed:5.4,res:'Energia',weapon:'Pugnali',mult:.76,armor:8,melee:1,
     skills:['lame','assalto','fumo','tossina','danza','esecuzione']},
+  denni:{name:'Denni',desc:'Mezzo guerriero e mezzo mago: da lontano incanta, da vicino martella. Duro fuori, croccante dentro, e con lui c\'è Gino.',main:'forza',main2:'intelletto',elmi:['Cappello da mago','Elmo','Elmo stregato'],
+    attr:{forza:10,destrezza:6,intelletto:10,vitalita:13},melee:1,range:2.5,aspd:1.7,speed:5,res:'Croccantezza',weapon:'Martello',mult:1.08,armor:9,
+    skills:['raccolto','chiamata','duro','pomodori','salamoia','misure']},
 };
 
 // cost = risorsa, cd = ricarica in secondi, lvl = livello richiesto
@@ -58,6 +61,25 @@ export const SKILLS={
   danza:{name:'Danza delle lame',cost:35,cd:10,lvl:10,desc:r=>`Scatti da un nemico all'altro fino a ${5+Math.floor(r/2)} volte: ${pc(1.7+.32*r)} dei danni a ognuno.`},
   esecuzione:{name:'Esecuzione',cost:45,cd:13,lvl:14,desc:r=>`Un colpo mortale da ${pc(4.5+.9*r)} dei danni, più che doppio sotto il 40% di vita. Se uccide è subito pronta.`},
 };
+Object.assign(SKILLS,{
+  raccolto:{name:'Raccolto a mano',cost:26,cd:4,lvl:1,desc:r=>`Una martellata al suolo intorno a te: ${pc(1.5+.3*r)} dei danni e stordimento. Fatto con cura, si sente.`},
+  chiamata:{name:'Arrivo quando mi chiami',cost:18,cd:5.5,lvl:2,desc:r=>`Voli dritto sul nemico, intoccabile, e travolgi chi trovi: ${pc(1.8+.35*r)} dei danni.`},
+  duro:{name:'Più duro dell\'acciaio',cost:20,cd:14,lvl:4,desc:r=>`Magia sulla buccia: per 10 s assorbe danni pari al ${pc(.25+.05*r)} della tua vita e colpisci il ${pc(.15+.03*r)} più forte.`},
+  pomodori:{name:'Pioggia di pomodori',cost:40,cd:9,lvl:7,desc:r=>`Quattro pomodori piovono dal cielo come meteoriti e si spiaccicano: ${pc(.75+.14*r)} dei danni l'uno. Il quinto è gigante: ${pc(1.7+.32*r)} e stordimento.`},
+  salamoia:{name:'Salamoia gelida',cost:30,cd:8,lvl:10,desc:r=>`Un'onda di salamoia infligge ${pc(1.3+.28*r)} dei danni e congela per ${(1.8+.15*r).toFixed(1).replace('.',',')} s. Ogni colpo su chi è congelato fa Crunch! e vale il 50% in più.`},
+  misure:{name:'Le misure contano',cost:50,cd:28,lvl:14,desc:r=>`Per 9 s cresci a vista d'occhio: +${pc(.4+.08*r)} danni, attacchi il 40% più veloci e 30% di danni subiti in meno. Ogni martellata sprigiona un'onda magica.`},
+});
+// Gino, il peperoncino di Denni: portata, danno, ricarica, colpi, raggio dello scoppio
+export const GINO=[
+  {n:'Gino',d:'Piccolo, ma pizzica. Sputa fuoco sui nemici.',r:6.5,m:.35,cd:1.5,k:1,b:0},
+  {n:'Gino Piccante',d:'Sputa più lontano e le fiammate scoppiano.',r:7.5,m:.42,cd:1.35,k:1,b:1.2},
+  {n:'Gino Habanero',d:'Due fiammate alla volta.',r:8,m:.48,cd:1.3,k:2,b:1.2},
+  {n:'Gino Diavolo',d:'Tre fiammate a ventaglio.',r:8.5,m:.54,cd:1.25,k:3,b:1.3},
+  {n:'Gino Reaper',d:'Fiammate più grandi. Chi brucia ti cura.',r:9,m:.6,cd:1.2,k:3,b:1.6,f:1},
+  {n:'Super Gino',d:'Cinque fiammate. Adesso è lui che chiama te.',r:9.5,m:.68,cd:1.1,k:5,b:1.7,f:1},
+];
+// versione di prova: Denni già pronto con tutte le mosse
+export const PROVA=false;
 // il bassotto del negromante cambia forma ogni 10 livelli: raggio di raccolta, morso, bersagli
 export const CANE=[
   {n:'Bassotto zombie',d:'Raccoglie il bottino.',r:11,m:0,k:0},
@@ -132,7 +154,7 @@ export const bossK=f=>1/(1+dopo(f,3)*.01);
 // orde: quanti nemici in più rispetto al primo piano (fino a +70% al cinquantesimo)
 export const orda=f=>1+Math.min(49,f-1)*.7/49;
 // chi combatte in mischia sta in mezzo all'orda: ne assorbe in parte i colpi
-export const mischia=(f,cls)=>1/(1+(orda(f)-1)*({guerriero:.5,ladro:.75}[cls]||0));
+export const mischia=(f,cls)=>1/(1+(orda(f)-1)*({guerriero:.5,ladro:.75,denni:.5}[cls]||0));
 // probabilità di un oggetto epico, ovunque possa uscire
 export const EPICO=.01;
 
@@ -167,10 +189,10 @@ export function makeItem(ilvl,cls,luck=0,force=-1,slotF){
   let q=force;
   if(q<0){const r=rnd()-luck;q=r<.015?3:r<.15?2:r<.52?1:0}
   const slot=slotF||pick(Object.keys(SLOTS)),C=CLASSES[cls],it={id:++uid,slot,q,ilvl,aff:{}};
-  const b=slot==='arma'?ri(0,2):ri(0,BASES[slot].length-1),base=slot==='arma'?C.weapon:BASES[slot][b];it.b=b;
+  const b=slot==='arma'?ri(0,2):ri(0,(slot==='elmo'&&C.elmi||BASES[slot]).length-1),base=slot==='arma'?C.weapon:(slot==='elmo'&&C.elmi||BASES[slot])[b];it.b=b;
   if(slot==='arma'){const m=8*Math.pow(1.15,ilvl-1)*(1+q*.08)*rnd(.92,1.1);it.min=Math.max(1,Math.round(m*.8));it.max=Math.round(m*1.25)}
   if('elmo armatura guanti stivali'.includes(slot))it.arm=Math.round((3+ilvl*2.2)*(slot==='armatura'?2:1)*(1+q*.12)*rnd(.9,1.1));
-  const n=[slot==='anello'||slot==='amuleto'?1:0,ri(1,2),ri(3,4),4][q],pool=[C.main,C.main,'vitalita',...POOL[slot]];
+  const n=[slot==='anello'||slot==='amuleto'?1:0,ri(1,2),ri(3,4),4][q],pool=[C.main,C.main2||C.main,'vitalita',...POOL[slot]];
   let g=0;while(Object.keys(it.aff).length<n&&g++<60){const k=pick(pool);if(!it.aff[k])it.aff[k]=Math.max(1,Math.round(AFF[k].f(ilvl)*(1+q*.1)))}
   it.name=base;
   if(q===1)it.name=base+' '+pick(OF);
@@ -180,19 +202,23 @@ export function makeItem(ilvl,cls,luck=0,force=-1,slotF){
   return it;
 }
 // pezzo di un set epico: valori alti e senza sorpresa, tema fisso
-export function makeEpic(ilvl,cls,set,slot){const T=SETS[set],C=CLASSES[cls],it={id:++uid,slot,q:4,set,ilvl,aff:{},b:slot==='arma'?{guerriero:2,maga:0,cacciatrice:1,negromante:0,ladro:2}[cls]:slot==='anello'||slot==='amuleto'?0:cls==='guerriero'?1:0},w=['elmo','armatura','guanti','stivali'].includes(slot);
+export function makeEpic(ilvl,cls,set,slot){const T=SETS[set],C=CLASSES[cls],it={id:++uid,slot,q:4,set,ilvl,aff:{},b:slot==='arma'?{denni:0,guerriero:2,maga:0,cacciatrice:1,negromante:0,ladro:2}[cls]:slot==='anello'||slot==='amuleto'?0:cls==='denni'&&slot==='elmo'?2:cls==='guerriero'?1:0},w=['elmo','armatura','guanti','stivali'].includes(slot);
   if(slot==='arma'){const m=8*Math.pow(1.15,ilvl-1)*1.42*rnd(.98,1.08);it.min=Math.max(1,Math.round(m*.8));it.max=Math.round(m*1.25)}
   if(w)it.arm=Math.round((3+ilvl*2.2)*(slot==='armatura'?2:1)*1.5*rnd(.97,1.07));
   const add=k=>it.aff[k]=(it.aff[k]||0)+Math.max(1,Math.round(AFF[k].f(ilvl)*1.4));add(C.main);add('vitalita');for(const k of{arma:['danno','critd'],guanti:['vel','danno'],anello:['danno','critd'],amuleto:['critd','vel'],elmo:['crit',T.aff[0]],armatura:['vitalita',T.aff[1]],stivali:['passo',T.aff[0]]}[slot])add(k);
   it.name=slot==='arma'?T.arma:{elmo:'Elmo',armatura:'Corazza',guanti:'Guanti',stivali:'Stivali',anello:'Anello',amuleto:'Amuleto'}[slot]+' '+T.of;it.val=Math.round((4+ilvl*3)*34);return it}
+// forgia di Orsolo: oggetti richiesti da ognuna delle due ricette
+export const FORGIA=5;
 // oggetto misterioso: il contenuto si decide quando Orsolo lo identifica
+// prezzi fissi di Orsolo
+export const PREZZI={pozione:200,fagotto:800,oblio:10000};
 export const MIS='#8ff0d4',PERG=5000,rc=it=>it.mis?MIS:RAR[it.q].c;
 export const makeMis=ilvl=>({id:++uid,slot:pick(Object.keys(SLOTS)),q:3,mis:1,ilvl,aff:{},name:'Oggetto misterioso',val:Math.round((4+ilvl*3)*6)});
 export const reveal=(it,ilvl,cls)=>{const l=Math.max(it.ilvl,ilvl);return rnd()<EPICO?makeEpic(l,cls,pick(Object.keys(SETS)),it.slot):makeItem(l,cls,0,3,it.slot)};
 export const affText=(k,v)=>`+${v}${AFF[k].p?'%':''} ${AFF[k].n}`;
 export function score(it,cls){ // stima grezza per confrontare due oggetti
-  if(!it||it.mis)return 0;const m=CLASSES[cls].main,l=it.ilvl;let s=(it.min?((it.min+it.max)/2)*9/Math.pow(1.15,l-1)*(1+l*.35):0)+(it.arm||0)*.8+(it.pow?25+l:0)+(it.set?40+l*2:0);
+  if(!it||it.mis)return 0;const m=CLASSES[cls].main,m2=CLASSES[cls].main2,l=it.ilvl;let s=(it.min?((it.min+it.max)/2)*9/Math.pow(1.15,l-1)*(1+l*.35):0)+(it.arm||0)*.8+(it.pow?25+l:0)+(it.set?40+l*2:0);
   const w={danno:2,crit:3,critd:.8,vel:2,furto:3,rigen:2,passo:1,oro:.2,vitalita:1.6};
-  for(const k in it.aff)s+=it.aff[k]*(k===m?1.8:(w[k]??.1));
+  for(const k in it.aff)s+=it.aff[k]*(k===m||k===m2?1.8:(w[k]??.1));
   return s;
 }

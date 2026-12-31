@@ -82,3 +82,10 @@ svg{display:block;width:100%;height:100%}
 
 #tl #goal{display:block;color:#ffb8a0}#tl #goal.ok{color:#8fe87a}.mhead i.gem{border-radius:1px;transform:rotate(45deg) scale(.85);border:1px solid #fff}
 #boss.oro b{color:#ffd860}#boss.oro i{background:linear-gradient(#ffe070,#b07810)}
+
+.fsets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.fsets button{min-height:52px;padding:6px 4px;border:1px solid #453729;border-radius:5px;background:#0e0a0b;line-height:1.15;font-size:15px}.fsets b{display:block;color:var(--c)}.fsets span{color:var(--dim)}.fsets .on{border-color:var(--c);box-shadow:inset 0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.fcol{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;margin:10px 0}.fcol p{margin:0 0 6px}.fsl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px}.fsl .sl{aspect-ratio:auto;padding:8px 4px 5px}.fsl svg{width:30px;height:30px}.fsl em{display:block;font-style:normal;font-size:14px;color:var(--dim)}.fsl .have{color:var(--c);border-color:var(--c);opacity:1}.fsl .have em::after{content:" ✓"}.fsl .sel{color:var(--bone)}
+.fuse{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:330px}.fcol .fn{margin:6px 0 10px;font-size:15px}.big{width:100%;max-width:330px}
+.fsl svg{display:block;margin:0 auto 2px}
+.fsl .miss{color:var(--c);opacity:.5;border-style:dashed}
+.fsl .sl{text-align:center}

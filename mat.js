@@ -39,7 +39,7 @@ if(K>0){vec2 dn=(d1.xy-.5)*2.*kp.y;vec3 bX=normalize(vX),bY=normalize(vY),bZ=cro
     if(det)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {vec2 dn=(d1.xy-.5)*1.2+(d2.xy-.5)*.8;vec3 wt=an.y>max(an.x,an.z)?vec3(dn.x,0.,dn.y):an.x>an.z?vec3(0.,dn.y,dn.x):vec3(dn.x,dn.y,0.);normal=normalize(normal+mat3(viewMatrix)*wt*.95);}`)};
   m.customProgramCacheKey=()=>`${world}${Q.lite}`;return m}
-export const MAT={base:pbr(),flash:pbr({emissive:0x8a7070}),ice:pbr({color:0x88bbff,emissive:0x1c4a90}),elite:[[0x0a2050,0xa8c0ff],[0x3c1204,0xffb088],[0x38040f,0xff98a8],[0x2c2106,0xffe0a0]].map(([e,c])=>pbr({emissive:e,color:c})),
+export const MAT={base:pbr(),ombra:pbr({color:0x0a1208}),flash:pbr({emissive:0x8a7070}),ice:pbr({color:0x88bbff,emissive:0x1c4a90}),elite:[[0x0a2050,0xa8c0ff],[0x3c1204,0xffb088],[0x38040f,0xff98a8],[0x2c2106,0xffe0a0]].map(([e,c])=>pbr({emissive:e,color:c})),
   world:pbr({},true),leaf:pbr({side:THREE.DoubleSide})};
 export const refreshMats=()=>all.forEach(m=>m.needsUpdate=true);
 // ambiente luminoso (riflessi) costruito con i colori dello scenario
