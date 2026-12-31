@@ -107,8 +107,18 @@ export const LIVELLI={termica:1,due:1,berretto:2,eleganti:2,scozia:3,gilet:3,sti
 // grado del personaggio: livello da cui comincia e nome
 export const GRADI=[[0,'Matricola'],[2,'Caddie'],[4,'Terza categoria'],[7,'Seconda categoria'],[11,'Prima categoria'],[15,'Scratch'],[22,'Pro'],[30,'Leggenda']];
 export const IO={nome:'',sesso:'maschio',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',viso:'no',occhi:'no',testa:'cappellino',cap:'#ffffff',capmot:'no',cap2:'#ffd21f',vforma:'curva',visc:'#ffd21f',logo:'no',lcol:'#ff2e74',esulta:'classica',sopra:'polo',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',gambe:'lunghi',pant:'#2b1150',calze:'#ffffff',forma:'sportive',scarpe:'#ffffff',guanti:'uno',gcol:'#ffffff',mano:'destra',segna:'moneta',scol:'#ffd21f'};
-// il personaggio cresce giocando: ogni qualità ha la sua esperienza e al livello 5 dà un'abilità
-export const DOTI={pot:{n:'Potenza',d:'Colpi pieni e lunghi',ab:'drive',an:'Swing esplosivo',ad:'driver e legno 3 vanno il 7% più lunghi'},pre:{n:'Precisione',d:'Fairway e green presi',ab:'fermo',an:'Mano ferma',ad:'la mira trema la metà'},eff:{n:'Effetto',d:'Colpi a segno con l’effetto',ab:'rimedio',an:'Tocco vellutato',ad:'rough e bunker rallentano la metà'},putt:{n:'Putt',d:'Putt imbucati',ab:'putt',an:'Occhio da green',ad:'la buca è più larga'}};
+// il personaggio cresce con i punti: cinque qualità da 0 a 10, al livello 5 ognuna offre un'abilità
+export const DOTI={pot:{n:'Potenza',d:'Colpi più lunghi',ab:'drive',an:'Swing esplosivo',ad:'driver e legno 3 vanno il 7% più lunghi'},pre:{n:'Precisione',d:'La mira oscilla meno',ab:'calcolo',an:'Occhio al vento',ad:'la linea di mira conta anche il vento'},eff:{n:'Effetto',d:'La palla curva e frena di più',ab:'rimedio',an:'Tocco vellutato',ad:'rough e bunker rallentano la metà'},cal:{n:'Calma',d:'La mira si ferma prima',ab:'fermo',an:'Mano ferma',ad:'la mira trema la metà'},vis:{n:'Visione',d:'Linea gialla del putt più lunga',ab:'putt',an:'Occhio da green',ad:'la buca è più larga'}};
+// carriera: ogni ESP punti di esperienza raccolti giocando valgono un punto qualità; le tappe ne danno di più
+export const ESP=40,PREMI={vinta:2,persa:1,lungo:1,fuori:1,metri:10};
+// da = prima buca (da 0), q = quante, k = quanto sbaglia l'avversario rispetto al solito. A ogni nuova stagione sbaglia il 7% in meno
+export const TAPPE=[
+ {n:'Gara sociale',da:0,q:3,ri:0,k:1.1,met:'sole',ora:'giorno'},
+ {n:'Coppa della pioggia',da:4,q:3,ri:0,k:.88,met:'pioggia',ora:'giorno'},
+ {n:'Trofeo dell’alba',da:6,q:6,ri:1,k:1.05,met:'sole',ora:'alba'},
+ {n:'Seconde nove',da:9,q:9,ri:1,k:.88,met:'sole',ora:'tramonto'},
+ {n:'Campionato d’inverno',da:0,q:12,ri:2,k:1.08,met:'neve',ora:'giorno'},
+ {n:'Gran finale',da:0,q:18,ri:2,k:.9,met:'sole',ora:'tramonto'}];
 export const soglia=l=>5*l*(l+1),grado=x=>{let l=0;while(l<10&&x>=soglia(l+1))l++;return l};
 export const STAT={pot:'Potenza',eff:'Effetto',ven:'Vento',pre:'Precisione',tas:'Tasche',for:'Fortuna',cal:'Calma',gui:'Linea',buc:'Buca'};
 export const BONUS={

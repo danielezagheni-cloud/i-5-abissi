@@ -25,7 +25,7 @@ Grafica: ombre vere per figure, mazze e bandiera; quelle degli alberi sono diseg
 
 Peso dei colpi: `impatto`, `evento`, `segue` in gioco.js; particelle, contraccolpo e passaggi di camera (`schizzi`, `botta`, `passa`) in scena.js. Con "riduci movimento" attivo sono spenti.
 
-Personaggio: `SEZ`, `STILE`, `LIVELLI` e `DOTI` in dati.js; `lookIo`, `cresci`, `lezione`, `atelier` in gioco.js. Le quattro qualità crescono nelle sfide con il proprio personaggio, al livello 5 danno un'abilità. `GRADI` dà il nome ai livelli; le chiavi `voce:valore` in `LIVELLI` bloccano una sola voce, `colori:libero` il selettore libero (livello 15).
+Personaggio: `SEZ`, `STILE`, `LIVELLI` e `DOTI` in dati.js; `lookIo`, `cresci`, `lezione`, `atelier` in gioco.js. Le cinque qualità (`S.car.st`) crescono con i punti assegnati; al livello 5 danno un'abilità. `GRADI` dà il nome ai livelli; le chiavi `voce:valore` in `LIVELLI` bloccano una sola voce, `colori:libero` il selettore libero (livello 15).
 
 Green: `c.segni` (pitchmark, in fisica.js), `pitch`, `forca`, `altra` in scena.js. Meteo e ora: `METEO` e `ORE` in dati.js danno probabilità e fisica, `tempo(met,ora)` in scena.js cambia luce, cielo e terreno. L'evento Notte si sblocca ogni 3 vittorie e dà le palle con `luce:1`.
 
@@ -37,3 +37,5 @@ Fonti: forme © contributori OpenStreetMap (ODbL) via Overture Maps; rilievo Ter
 Non reali: micro-rilievo dei green (pendenza limitata al 2,4%), battitore della 14 (non mappato, messo alla distanza ufficiale), parte delle specie e altezze degli alberi.
 
 Sfide (`sfide.js`): `GRADINI` livelli, avversari e premi; `GREEN` i 20 green della gara di putt (distanza, pendenze, gradini, dossi), `TIRI` i 20 tiri del Cecchino su buche vere, `RAGGI` cerchi e punti. Flusso in gioco.js: `sfida`, `chiudiProva`, `fineSfida`. Verifica: `node golf/strumenti/prova_sfide.mjs` (ogni green ha una linea che imbuca, ogni tiro è libero).
+
+Carriera: `TAPPE`, `PREMI`, `ESP` in dati.js; `gareggia`, `esitoCar`, `cartaCarriera`, `punto`, `impara` in gioco.js. Sei tappe da 3 a 18 buche, poi nuova stagione con avversari più precisi del 7%.
