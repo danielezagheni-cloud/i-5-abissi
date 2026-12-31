@@ -22,5 +22,7 @@ Pezzi da sbloccare e opzioni del personaggio: `OGG`, `TIPI`, `STILE` in dati.js.
 
 Grafica: ombre vere per figure, mazze e bandiera; quelle degli alberi sono disegnate una volta per buca (`ombreAlberi`). Se il telefono rallenta, `qualita` in scena.js riduce la risoluzione; `#max` nell'indirizzo la tiene fissa.
 
+Peso dei colpi: `impatto`, `evento`, `segue` in gioco.js; particelle, contraccolpo e passaggi di camera (`schizzi`, `botta`, `passa`) in scena.js. Con "riduci movimento" attivo sono spenti.
+
 Fonti: forme © contributori OpenStreetMap (ODbL) via Overture Maps; rilievo Terrain Tiles (AWS Open Data); par, metri e hcp da brianzagolf.it.
 Non reali: micro-rilievo dei green (pendenza limitata al 2,4%), battitore della 14 (non mappato, messo alla distanza ufficiale), parte delle specie e altezze degli alberi.

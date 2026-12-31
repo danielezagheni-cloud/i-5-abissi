@@ -5,7 +5,8 @@ const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- salvataggio (solo su questo dispositivo) ---------- */
 const K='bucapop.v1',S=Object.assign({carte:{},uso:{palla:'p0',mazze:'m0',sacca:'s0'},vinte:0,suono:true,tasche:[],partita:null,riv:0,giro:0},(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch{return{}}})());
 const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
-S.uso={pers:'g0',asta:'a0',grip:'h0',putter:'u0',...S.uso};S.io={...IO,...S.io};
+S.uso={pers:'g0',asta:'a0',grip:'h0',putter:'u0',...S.uso};S.io={...IO,...S.io};if(!S.hud){S.hud=1;if(S.visto)S.visto=3;if(S.vistoP)S.vistoP=2} // chi ha già giocato non rivede le istruzioni
+
 if(S.partita?.v!==3)S.partita=null;
 const og=id=>OGG.find(o=>o.id===id),liv=o=>Math.min(5,(o.base?1:0)+Math.floor((S.carte[o.id]||0)/3)),uso=t=>og(t==='pers'&&P?.due?'g0':t==='pers'&&P?.pers||S.uso[t]),abil=k=>uso('pers').ab===k;
 const val=(o,k)=>k==='tas'?o.tas:Math.min(100,(o[k]||0)*(1+.1*(Math.max(1,liv(o))-1)));
@@ -79,27 +80,27 @@ function mira(auto=true){const c=P.c,b=P.pos,A=c.asta;P.su=c.sup(b.x,b.y);P.d=hy
  if(P.putt){P.m=8;P.corsa=corsaMax(P.d);P.lin=linea(c,b);P.ang=P.lin.dritto;P.q=cl(P.lin.R/P.corsa,.03,1.05)}
  else{const max=MAZZE[0].c*P.st.pot*P.lie;P.B=bersaglio(c,b,max,abil('alberi'));P.ang=Math.atan2(P.B.x-b.x,P.B.y-b.y);const e=hyp(P.B.x-b.x,P.B.y-b.y);P.m=mazzaPer(e,P.st,P.lie);while(calcQ()>3&&P.m>0)P.m--}
  // se il bersaglio è il green si guarda dall'alto, altrimenti da dietro il giocatore
- P.cade=null;P.alGreen=!P.putt&&!!P.B.asta;P.alto=P.alGreen;$('#vista').classList.toggle('on',P.alto);sc.colora(P.due?colPalla(P.turno):uso('palla'));P.ri!=null&&P.r.tiri&&!P.r.fatto?sc.altra(P.r.pos.x,P.r.pos.y,P.due?colPalla(1-P.turno).col:RV().col):sc.altra();
+ P.cade=null;P.alGreen=!P.putt&&!!P.B.asta;P.alto=P.alGreen;$('#dist').classList.toggle('on',P.alto);sc.colora(P.due?colPalla(P.turno):uso('palla'));P.ri!=null&&P.r.tiri&&!P.r.fatto?sc.altra(P.r.pos.x,P.r.pos.y,P.due?colPalla(1-P.turno).col:RV().col):sc.altra();
  sc.borsa(P.putt?null:P.pos,P.ang,uso('sacca'));fase='mira';sc.passa();$('#basso').hidden=false;conserva();agg();
- if(!S.visto)$('#aiuto').textContent='Scorri di lato per mirare e indietro per caricare. Tieni fermo un attimo: quando la linea diventa verde la mira è stabile.';
- else if(P.putt&&!S.vistoP)$('#aiuto').textContent='Porta la linea bianca sui punti gialli, poi tira indietro'+(P.aiuto?' fino alla tacca gialla.':'.')+' Aspetta la linea verde e lascia.'}
+ if(!(S.visto>2))$('#aiuto').textContent='Di lato per mirare, indietro per caricare. Lascia quando la linea è verde.';
+ else if(P.putt&&!(S.vistoP>1))$('#aiuto').textContent='Porta la linea bianca sui punti gialli, poi tira indietro'+(P.aiuto?' fino alla tacca gialla.':'.')+' Aspetta la linea verde e lascia.'}
 function calcQ(){const D=dosa(P.c,P.pos,P.B,opz(1,P.ang));P.q=D.p;return D.manca}
 const forzaTot=()=>P.st.pot*(P.att.turbo?1.15:1)*P.spinta*(abil('drive')&&P.m<2?1.07:1)*(abil('grinta')&&P.colpi===0?1.1:1);
 const opz=(p,ang=P.ang+P.ofs)=>({mazza:P.m,potenza:p,ang,su:P.ey,lato:P.ex,fantasma:abil('alberi'),presa:P.putt?(abil('putt')?.17:.105)*P.st.buc:0,vedeVento:abil('calcolo'),st:{...P.st,pot:forzaTot()},lie:P.lie,corsa:P.corsa,mag:P.att.magnete,vento:P.att.calma?[0,0]:P.w});
 function info(){const e=$('#info'),h=P.c.h;e.replaceChildren();const b=document.createElement('b');b.textContent=P.spar?'Spareggio':`Buca ${h.n}, par ${h.par}`;e.append(b,P.spar?(P.due?nome(P.turno)+', un colpo':'Un colpo a testa'):P.due?`${nome(P.turno)}, colpo ${P.colpi+(P.fatto?0:1)}`:`Colpo ${P.colpi+(P.fatto?0:1)}`+(P.ri==null?'':`. ${RV().b}: ${P.r.colpi}`))}
 function agg(){info();const M=MAZZE[P.m],dh=P.c.alt(P.c.asta.x,P.c.asta.y)-P.c.alt(P.pos.x,P.pos.y);
- $('#dist').innerHTML=`<b>${P.d<20?P.d.toFixed(1):Math.round(P.d)} m</b> alla buca, ${SUP[P.su].nome.toLowerCase()}`;
+ $('#dist').innerHTML=`<b>${P.d<20?P.d.toFixed(1):Math.round(P.d)} m</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
  const w=P.att.calma?0:P.wv;$('#vento').innerHTML=`<svg viewBox="0 0 24 24" style="opacity:${w?1:.3}"><path d="M12 2 5 12h4v10h6V12h4z" fill="currentColor"/></svg><span><b>${(w*3.6).toFixed(0)}</b> km/h</span>`;
- $('#ferro div').innerHTML=`<img src="${fotoM(P.m)}" alt=""><b>${M.n}</b>${M.putt?'max '+Math.round(P.corsa)+' m':Math.round(M.c*forzaTot()*P.lie)+' m'}`;$('#ferro').classList.toggle('fisso',P.putt);$('#eff').style.visibility=P.putt?'hidden':'visible';
+ $('#ferro div').innerHTML=`<img src="${fotoM(P.m)}" alt=""><b>${M.n}</b><span>${M.putt?'max '+Math.round(P.corsa)+' m':Math.round(M.c*forzaTot()*P.lie)+' m'}</span>`;$('#ferro').classList.toggle('fisso',P.putt);$('#eff').style.visibility=P.putt?'hidden':'visible';
  $('#eff').style.cssText+=`;--x:${P.ex};--y:${P.ey}`;
  let t='';if(P.putt){const l=P.lin,cm=Math.round(Math.abs(l.scarto)*100),g=l.disl;t=P.aiuto<1?(cm<4?'Quasi dritto':`Pende: mira ${cm>25?'parecchio':'un po’'} a ${l.scarto>0?'destra':'sinistra'}`)+(Math.abs(g)<.03?'':g>0?', in salita':', in discesa'):(cm<4?'Mira dritto in buca':`Mira ${cm>99?(cm/100).toFixed(1)+' m':cm+' cm'} a ${l.scarto>0?'destra':'sinistra'}`)+(P.aiuto>1?`, forza ${Math.round(P.q*100)}%`:'')+(Math.abs(g)<.03?'':g>0?'. In salita':'. In discesa')}
  else if(P.spinta>1)t='Ruggito! Questo colpo va il 10% più lungo';else if(P.colpi===0)t=CADDIE[P.c.h.n-1];else if(P.lie<1)t=P.su==='bunker'?'Sei in bunker: la palla parte più corta':P.lie<1?`${SUP[P.su].nome}: perdi il ${Math.round((1-P.lie)*100)}% di distanza`:'';else if(Math.abs(dh)>3)t=`Il green è ${Math.round(Math.abs(dh))} metri più ${dh>0?'in alto':'in basso'}`;
  $('#consiglio').textContent=t;
- const n=P.due?0:Math.max(uso('sacca').tas,S.tasche.length);$('#tasche').innerHTML=Array.from({length:n},(_,i)=>{const k=S.tasche[i];return k?`<button data-i="${i}" class="${P.att[k]?'on':''}" style="background:${BONUS[k].col}" aria-label="${BONUS[k].n}">${simbolo(k)}</button>`:'<i></i>'}).join('')}
+ const B=S.tasche,at=B.find(k=>P.att[k]),k0=at||B[0];$('#tasche').hidden=!!P.due;$('#tasche').classList.toggle('on',!!at);$('#tasche').innerHTML=(k0?`<i style="background:${BONUS[k0].col}">${simbolo(k0)}</i>`:'<i class="vuota"></i>')+`<small>${at?'Attivo':'Bonus'}</small>`+(B.length?`<u>${B.length}</u>`:'')}
 /* ---------- colpo ---------- */
-function tira(p,err){S[P.putt?'vistoP':'visto']=1;const o=opz(p,P.ang+P.ofs+err);P.prima={pos:{...P.pos},colpi:P.colpi,tiri:P.tiri};P.tiri++;
+function tira(p,err){{const k=P.putt?'vistoP':'visto';S[k]=(S[k]||0)+1}const o=opz(p,P.ang+P.ofs+err);P.prima={pos:{...P.pos},colpi:P.colpi,tiri:P.tiri};P.tiri++;
  for(const k in P.att)if(P.att[k])S.tasche.splice(S.tasche.indexOf(k),1);
- P.s=lancia(P.c,P.pos,o);P.o=o;P.colpi++;P.terra={...P.pos};P.sw=P.putt?0:-.1;P.dirp=null;P.salto=P.alto;if(P.alto){P.alto=false;P.sw=-.7;sc.passa(.75);sc.posa(P.pos,P.ang,true)}P.kb=P.k;fase='swing';P.acc=0;P.hit=0;$('#basso').hidden=true;$('#consiglio').textContent=$('#aiuto').textContent='';$('#forza').hidden=true;sc.mira();sc.punti.count=sc.guida.count=0}
+ P.s=lancia(P.c,P.pos,o);P.o=o;P.colpi++;P.terra={...P.pos};P.sw=P.putt?0:-.1;P.dirp=null;P.salto=P.alto;if(P.alto){P.alto=false;$('#dist').classList.remove('on');P.sw=-.7;sc.passa(.75);sc.posa(P.pos,P.ang,true)}P.kb=P.k;fase='swing';P.acc=0;P.hit=0;$('#basso').hidden=true;$('#consiglio').textContent=$('#aiuto').textContent='';$('#forza').hidden=true;sc.mira();sc.punti.count=sc.guida.count=0}
 function fine(ev){const s=P.s,c=P.c;
  if(P.spar){const d=ev==='buca'?0:ev==='ferma'?hyp(s.x-c.asta.x,s.y-c.asta.y):999;P.mid=d;P.fatto=true;fase='x';P.riposo=setTimeout(prossimo,1200);return}
  if(ev==='buca'){suona.buca();const d=P.colpi-c.h.par;P.rug=abil('ruggito')&&d<0;const n=nomeColpi(P.colpi,c.h.par);P.fatto=true;grido(n+(d<1?'!':''),P.colpi+(P.colpi===1?' colpo':' colpi'));fase='festa';P.t=0;P.riposo=setTimeout(prossimo,2300);return}
@@ -163,10 +164,12 @@ function atelier(){const C=$('#corpo'),y=C.scrollTop,I=S.io,su=()=>{salva();vest
  $('#fatto').onclick=()=>{S.uso.pers='g0';salva();vestiIo(1);vista=null;suona.bonus();disegnaMenu()}}
 $('#corpo').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=og(b.dataset.o);if(!liv(o))return suona.male();S.uso[o.t]=o.id;salva();suona.carta();vesti();const y=$('#corpo').scrollTop;disegnaMenu();$('#corpo').scrollTop=y});
 $('#tab-gioca').onclick=()=>{tab='gioca';vesti();disegnaMenu()};$('#tab-sacca').onclick=()=>{tab='sacca';vesti();disegnaMenu()};$('#tab-pers').onclick=()=>{tab='pers';vista=null;disegnaMenu()};$('#suono').onclick=()=>{S.suono=!S.suono;salva();disegnaMenu()};$('#esci').onclick=()=>menu();
-$('#vista').onclick=()=>{if(fase==='mira'){P.alto=!P.alto;$('#vista').classList.toggle('on',P.alto)}};
+$('#dist').onclick=()=>{if(fase==='mira'&&P.forza==null){P.alto=!P.alto;sc.passa(.8);$('#dist').classList.toggle('on',P.alto);suona.carta()}};
 $('#piu').onclick=()=>{if(fase==='mira'&&P.m>0){P.m--;calcQ();agg()}};$('#meno').onclick=()=>{if(fase==='mira'&&P.m<7){P.m++;calcQ();agg()}};
-$('#tasche').onclick=e=>{const b=e.target.closest('button');if(!b||fase!=='mira')return;const k=S.tasche[b.dataset.i];if(k==='rifai'){if(!P.prima)return grido('Mulligan','serve dopo un colpo');S.tasche.splice(b.dataset.i,1);P.pos=P.prima.pos;P.colpi=P.prima.colpi;P.tiri=P.prima.tiri;P.prima=null;suona.bonus();mira();sc.mettiPalla(P.pos.x,P.pos.y,P.c.alt(P.pos.x,P.pos.y));return}
- P.att[k]=!P.att[k];suona.carta();if(!P.putt)calcQ();agg();if(P.att[k])$('#aiuto').textContent=BONUS[k].n+': '+BONUS[k].d.toLowerCase()};
+// i bonus stanno in un pannello: si tocca per attivarli o toglierli
+$('#tasche').onclick=()=>{if(fase!=='mira')return;pan(`<h2>Bonus</h2>${S.tasche.length?`<div class="bon">${S.tasche.map((k,i)=>`<button data-i="${i}" class="${P.att[k]?'on':''}"><i style="background:${BONUS[k].col}">${simbolo(k)}</i><span><b>${BONUS[k].n}</b>${BONUS[k].d}</span><em>${P.att[k]?'Attivo':'Usa'}</em></button>`).join('')}</div>`:'<p>La sacca è vuota. Ferma la palla in un cerchio colorato per prendere un bonus.</p>'}<button class="cta g" id="ok">Chiudi</button>`);
+ const chiudi=()=>$('#pannello').hidden=true;$('#ok').onclick=chiudi;document.querySelectorAll('.bon button').forEach(b=>b.onclick=()=>{const k=S.tasche[b.dataset.i];chiudi();if(k==='rifai'){if(!P.prima)return grido('Mulligan','serve dopo un colpo');S.tasche.splice(b.dataset.i,1);P.pos=P.prima.pos;P.colpi=P.prima.colpi;P.tiri=P.prima.tiri;P.prima=null;suona.bonus();mira();sc.mettiPalla(P.pos.x,P.pos.y,P.c.alt(P.pos.x,P.pos.y));return}
+ P.att[k]=!P.att[k];suona.carta();if(!P.putt)calcQ();agg();if(P.att[k])$('#consiglio').textContent=BONUS[k].n+': '+BONUS[k].d.toLowerCase()})};
 /* effetto */
 $('#eff').onclick=()=>{if(fase!=='mira')return;pan(`<h2>Effetto</h2><p id="et"></p><div class="gp" id="gp"></div><div class="riga"><button class="chip" data-e="0,-1">Backspin</button><button class="chip" data-e="0,1">Topspin</button><button class="chip" data-e="-1,0">Draw</button><button class="chip" data-e="1,0">Fade</button><button class="chip" data-e="0,0">Azzera</button></div><p></p><button class="cta" id="ok">Fatto</button>`);const g=$('#gp');
  const set=(x,y)=>{const n=Math.max(1,hyp(x,y));P.ex=Math.abs(x/n)<.12?0:x/n;P.ey=Math.abs(y/n)<.12?0:y/n;g.style.setProperty('--x',P.ex);g.style.setProperty('--y',P.ey);$('#et').textContent=[P.ey<0?'Torna indietro dopo il rimbalzo':P.ey>0?'Corre in avanti dopo il rimbalzo':'',P.ex<0?'curva a sinistra in volo':P.ex>0?'curva a destra in volo':''].filter(Boolean).join(', ')||'Sposta il punto rosa: colpo dritto e pulito'};set(P.ex,P.ey);
@@ -187,7 +190,7 @@ const evento=(ev,s,v)=>{const c=P.c;if(ev==='acqua'){sc.schizzi(['#ffffff','#7fe
 const segue=t=>1-Math.exp(-t*8)*Math.cos(t*10);
 /* ---------- ciclo ---------- */
 let ult=performance.now(),tt=0;
-const daDietro=(b,ang,k,l=sc.manc?-1:1)=>{const X=Math.sin(ang),Y=Math.cos(ang),z=P.c.alt(b.x,b.y);sc.punta([b.x-X*5-Y*.32*l,b.y-Y*5+X*.32*l,z+2.3],[b.x+X*16-Y*.1*l,b.y+Y*16+X*.1*l,z-3],k)};
+const daDietro=(b,ang,k,l=sc.manc?-1:1)=>{const X=Math.sin(ang),Y=Math.cos(ang),z=P.c.alt(b.x,b.y);sc.punta([b.x-X*5-Y*.32*l,b.y-Y*5+X*.32*l,z+2.3],[b.x+X*16-Y*.1*l,b.y+Y*16+X*.1*l,z-4.3],k)};
 // posizione tra un passo di fisica e l'altro: senza, la palla che rotola lenta va a scatti
 const posaMossa=(s,acc,volo)=>{const f=s.m==='stop'?0:cl(acc,0,DT),x=s.x+s.vx*f,y=s.y+s.vy*f;sc.rotola=s.m!=='air';sc.mettiPalla(x,y,s.m==='air'?s.z+s.vz*f:P.c.alt(x,y),volo)};
 // putt: la camera accompagna la palla da dietro, bassa, tenendo la buca nell'inquadratura
@@ -231,6 +234,7 @@ function ciclo(t){requestAnimationFrame(ciclo);sc.fronte.intensity=fase==='menu'
   if(F){if(F==='acqua')sc.pq.om=0;if(F==='buca'){fase='cade';P.t=0;suona.tocco()}else fine(F)}}
  if(fase==='cade'){P.t+=dt/.5;sc.cade(Math.min(1,P.t));if(P.t>=1){P.r&&(P.dirp=null);evento('buca');fine('buca')}}
  if(fase==='festa'){P.t+=dt;const a=P.t*.7+P.o.ang;sc.fr.visible=false;sc.viaPalla();sc.scia.count=0;const th=a+3;const fx=-Math.cos(th)*.5-Math.sin(th)*.35,fy=Math.sin(th)*.5-Math.cos(th)*.35;sc.punta([A.x+fx+Math.sin(th)*5.4,A.y+fy+Math.cos(th)*5.4,c.alt(A.x,A.y)+1.7],[A.x+fx,A.y+fy,c.alt(A.x,A.y)+.95],k);sc.posa({x:A.x-Math.cos(th)*.66-Math.sin(th)*.5,y:A.y+Math.sin(th)*.66-Math.cos(th)*.5},th-1.9,true,0);const sa=Math.abs(Math.sin(P.t*7));sc.golf.g.position.y+=sa*.35;sc.golf.festa(P.t);sc.golf.corpo(1.3-2*Math.min(1,sa*2))}
+ $('#hud').classList.toggle('carica',fase==='mira'&&P.forza!=null);
  if(fase!=='mira'){sc.fr.visible=false;sc.bandierina()}sc.disegna(dt)}
 menu();requestAnimationFrame(ciclo);
 document.addEventListener('visibilitychange',()=>{ult=performance.now()});
