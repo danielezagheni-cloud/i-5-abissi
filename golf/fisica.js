@@ -15,6 +15,8 @@ export const SUP={
  water:  {nome:'Acqua',    rb:0,  hf:0,  mu:9,  grip:0,  lie:1},
  ob:     {nome:'Fuori limite',rb:.2,hf:.3,mu:5,grip:0,lie:1}};
 
+// terreno asciutto: i campi con pioggia o neve hanno c.met (vedi METEO in dati.js)
+const SECCO={pot:1,hf:1,rb:1,mu:1};
 export const MAZZE=[
  {n:'Driver',c:215,a:23},{n:'Legno 3',c:192,a:26},{n:'Ibrido',c:172,a:30},{n:'Ferro 5',c:152,a:34},
  {n:'Ferro 7',c:130,a:39},{n:'Ferro 9',c:106,a:45},{n:'Pitching wedge',c:80,a:50},{n:'Sand wedge',c:52,a:56},{n:'Putter',putt:1}];
@@ -87,7 +89,7 @@ export class Campo{
 export function lancia(c,b,o){ // o: mazza,potenza(0-1.1),ang,su,lato,st:{pot,eff,vento},lie,vento[2]
  const M=MAZZE[o.mazza],s={x:b.x,y:b.y,z:c.alt(b.x,b.y),vx:0,vy:0,vz:0,n:0,m:'air',su:o.su||0,lato:o.lato||0,eff:o.st.eff,w:o.vento||[0,0],kw:.2*(1-o.st.vento),mag:o.mag,presa:o.presa,tree:o.fantasma?1:0,t:0};
  s.dx=Math.sin(o.ang);s.dy=Math.cos(o.ang);let v,a=0;
- if(M.putt){v=Math.sqrt(2*SUP.green.mu*o.potenza*o.corsa);s.m='roll';s.su=s.lato=0}
+ if(M.putt){v=Math.sqrt(2*SUP.green.mu*(c.met||SECCO).mu*o.potenza*o.corsa);s.m='roll';s.su=s.lato=0}
  else{a=(M.a-(o.su||0)*4)*Math.PI/180;v=Math.sqrt(M.c*o.potenza*o.st.pot*o.lie*G/Math.sin(2*M.a*Math.PI/180))}
  s.vx=s.dx*v*Math.cos(a);s.vy=s.dy*v*Math.cos(a);s.vz=v*Math.sin(a);s.z+=.03;return s}
 
@@ -102,17 +104,17 @@ export function passo(c,s,cup=true){ // avanza DT; restituisce un evento o undef
   if(s.z<=z){s.z=z;const n=c.sup(s.x,s.y),S=SUP[n];s.sup=n;
    if(n==='water'){s.m='stop';return'acqua'} if(n==='ob'){s.m='stop';return'ob'}
    if(cup&&n==='green'&&!s.n&&s.vz<-6&&c.segni)c.segni.push(s.mio={x:s.x,y:s.y,ok:false}); // pitchmark
-   s.vx*=S.hf;s.vy*=S.hf;s.vz=-s.vz*S.rb;const q=s.su*s.eff*S.grip*(s.su<0?6.5:4)/(1+s.n*1.6);s.vx+=s.dx*q;s.vy+=s.dy*q;s.n++;
+   const M=c.met||SECCO;s.vx*=S.hf*M.hf;s.vy*=S.hf*M.hf;s.vz=-s.vz*S.rb*M.rb;const q=s.su*s.eff*S.grip*(s.su<0?6.5:4)/(1+s.n*1.6);s.vx+=s.dx*q;s.vy+=s.dy*q;s.n++;
    if(s.vz<1.1){s.vz=0;s.m='roll'}ev='rimbalzo'}
  }else if(s.m==='roll'){
   if(!s.ks||(s.k=(s.k||0)+1)%4===0){s.ks=c.sup(s.x,s.y);s.pg=c.pend(s.x,s.y)}
   const S=SUP[s.ks];s.sup=s.ks;if(s.ks==='water'){s.m='stop';return'acqua'} if(s.ks==='ob'){s.m='stop';return'ob'}
   const[gx,gy]=s.pg;const pg=s.ks==='green'?5.2:7;s.vx-=gx*pg*DT;s.vy-=gy*pg*DT;let v=Math.hypot(s.vx,s.vy);
   if(s.mag&&cup){const a=c.asta.x-s.x,b=c.asta.y-s.y,d=Math.hypot(a,b);if(d<2.2){s.vx+=a/d*5*DT;s.vy+=b/d*5*DT}}
-  const f=S.mu*DT;if(v<=f||(v<.09&&Math.hypot(gx,gy)*pg<S.mu)){s.vx=s.vy=0;s.m='stop';return'ferma'}
+  const mu=S.mu*(c.met||SECCO).mu,f=mu*DT;if(v<=f||(v<.09&&Math.hypot(gx,gy)*pg<mu)){s.vx=s.vy=0;s.m='stop';return'ferma'}
   s.vx-=s.vx/v*f;s.vy-=s.vy/v*f;s.x+=s.vx*DT;s.y+=s.vy*DT;s.z=c.alt(s.x,s.y);
   // un pitchmark non riparato devia chi ci passa sopra
-  if(cup&&s.ks==='green'&&c.segni)for(const g of c.segni){if(g.ok||g===s.mio)continue;const a=g.x-s.x,b=g.y-s.y;if(a*a+b*b<.0144){s.mio=g;const k=(s.vx*b-s.vy*a)/(Math.hypot(s.vx,s.vy)||1)/.12,q=(k>0?-1:1)*(.025+.07*Math.abs(k)),X=s.vx,Y=s.vy;s.vx=(X-Y*q)*.93;s.vy=(Y+X*q)*.93;ev='segno'}}
+  if(cup&&s.ks==='green'&&c.segni)for(const g of c.segni){if(g.ok||g===s.mio)continue;const a=g.x-s.x,b=g.y-s.y;if(a*a+b*b<.0144){s.mio=g;const k=(s.vx*b-s.vy*a)/(Math.hypot(s.vx,s.vy)||1)/.12,q=(k>0?-1:1)*(.035+.055*Math.abs(k)),X=s.vx,Y=s.vy;s.vx=(X-Y*q)*.93;s.vy=(Y+X*q)*.93;ev='segno'}}
   if(s.t>40){s.m='stop';return'ferma'}}
  if(cup&&s.m!=='stop'){const d=Math.hypot(s.x-c.asta.x,s.y-c.asta.y),v=Math.hypot(s.vx,s.vy);if(d<(s.mag?.34:s.presa||.105)&&v<(s.mag?5:1.85)&&s.z-c.alt(s.x,s.y)<.25){s.m='stop';return'buca'}
   // sbordata: chi passa sul bordo troppo forte viene deviato e rallentato, una volta sola
@@ -144,9 +146,9 @@ export function bersaglio(c,b,max,traRami){const A=c.asta,d=Math.hypot(A.x-b.x,A
 export function dosa(c,b,B,o){const e=Math.hypot(B.x-b.x,B.y-b.y),X=(B.x-b.x)/e,Y=(B.y-b.y)/e;let lo=.04,hi=1.02,p=1;for(let k=0;k<9;k++){p=k?(lo+hi)/2:1;const s=lancia(c,b,{...o,potenza:p,ang:Math.atan2(X,Y),lato:0,vento:[0,0]});s.tree=1;for(let i=0;i<4000&&s.m!=='stop';i++)passo(c,s,false);const d=(s.x-b.x)*X+(s.y-b.y)*Y;if(!k&&d<=e)return{p:1,manca:e-d};if(d<e)lo=p;else hi=p}return{p,manca:0}}
 
 // Colpo dell'avversario: stessa fisica e stessi consigli del giocatore, più un errore che dipende da quanto è bravo
-export function colpoRivale(c,b,w,e,R=Math.random){const g=()=>(R()+R()+R()-1.5)*1.15,su=c.sup(b.x,b.y),lie=SUP[su].lie,st={pot:1,eff:.8,vento:.6},d=Math.hypot(c.asta.x-b.x,c.asta.y-b.y);
+export function colpoRivale(c,b,w,e,R=Math.random){const g=()=>(R()+R()+R()-1.5)*1.15,su=c.sup(b.x,b.y),lie=SUP[su].lie,pm=(c.met||SECCO).pot,st={pot:pm,eff:.8,vento:.6},d=Math.hypot(c.asta.x-b.x,c.asta.y-b.y);
  if(su==='green'){const l=linea(c,b),C=corsaMax(d);return{mazza:8,ang:l.ang+g()*e.putt,potenza:cl(l.R/C*(1+g()*e.putt*3),.03,1.1),corsa:C,lie,st}}
- const B=bersaglio(c,b,MAZZE[0].c*lie),o={mazza:mazzaPer(Math.hypot(B.x-b.x,B.y-b.y),st,lie),lie,st,ang:Math.atan2(B.x-b.x,B.y-b.y)+g()*e.ang,vento:w};
+ const B=bersaglio(c,b,MAZZE[0].c*lie*pm),o={mazza:mazzaPer(Math.hypot(B.x-b.x,B.y-b.y),st,lie),lie,st,ang:Math.atan2(B.x-b.x,B.y-b.y)+g()*e.ang,vento:w};
  let D=dosa(c,b,B,{...o,potenza:1});while(D.manca>3&&o.mazza>0){o.mazza--;D=dosa(c,b,B,{...o,potenza:1})}
  o.potenza=cl(D.p*(1+g()*e.forza),.04,1.05);return o}
 

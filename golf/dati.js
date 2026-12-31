@@ -32,6 +32,9 @@ export const OGG=[
  {id:'s4',t:'sacca',r:'l',n:'Corona Ferrea',col:'#d69a00',mot:'stelle',col2:'#7a1022',tas:4,for:100},
  {id:'s5',t:'sacca',r:'r',n:'Scozzese',col:'#c5283d',mot:'scozia',col2:'#1d3f8f',tas:3,for:20},
  {id:'s6',t:'sacca',r:'e',n:'Arlecchino',col:'#ff2e74',mot:'rombi',col2:'#23c4e8',tas:4,for:50},
+ {id:'n0',t:'palla',r:'r',n:'Lucciola',col:'#b8ff3a',luce:1,pot:45,eff:50,ven:30},
+ {id:'n1',t:'palla',r:'e',n:'Neon',col:'#ff4fd8',luce:1,pot:60,eff:75,ven:45},
+ {id:'n2',t:'palla',r:'l',n:'Luna piena',col:'#8fd8ff',luce:1,pot:85,eff:90,ven:90},
  {id:'p7',t:'palla',r:'r',n:'Pois',col:'#ffffff',mot:'pois',col2:'#ff2e74',pot:45,eff:35,ven:20},
  {id:'p8',t:'palla',r:'e',n:'Anguria',col:'#39b54a',mot:'spicchi',col2:'#0c6b34',pot:55,eff:80,ven:40},
  // shaft: spinta ed effetto
@@ -105,3 +108,7 @@ export const RIVALI=[
 // un suggerimento del caddie per ogni buca, al primo colpo
 export const CADDIE=['In discesa verso il lago: tieniti corto','Fairway stretto, occhio al bunker a destra','Due bunker ai lati: mira al centro','Gomito secco a destra dopo 200 metri','Il green è un’isola: o dentro o in acqua','Si parte sopra il lago, poi si sale a sinistra','Fuori limite a destra, bosco a sinistra','Par 3 in discesa: basta meno forza','Salita stretta fra due bunker','Il lago difende il green','Lungo par 5, bunker a sinistra','Green piccolo e rialzato','La più dura: lago a destra e gomito a sinistra','Lago a sinistra sul primo colpo','Primo colpo in salita fra gli alberi','Cinque bunker davanti al green','Gomito a destra: stai largo a sinistra','Ultima salita, due bunker a sinistra del green'];
 export const simbolo=k=>{const b=BONUS[k];return`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b.p}" ${b.s?'fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"':'fill="#fff"'}/></svg>`};
+
+// tempo e ora: p = probabilità quando è a caso, pot/hf/rb/mu = distanza, scorrimento e altezza del rimbalzo, attrito
+export const METEO={sole:{n:'Sole',p:55,pot:1,hf:1,rb:1,mu:1},pioggia:{n:'Pioggia',p:28,pot:.95,hf:.72,rb:.65,mu:1.3,d:'Piove: colpi più corti e la palla rotola poco'},neve:{n:'Neve',p:17,pot:.92,hf:.6,rb:.5,mu:1.6,d:'Nevica: colpi più corti, green lento, palla arancione'}};
+export const ORE={giorno:{n:'Mezzogiorno',p:46},alba:{n:'Alba',p:27},tramonto:{n:'Tramonto',p:27}};

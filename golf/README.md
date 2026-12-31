@@ -26,5 +26,7 @@ Peso dei colpi: `impatto`, `evento`, `segue` in gioco.js; particelle, contraccol
 
 Personaggio: `SEZ`, `STILE`, `LIVELLI` e `DOTI` in dati.js; `lookIo`, `cresci`, `lezione`, `atelier` in gioco.js. Le quattro qualità crescono nelle sfide con il proprio personaggio, al livello 5 danno un'abilità.
 
+Green: `c.segni` (pitchmark, in fisica.js), `pitch`, `forca`, `altra` in scena.js. Meteo e ora: `METEO` e `ORE` in dati.js danno probabilità e fisica, `tempo(met,ora)` in scena.js cambia luce, cielo e terreno. L'evento Notte si sblocca ogni 3 vittorie e dà le palle con `luce:1`.
+
 Fonti: forme © contributori OpenStreetMap (ODbL) via Overture Maps; rilievo Terrain Tiles (AWS Open Data); par, metri e hcp da brianzagolf.it.
 Non reali: micro-rilievo dei green (pendenza limitata al 2,4%), battitore della 14 (non mappato, messo alla distanza ufficiale), parte delle specie e altezze degli alberi.
