@@ -33,8 +33,8 @@ export function arreda(g,c,uT,chioma,sway){const R=rng(c.h.n*31+7),D=new T.Objec
  inst(new T.DodecahedronGeometry(1,0),lam('#fff',{flatShading:true}),sassi,([x,y],i)=>{const s=.12+(i*29%10)*.035;D.position.copy(V(x,y,c.alt(x,y)+s*.2));D.rotation.set(i,i*2,0);D.scale.set(s*1.4,s*.8,s)},['#b9bfc4','#9aa3a8','#d0cfc6']);
  const metti=(o,x,y,r=0)=>{o.position.copy(V(x,y,c.alt(x,y)));o.rotation.y=r;g.add(o);return o};
  // tee: due segni colorati, cartello della buca, panchina e cart
- for(const x of[-2.5,2.5]){const o=new T.Group;pal(o,.13,std('#ff2e74',{roughness:.2}),0,.1,0,1,.85,1);metti(o,x,.25)}
- const asc=[2,5];metti(segnale(c.h),asc[0],asc[1],-.32);
+ if(!c.h.forma)for(const x of[-2.5,2.5]){const o=new T.Group;pal(o,.13,std('#ff2e74',{roughness:.2}),0,.1,0,1,.85,1);metti(o,x,.25)}
+ const asc=[2,5];if(!c.h.forma)metti(segnale(c.h),asc[0],asc[1],-.32);
  for(const[x,y,r]of[[6.6,9,-.5],[-7,10,.5],[7.5,-1,0]])if(['rough','tee','fairway','path','forest'].includes(c.sup(x,y))){metti(cart(),x,y,r);break}
  // un rastrello accanto a ogni bunker vicino al green
  let ras=0;for(const b of c.h.bunker){const q=b[0];if(ras>7)break;const x=q[0],y=q[1];if(Math.hypot(x-A.x,y-A.y)>70)continue;for(let i=0;i<8;i++){const a=i*.785,X=x+Math.cos(a)*.9,Y=y+Math.sin(a)*.9;if(c.sup(X,Y)==='rough'){const o=new T.Group,m=std('#f4d58a');const s=cil(o,.018,.018,1.7,m,0,.05,0,8);s.rotation.x=Math.PI/2;box(o,.6,.05,.05,std('#e4452f'),0,.06,-.86);for(let k=-4;k<5;k++)box(o,.015,.07,.015,std('#e4452f'),k*.066,.02,-.86);metti(o,X,Y,a);ras++;break}}}

@@ -80,7 +80,7 @@ vec3 w=${k===2?'vec3(mod(q.x-cen.x,B.x)+cen.x-B.x*.5,cen.y+.25+q.y,mod(q.z-cen.z
   const t=new T.CanvasTexture(v);t.anisotropy=4;return t}
  carica(c,bonus){
   if(this.gruppo){this.s.remove(this.gruppo);this.gruppo.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose?.()});this.tex?.forEach(t=>t.dispose())}
-  const g=this.gruppo=new T.Group;this.c=c;this.s.add(g);
+  const g=this.gruppo=new T.Group;this.c=c;this.segnati=false;this.s.add(g);
   this.dome.rotation.y=(c.h.nord)*Math.PI/180+Math.PI; // il centro della tela guarda il nord vero
   const mk=(a,b,d)=>{const n=c.nx*c.ny,o=new Uint8Array(n*4);for(let i=0;i<n;i++){o[i*4]=a[i];o[i*4+1]=b[i];o[i*4+2]=d[i];o[i*4+3]=255}const t=new T.DataTexture(o,c.nx,c.ny);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
   const q=c.cov,m1=mk(q.fairway,q.green,q.bunker),m2=mk(q.water,q.tee,q.path);const m3=this.ombreAlberi(c);this.tex=[m1,m2,m3];
@@ -159,8 +159,13 @@ diffuseColor.rgb=k*1.3*(.66+.62*vL)*(.86+.28*hh.y)*mix(vec3(1),vec3(1.08,1.02,.8
   const rg=new T.BufferGeometry;rg.setAttribute('position',new T.Float32BufferAttribute(p,3));rg.setIndex(ix);ring.add(new T.Mesh(rg,new T.MeshBasicMaterial({color:col,side:T.DoubleSide,transparent:true,opacity:.95,fog:false})));
   const s=b.r*.17+.12,box=new T.Mesh(new T.IcosahedronGeometry(s,0),lam(col,{emissive:col,emissiveIntensity:.35})),beam=new T.Mesh(new T.CylinderGeometry(s*.35,s*.35,b.r*2.4,10,1,true).translate(0,b.r*1.2,0),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false,fog:false}));
   box.position.copy(V(b.x,b.y,z+s*2.4));beam.position.copy(V(b.x,b.y,z));G.add(ring,box,beam);g.add(G);G.userData={b,box,h:z+s*2.4};return G}
+ // bersaglio del Cecchino: fasce colorate che seguono il terreno intorno alla buca, dal centro verso fuori
+ cerchi(c,R){const A=c.asta,N=80;let r0=.13;for(const[r1,,col]of R){const n=Math.max(2,Math.ceil(r1-r0)),p=[],ix=[];for(let j=0;j<=n;j++)for(let i=0;i<=N;i++){const r=r0+(r1-r0)*j/n,a=i/N*6.28319,x=A.x+Math.cos(a)*r,y=A.y+Math.sin(a)*r;p.push(x,c.alt(x,y)+.045,-y);if(j<n&&i<N){const k=j*(N+1)+i;ix.push(k,k+1,k+N+1,k+1,k+N+2,k+N+1)}}
+   const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);const m=new T.Mesh(g,new T.MeshBasicMaterial({color:col,transparent:true,opacity:.72,side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,fog:false}));m.renderOrder=1;this.gruppo.add(m);
+   const q=[],iy=[],w=.05+r1*.012;for(let i=0;i<=N;i++)for(const r of[r1-w,r1]){const a=i/N*6.28319,x=A.x+Math.cos(a)*r,y=A.y+Math.sin(a)*r;q.push(x,c.alt(x,y)+.06,-y);if(i<N&&r===r1){const k=i*2;iy.push(k,k+1,k+2,k+1,k+3,k+2)}}
+   const h=new T.BufferGeometry;h.setAttribute('position',new T.Float32BufferAttribute(q,3));h.setIndex(iy);const b=new T.Mesh(h,new T.MeshBasicMaterial({color:'#2b1150',transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,fog:false}));b.renderOrder=2;this.gruppo.add(b);r0=r1}this.segnati=true}
  togliBonus(b){for(const G of this.bonus)if(G.userData.b===b)G.visible=false}
- frecce(g,c){const p=[],A=c.asta;for(let x=-24;x<=24;x+=1.1)for(let y=-24;y<=24;y+=1.1){const a=A.x+x,b=A.y+y;if(c.at('green',a,b)>.6&&Math.hypot(x,y)>.4){const[q,r]=c.pend(a,b);p.push([a,b,-q,-r,Math.hypot(q,r)])}}
+ frecce(g,c){const p=[],A=c.asta;for(let x=-24;x<=24;x+=1.1)for(let y=-Math.max(24,c.h.forma?c.h.m+7:0);y<=24;y+=1.1){const a=A.x+x,b=A.y+y;if(c.at('green',a,b)>.6&&Math.hypot(x,y)>.4){const[q,r]=c.pend(a,b);p.push([a,b,-q,-r,Math.hypot(q,r)])}}
   const s=new T.Shape([[-.09,-.1],[0,-.05],[.09,-.1],[0,.13]].map(q=>new T.Vector2(...q)));const m=this.fr=new T.InstancedMesh(new T.ShapeGeometry(s).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.85,fog:false}),Math.max(1,p.length));m.count=p.length;m.userData=p;m.visible=false;m.frustumCulled=false;
   p.forEach((q,i)=>m.setColorAt(i,C(q[4]<.012?'#ffffff':q[4]<.026?'#19b5e6':'#ff2e74')));g.add(m)}
  linea(m,pts,r,alto=.05){const D=new T.Object3D;m.count=Math.min(90,pts.length);for(let i=0;i<m.count;i++){const p=pts[i],z=p[2]??this.c.alt(p[0],p[1])+alto;D.position.copy(V(p[0],p[1],z));const d=D.position.distanceTo(this.cam.position);D.scale.setScalar(Math.max(r,d*.0021));D.updateMatrix();m.setMatrixAt(i,D.matrix)}m.instanceMatrix.needsUpdate=true}

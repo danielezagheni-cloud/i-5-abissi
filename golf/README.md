@@ -35,3 +35,5 @@ Esultanze: `ESULTA` in scena.js (pose delle braccia nel tempo), nomi e sblocchi 
 
 Fonti: forme © contributori OpenStreetMap (ODbL) via Overture Maps; rilievo Terrain Tiles (AWS Open Data); par, metri e hcp da brianzagolf.it.
 Non reali: micro-rilievo dei green (pendenza limitata al 2,4%), battitore della 14 (non mappato, messo alla distanza ufficiale), parte delle specie e altezze degli alberi.
+
+Sfide (`sfide.js`): `GRADINI` livelli, avversari e premi; `GREEN` i 20 green della gara di putt (distanza, pendenze, gradini, dossi), `TIRI` i 20 tiri del Cecchino su buche vere, `RAGGI` cerchi e punti. Flusso in gioco.js: `sfida`, `chiudiProva`, `fineSfida`. Verifica: `node golf/strumenti/prova_sfide.mjs` (ogni green ha una linea che imbuca, ogni tiro è libero).

@@ -29,7 +29,7 @@ export class Campo{
   this.W=Math.ceil(Math.max(...xs)+140-this.x0);this.H=Math.ceil(Math.max(...ys)+140-this.y0);
   this.nx=this.W*RES;this.ny=this.H*RES;this.cov={};
   for(const k of CLASSI)this.cov[k]=this.raster(h[k]);
-  this.quote(seme,ril);this.asta=this.trovaAsta();this.alberi=this.pianta(rng(seme*77+5));
+  this.quote(seme,ril);this.asta=h.asta||this.trovaAsta();this.alberi=this.pianta(rng(seme*77+5));
  }
  raster(polys){ // copertura 0-255, due sottorighe per cella
   const {nx,ny}=this,o=new Uint8Array(nx*ny),S=2,row=new Float32Array(nx);
@@ -68,7 +68,7 @@ export class Campo{
   // green: piano medio con pendenza reale ma non oltre il 2,4%
   const g=campo(this.h.green,30),pl=g.info.map(o=>{let x=0,y=0,n=o.length/2;for(let i=0;i<o.length;i+=2){x+=o[i]/n;y+=o[i+1]/n}let a=(leggi(x+8,y)-leggi(x-8,y))/16,b=(leggi(x,y+8)-leggi(x,y-8))/16;const m=Math.hypot(a,b);if(m>.024){a*=.024/m;b*=.024/m}return[x,y,leggi(x,y),a,b]});
   for(let k=0;k<N;k++){const n=g.V[k];if(n<0||g.D[k]>18)continue;const[x,y,h,a,b]=pl[n],X=this.x0+k%gx*P,Y=this.y0+(k/gx|0)*P,w=1-ss((g.D[k]-3)/15);z[k]+=(h+a*(X-x)+b*(Y-y)-z[k])*w}
-  for(let j=0;j<gy;j++)for(let i=0;i<gx;i++)z[j*gx+i]+=onda(this.x0+i*P,this.y0+j*P);
+  for(let j=0;j<gy;j++)for(let i=0;i<gx;i++)z[j*gx+i]+=(this.h.forma||onda)(this.x0+i*P,this.y0+j*P);
   const l=campo(this.h.water,300),lv=l.info.map(o=>{const q=[];for(let i=0;i<o.length;i+=2)q.push(leggi(o[i],o[i+1]));q.sort((a,b)=>a-b);return q[q.length*.3|0]-.4});
   for(let k=0;k<N;k++){const n=l.V[k],d=l.D[k];if(n<0||d>18)continue;const w=1-ss((d-1)/16);z[k]+=(lv[n]+(d?Math.min(.75,d*.16):0)-z[k])*w}
   this.z=z}
@@ -125,15 +125,15 @@ export function traiettoria(c,b,o){const s=lancia(c,b,o.vedeVento?o:{...o,vento:
 
 // Linea ideale del putt: cerca angolo e corsa che portano la palla in buca con un filo di velocità
 export function linea(c,b){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y),a0=Math.atan2(A.x-b.x,A.y-b.y);
- const prova=(ang,R,path)=>{const s=lancia(c,b,{mazza:8,potenza:1,corsa:R,ang,st:{eff:0,vento:0}});let m=1e9,vm=0;for(let i=0;i<2600&&s.m!=='stop';i++){passo(c,s,false);const q=Math.hypot(s.x-A.x,s.y-A.y);if(q<m){m=q;vm=Math.hypot(s.vx,s.vy)}else if(q>m+.6)break;if(path&&i%6===0&&q>.12&&q<=m+.01)path.push([s.x,s.y])}return m+Math.abs(vm-1.05)*.05};
- let best={ang:a0,R:d+.6,e:1e9},ra=.42,rr=.75;
+ const prova=(ang,R,path)=>{const s=lancia(c,b,{mazza:8,potenza:1,corsa:R,ang,st:{eff:0,vento:0}});let m=1e9,vm=0;for(let i=0;i<2600&&s.m!=='stop';i++){passo(c,s,false);const q=Math.hypot(s.x-A.x,s.y-A.y);if(q<m){m=q;vm=Math.hypot(s.vx,s.vy)}else if(q>m+.6)break;if(path&&i%6===0&&q>.12&&q<=m+.01)path.push([s.x,s.y])}return m+Math.abs(vm-1.05)*.05+Math.max(0,vm-1.6)*.4};
+ let best={ang:a0,R:d+.6,e:1e9},ra=c.ampia?.75:.42,rr=.75;
  for(let k=0;k<5;k++){const B={...best};for(let i=-5;i<=5;i++)for(let j=-4;j<=4;j++){const ang=B.ang+i/5*ra,R=Math.max(.2,B.R*(1+j/4*rr*.8));const e=prova(ang,R);if(e<best.e)best={ang,R,e}}ra*=.34;rr*=.36}
  best.path=[];prova(best.ang,best.R,best.path);best.dritto=a0;best.d=d;best.scarto=Math.tan(best.ang-a0)*d;best.disl=c.alt(A.x,A.y)-c.alt(b.x,b.y);return best}
 
-export const corsaMax=d=>cl(d*1.8,5,55);
+export const corsaMax=(d,tetto=55)=>cl(d*1.8,5,tetto);
 export function mazzaPer(d,st,lie){if(lie<.75&&d<60)return 7;for(let i=7;i>=0;i--)if(MAZZE[i].c*st.pot*lie*.98>=d*.9)return i;return 0}
 // Punto consigliato lungo il percorso: l'asta se è a tiro, altrimenti il fairway
-export function bersaglio(c,b,max,traRami){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y);const asciutto=(x,y)=>!['water','bunker'].includes(c.sup(b.x+(x-b.x)*.9,b.y+(y-b.y)*.9));const pulito=(x,y)=>{if(traRami)return true;const e=Math.hypot(x-b.x,y-b.y),st={pot:max/MAZZE[0].c,eff:0,vento:0};let m=mazzaPer(e,st,1),p=e*.92/(MAZZE[m].c*st.pot);const s=lancia(c,b,{mazza:m,potenza:Math.min(1,p),ang:Math.atan2(x-b.x,y-b.y),lie:1,st});for(let i=0;i<3000&&s.m!=='stop';i++){const v=passo(c,s,false);if(v==='albero')return false;if(v)break}return true};
+export function bersaglio(c,b,max,traRami){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y);if(c.mirino)return{x:A.x,y:A.y,asta:1};const asciutto=(x,y)=>!['water','bunker'].includes(c.sup(b.x+(x-b.x)*.9,b.y+(y-b.y)*.9));const pulito=(x,y)=>{if(traRami)return true;const e=Math.hypot(x-b.x,y-b.y),st={pot:max/MAZZE[0].c,eff:0,vento:0};let m=mazzaPer(e,st,1),p=e*.92/(MAZZE[m].c*st.pot);const s=lancia(c,b,{mazza:m,potenza:Math.min(1,p),ang:Math.atan2(x-b.x,y-b.y),lie:1,st});for(let i=0;i<3000&&s.m!=='stop';i++){const v=passo(c,s,false);if(v==='albero')return false;if(v)break}return true};
  if(d*.93<=max&&(d<130||asciutto(A.x,A.y))&&(d<60||pulito(A.x,A.y)))return{x:A.x,y:A.y,asta:1};
  // tra i colpi che atterrano in fairway e si fermano all'asciutto vince quello che avanza di più
  const L=c.h.line,avanza=(x,y)=>{let m=1e9,o=0,t=0;for(let i=0;i+1<L.length;i++){const[p,q]=L[i],[u,v]=L[i+1],n=Math.hypot(u-p,v-q),f=cl(((x-p)*(u-p)+(y-q)*(v-q))/n/n,0,1),e=Math.hypot(x-p-f*(u-p),y-q-f*(v-q));if(e<m){m=e;o=t+f*n}t+=n}return o-m*.6};
@@ -147,7 +147,7 @@ export function dosa(c,b,B,o){const e=Math.hypot(B.x-b.x,B.y-b.y),X=(B.x-b.x)/e,
 
 // Colpo dell'avversario: stessa fisica e stessi consigli del giocatore, più un errore che dipende da quanto è bravo
 export function colpoRivale(c,b,w,e,R=Math.random){const g=()=>(R()+R()+R()-1.5)*1.15,su=c.sup(b.x,b.y),lie=SUP[su].lie,pm=(c.met||SECCO).pot,st={pot:pm,eff:.8,vento:.6},d=Math.hypot(c.asta.x-b.x,c.asta.y-b.y);
- if(su==='green'){const l=linea(c,b),C=corsaMax(d);return{mazza:8,ang:l.ang+g()*e.putt,potenza:cl(l.R/C*(1+g()*e.putt*3),.03,1.1),corsa:C,lie,st}}
+ if(su==='green'){const l=linea(c,b),C=corsaMax(d,c.tetto);return{mazza:8,ang:l.ang+g()*e.putt,potenza:cl(l.R/C*(1+g()*e.putt*3),.03,1.1),corsa:C,lie,st}}
  const B=bersaglio(c,b,MAZZE[0].c*lie*pm),o={mazza:mazzaPer(Math.hypot(B.x-b.x,B.y-b.y),st,lie),lie,st,ang:Math.atan2(B.x-b.x,B.y-b.y)+g()*e.ang,vento:w};
  let D=dosa(c,b,B,{...o,potenza:1});while(D.manca>3&&o.mazza>0){o.mazza--;D=dosa(c,b,B,{...o,potenza:1})}
  o.potenza=cl(D.p*(1+g()*e.forza),.04,1.05);return o}
