@@ -177,7 +177,7 @@ function settings() {
   <button data-do="addClub">Aggiungi bastone</button>
   <h2>Copia di sicurezza</h2><p class="soft">I dati stanno solo su questo telefono. Scarica una copia ogni tanto.</p>
   <div class="row"><button data-do="backup">Scarica la copia</button><button data-do="pickRestore">Ripristina una copia</button><input id="restore" type="file" accept=".json,application/json" hidden></div>
-  <h2>Da dove vengono le mappe</h2><p class="soft">Buche, green e ostacoli: © collaboratori di OpenStreetMap, licenza ODbL. Immagini satellitari: Esri World Imagery. Vento: Open-Meteo, CC BY 4.0. Le distanze sono indicative e dipendono dalla precisione del GPS.</p></div>`);
+  <h2>Da dove vengono le mappe</h2><p class="soft">Buche, green e ostacoli: © collaboratori di OpenStreetMap, licenza ODbL. Immagini satellitari: Esri World Imagery. Vento: Open-Meteo, CC BY 4.0. Pendenze: elaborate dai rilievi LiDAR di Regione Emilia-Romagna e Provincia di Trento (CC BY 4.0) e Provincia di Bolzano (CC0). Le distanze sono indicative e dipendono dalla precisione del GPS.</p></div>`);
 }
 async function restore(f) {
   try {
@@ -197,6 +197,15 @@ async function wind() { // al massimo una richiesta ogni 15 minuti
   wdAsk = Date.now();
   try { wd = await osm.wind(round.at); if (P) draw(); } catch { wd = null; }
 }
+// Pendenza media del green vista da chi arriva dalla direzione dir, e quota di zone ripide.
+function slopeInfo(s, dir) {
+  let e = 0, n = 0;
+  for (const [, , p, d] of s) { e += p * Math.sin(d * Math.PI / 180); n += p * Math.cos(d * Math.PI / 180); }
+  e /= s.length; n /= s.length;
+  const pc = Math.hypot(e, n), k = (Math.atan2(e, n) * 180 / Math.PI - dir + 720) % 360;
+  const to = ['verso il fondo', 'verso il fondo a destra', 'verso destra', 'verso l’inizio a destra', 'verso l’inizio', 'verso l’inizio a sinistra', 'verso sinistra', 'verso il fondo a sinistra'][Math.round(k / 45) % 8];
+  return pc < .7 ? 'Nel complesso quasi piatto' : `Scende ${to}, in media ${pc.toFixed(1).replace('.', ',')}%`;
+}
 // Componente del vento lungo il tiro: positiva a favore.
 function windText(a, b) {
   if (!wd || Date.now() - wd.t > 36e5) return '';
@@ -208,7 +217,7 @@ const hole = () => round.holes[round.cur];
 const FLAG = '<svg viewBox="0 0 36 42" width="36" height="42"><ellipse cx="18" cy="39" rx="6" ry="2.5" fill="#0007"/><path d="M18 39V4" stroke="#fff" stroke-width="3"/><path d="M19 4l14 6-14 7z" fill="#d92b2b" stroke="#fff"/></svg>';
 
 async function enter() {
-  P = { pre: null, aim: null, edit: null };
+  P = { pre: null, aim: null, edit: null, green: false };
   $('#page').hidden = true; $('#play').hidden = false;
   startGps(); awake(true);
   M ??= createMap($('#map'), { tap });
@@ -221,7 +230,7 @@ function leave() { P = null; stopGps(); awake(false); $('#play').hidden = true; 
 function goHole(i) {
   wind();
   round.cur = i; saveRound();
-  P.pre = null; P.edit = null;
+  P.pre = null; P.edit = null; P.green = false; M.slopes(null);
   const h = hole();
   if (h.line) {
     P.aim = h.par > 3 ? G.along(h.line[0], h.line, Math.min(cfg.clubs.length ? Math.max(...cfg.clubs.map(c => c[1])) : 200, G.length(h.line) * .75)) : null;
@@ -252,7 +261,14 @@ function draw() {
   const h = hole(), w = where(), ed = P.edit, hint = $('#hint');
   hint.hidden = !ed;
   if (ed) hint.innerHTML = `Buca ${h.n}: tocca sulla mappa ${ed.step === 'tee' ? 'il punto di partenza (tee)' : 'il centro del green'}. <button data-do="stopEdit" style="margin-top:8px">${h.line ? 'Annulla' : 'Più tardi'}</button>`;
-  const mk = [], ln = [], y = $('#yards');
+  const mk = [], ln = [], y = $('#yards'), gf = h.g >= 0 ? round.feats[h.g] : null;
+  if (P.green && gf?.s) {
+    const c = G.centroid(gf.r), pin = round.pins[round.cur] || c, from = h.line.at(-2);
+    y.hidden = false; hint.hidden = true;
+    y.innerHTML = `<span class="src">Pendenze del green</span><strong>${slopeInfo(gf.s, G.bearing(from, c))}</strong><div class="key"><i style="background:#8fd3ff"></i>0–1% <i style="background:#fff27a"></i>1–2% <i style="background:#ffa53d"></i>2–4% <i style="background:#ff4b3a"></i>oltre 4%</div><span class="src">Le frecce indicano la discesa. Rilievo ${esc(gf.src)}: indicativo.</span><button data-do="hole">Torna alla buca</button>`;
+    M.ready.then(() => { if (P?.green) { M.lines([]); M.marks([{ id: 'flag', at: pin, cls: 'flag', svg: FLAG, anchor: 'bottom', label: 'Bandiera', drag: (p, fine) => { round.pins[round.cur] = p; if (fine) saveRound(); } }]); } });
+    return;
+  }
   y.hidden = !h.line || !!ed;
   if (ed?.tee) mk.push({ id: 'etee', at: ed.tee, cls: 'shot' });
   if (h.line && w.at) {
@@ -261,7 +277,7 @@ function draw() {
     if (P.aim && w.live && !P.set && G.dist(w.at, end) < G.dist(P.aim, end) + 10) P.aim = null;
     const flag = pin || end, dF = G.dist(w.at, flag), main = pin ? dF : g.center, club = best(P.aim ? G.dist(w.at, P.aim) : main);
     y.innerHTML = `<span class="src">${pin ? 'Alla bandiera' : 'Centro green'}, ${unit()}</span><span class="n">${D(main)}</span>${ring ? `<div>Fondo <b>${D(g.back)}</b></div>${pin ? `<div>Centro <b>${D(g.center)}</b></div>` : ''}<div>Inizio <b>${g.on ? 'sul green' : D(g.front)}</b></div>` : ''}${club && main > 25 ? `<div><span>${P.aim ? 'Al mirino' : 'Bastone'}</span></div><strong>${esc(club[0])}</strong>` : ''}
-     ${windText(w.at, P.aim || flag)}<span class="src ${w.live ? (gps.acc > 15 ? 'warn' : '') : 'warn'}">${w.live ? `GPS ±${Math.round(gps.acc)} m` : gpsErr || (gps ? 'Lontano dalla buca:' : 'Senza GPS:') + (P.pre ? ' misuro dal punto scelto' : ' misuro dal tee')}</span>`;
+     ${windText(w.at, P.aim || flag)}${gf?.s ? '<button data-do="slopes">Pendenze green</button>' : ''}<span class="src ${w.live ? (gps.acc > 15 ? 'warn' : '') : 'warn'}">${w.live ? `GPS ±${Math.round(gps.acc)} m` : gpsErr || (gps ? 'Lontano dalla buca:' : 'Senza GPS:') + (P.pre ? ' misuro dal punto scelto' : ' misuro dal tee')}</span>`;
     const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     if (P.aim) {
       ln.push(['#ffffff', [w.at, P.aim, flag]]);
@@ -281,6 +297,7 @@ function draw() {
 
 function tap(p) {
   if (!P) return;
+  if (P.green) return;
   const h = hole(), ed = P.edit;
   if (!ed) { if (h.line) { P.aim = p; P.set = true; draw(); } return; }
   if (ed.step === 'tee') { ed.tee = p; ed.step = 'green'; draw(); return; }
@@ -350,7 +367,8 @@ const DO = {
     round = { course: c.id, route: S.r, name: c.name, at: c.at, demo: !!c.demo, date: Date.now(), cur: 0, holes: hs, feats: c.feats, pins: {}, players: ps, score: ps.map(() => hs.map(blankScore)), shots: hs.map(() => []) };
     saveRound(); enter();
   },
-  resume: enter, prev: () => goHole(round.cur - 1), next: () => goHole(round.cur + 1),
+  resume: enter, hole: () => goHole(round.cur),
+  slopes: () => { const h = hole(), f = round.feats[h.g]; P.green = true; M.fit(f.r, h.line.at(-2), h.line.at(-1), 21); M.slopes(f.s); draw(); }, prev: () => goHole(round.cur - 1), next: () => goHole(round.cur + 1),
   card: cardSheet, menu: menuSheet, close, shot: shotSheet,
   score: d => { sc = { i: +d.i, pl: +d.pl }; scoreSheet(); },
   set: d => { const x = round.score[sc.pl][sc.i], v = d.f === 'f' || d.v === 'X' ? d.v : +d.v; x[d.f] = x[d.f] === v && d.f !== 'pen' ? null : v; if (Number.isFinite(x.s) && x.p >= x.s) { x.p = null; toast('I putt devono essere meno dei colpi totali.'); } saveRound(); const y = $('#sheet').scrollTop; scoreSheet(); $('#sheet').scrollTop = y; bars(); },

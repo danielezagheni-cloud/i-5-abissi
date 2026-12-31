@@ -57,7 +57,7 @@ export async function search(text) {
 }
 
 export async function load(c) {
-  if (c.n) try { return { ...await get('campi/' + c.id.replace('/', '-') + '.json'), saved: Date.now() }; } catch { /* prova dal server */ }
+  if (c.f) try { return { ...await get('campi/' + c.id.replace('/', '-') + '.json'), saved: Date.now() }; } catch { /* prova dal server */ }
   if (c.n === 0) return { id: c.id, name: c.name, at: c.at, box: c.box, saved: Date.now(), feats: [], routes: [] };
   const m = .002, b = [c.box[0] - m, c.box[1] - m, c.box[2] + m, c.box[3] + m].map(v => v.toFixed(5)).join(',');
   const [type, id] = c.id.split('/');

@@ -16,7 +16,7 @@ for (const e of rd('list')) {
   if (!c.name && !n) continue;
   c.name ||= 'Campo senza nome'; p.name = c.name; if (full) c.n = n;
   if (t['addr:city']) c.info = t['addr:city'];
-  if (n) { delete p.saved; const j = JSON.stringify(p); kb += j.length / 1024; writeFileSync(`campi/${id.replace('/', '-')}.json`, j); }
+  if (n || p.feats.some(f => f.k === 'green')) { c.f = 1; delete p.saved; const j = JSON.stringify(p); kb += j.length / 1024; writeFileSync(`campi/${id.replace('/', '-')}.json`, j); }
   list.push(c);
 }
 list.sort((a, b) => a.name.localeCompare(b.name, 'it'));
