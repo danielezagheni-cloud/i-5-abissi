@@ -27,7 +27,7 @@ export const TIRI=[
  [{b:4,d:60,v:1.5},{b:7,d:70,v:2},{b:0,d:75,v:2},{b:2,d:80,v:2},{b:16,d:90,v:2.5}],
  [{b:4,d:115,v:4},{b:9,d:100,v:4},{b:7,d:140,v:4},{b:12,d:110,l:8,v:5},{b:15,d:125,v:5}],
  [{b:2,d:158,v:7},{b:11,d:165,v:7},{b:15,d:158,v:8},{b:8,d:150,v:8},{b:17,d:170,v:8}],
- [{b:1,d:185,v:12},{b:10,d:192,l:16,v:12},{b:14,d:180,l:-16,v:13},{b:17,d:195,v:13},{b:12,d:200,v:14}]];
+ [{b:1,d:185,v:12},{b:10,d:192,v:12},{b:14,d:180,v:13},{b:17,d:195,v:13},{b:12,d:200,v:14}]];
 export function posto(c,p){const A=c.asta,L=c.h.line;let q=[L[0][0],L[0][1]],pr=[A.x,A.y];
  // si risale la linea della buca finché la bandiera è alla distanza voluta
  fuori:for(let i=L.length-1;i>0;i--)for(let k=0;k<=60;k++){const x=L[i][0]+(L[i-1][0]-L[i][0])*k/60,y=L[i][1]+(L[i-1][1]-L[i][1])*k/60;if(Math.hypot(x-A.x,y-A.y)>=p.d){q=[x,y];break fuori}}
