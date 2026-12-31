@@ -122,3 +122,7 @@ export const simbolo=k=>{const b=BONUS[k];return`<svg viewBox="0 0 24 24" aria-h
 // tempo e ora: p = probabilità quando è a caso, pot/hf/rb/mu = distanza, scorrimento e altezza del rimbalzo, attrito
 export const METEO={sole:{n:'Sole',p:55,pot:1,hf:1,rb:1,mu:1},pioggia:{n:'Pioggia',p:28,pot:.95,hf:.72,rb:.65,mu:1.3,d:'Piove: colpi più corti e la palla rotola poco'},neve:{n:'Neve',p:17,pot:.92,hf:.6,rb:.5,mu:1.6,d:'Nevica: colpi più corti, green lento, palla arancione'}};
 export const ORE={giorno:{n:'Mezzogiorno',p:46},alba:{n:'Alba',p:27},tramonto:{n:'Tramonto',p:27}};
+
+// danè: moneta di gioco. Si guadagna solo giocando le sfide e si spende in carte
+export const DANE={inizio:100,vinta:100,persa:40,amici:30,campo:[1,1.5,2],colpo:{1:0,0:5,[-1]:25,[-2]:60,[-3]:120},asso:150,carta:{c:50,r:110,e:260,l:600}};
+export const PACCHI=[{n:'Bustina',d:'1 carta a caso',q:1,p:60},{n:'Pacchetto',d:'3 carte a caso',q:3,p:150},{n:'Pacchetto d’oro',d:'3 carte, almeno una epica o leggendaria',q:3,p:400,oro:1}];
