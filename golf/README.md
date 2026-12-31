@@ -1,11 +1,12 @@
 # Buca Pop Lombardia
 Golf arcade da giocare con il dito, con figure in vinile. Pagina: `golf/index.html`, usa `lib/three.module.min.js` del repo.
-Campo attuale: Golf Brianza, 18 buche mappate. Per ora la partita usa solo le buche in `PARTITA` (gioco.js): 1, 2 e 3.
+Campo attuale: Golf Brianza, 18 buche mappate. La partita dura 3, 6, 9, 12 o 18 buche a scelta (`GIRI` in gioco.js), sempre dalla 1.
 Si gioca un colpo a testa: l'avversario tira davvero (`colpoRivale` in fisica.js, bravura in `err` di dati.js).
 
 - `geo.js`: forme, rilievo e dati delle buche (generato da `strumenti/esporta_campi.py`)
 - `fisica.js`: terreno, volo, rotolamento, linea ideale del putt, consigli del caddie
 - `scena.js`: grafica 3D e figure. `gioco.js`: partita, gesto, carte, menu. `dati.js`: oggetti, bonus, avversari
+- `palle.js`: superfici e scie delle palle dalle rare in su (`pelle` e `tr` in dati.js)
 - `mazze3d.js`: teste, shaft, grip e putter (blade, mezzaluna, martello, due palle, zanna, spider, astronave) e le fantasie
 - `dettagli.js`: arredo del campo e sacca (canne, cespugli, cartelli, cart, papere)
 - `strumenti/prova.mjs`: gioca le 18 buche seguendo i suggerimenti (`node golf/strumenti/prova.mjs`)

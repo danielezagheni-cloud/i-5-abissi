@@ -2,6 +2,7 @@
 import*as T from'three';
 import{rng}from'./fisica.js';
 import{arreda,sacca}from'./dettagli.js';
+import{pellePremium,stendi,strati}from'./palle.js';
 import{superdado,testaMazza,astaMazza,motivo,stoffa}from'./mazze3d.js';
 const C=h=>new T.Color(h),V=(x,y,z)=>new T.Vector3(x,z,-y); // golf (x,y,quota) -> three
 const cl=(v,a,b)=>v<a?a:v>b?b:v;
@@ -32,7 +33,7 @@ export class Scena{
   this.palla=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshStandardMaterial({color:'#fff',roughness:.3,envMapIntensity:.7,map:pelleBalla()}));this.s.add(this.palla);this.palla2=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshStandardMaterial({color:'#fff',roughness:.3,envMapIntensity:.7,map:pelleBalla()}));this.s.add(this.palla2);
   this.ombra=new T.Mesh(new T.CircleGeometry(1,20).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#123018',transparent:true,opacity:.35,depthWrite:false}));this.s.add(this.ombra);this.piolo=new T.Mesh(new T.CylinderGeometry(.022,.007,.075,10).translate(0,.0375,0),lam('#ffd21f'));this.piolo.visible=false;this.s.add(this.piolo);
   const dot=(n,c,o=1)=>{const m=new T.InstancedMesh(new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,fog:false}),n);m.count=0;m.frustumCulled=false;this.s.add(m);return m};
-  this.punti=dot(90,'#ffffff',.92);this.guida=dot(90,'#ffd21f');this.scia=dot(60,'#ffffff',.6);this.storia=[];
+  this.punti=dot(90,'#ffffff',.92);this.guida=dot(90,'#ffd21f');[this.scia,this.scia2]=strati();this.s.add(this.scia,this.scia2);this.storia=[];this.passo=0;this.liscia=this.palla.material;
   this.sz=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial({color:'#fff',flatShading:true}),130);this.sz.count=0;this.sz.frustumCulled=false;this.s.add(this.sz);this.gr=[];this.mx=this.mv=0;this.apri=0;
   this.anello=new T.Mesh(new T.RingGeometry(.72,1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ff2e74',transparent:true,opacity:.95,depthTest:false,fog:false}));this.anello.visible=false;this.anello.renderOrder=5;this.s.add(this.anello);
   this.segno=new T.Mesh(new T.ConeGeometry(.55,1.1,4).rotateX(Math.PI).translate(0,1,0),new T.MeshBasicMaterial({color:'#ff2e74',depthTest:false,fog:false}));this.segno.renderOrder=6;this.segno.visible=false;this.s.add(this.segno);
@@ -163,7 +164,10 @@ diffuseColor.rgb=k*1.3*(.66+.62*vL)*(.86+.28*hh.y)*mix(vec3(1),vec3(1.08,1.02,.8
   const s=new T.Shape([[-.09,-.1],[0,-.05],[.09,-.1],[0,.13]].map(q=>new T.Vector2(...q)));const m=this.fr=new T.InstancedMesh(new T.ShapeGeometry(s).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.85,fog:false}),Math.max(1,p.length));m.count=p.length;m.userData=p;m.visible=false;m.frustumCulled=false;
   p.forEach((q,i)=>m.setColorAt(i,C(q[4]<.012?'#ffffff':q[4]<.026?'#19b5e6':'#ff2e74')));g.add(m)}
  linea(m,pts,r,alto=.05){const D=new T.Object3D;m.count=Math.min(90,pts.length);for(let i=0;i<m.count;i++){const p=pts[i],z=p[2]??this.c.alt(p[0],p[1])+alto;D.position.copy(V(p[0],p[1],z));const d=D.position.distanceTo(this.cam.position);D.scale.setScalar(Math.max(r,d*.0021));D.updateMatrix();m.setMatrixAt(i,D.matrix)}m.instanceMatrix.needsUpdate=true}
- colora(b){const m=this.palla.material,t=b.mot?motivo(b.mot,b.col,b.col2,6,3):pelleBalla();if(m.map!==t)m.map=t;const q=this.visibile(b.col);m.color.set(b.mot?'#fff':q);this.colP=q;this.accendi(m,b.mot?'#8a8a8a':q,b.luce);this.al?.material.color.set(q);this.scia.material.color.set(b.scia||q)}
+ colora(b){const q=this.visibile(b.col),neve=q!==b.col;this.colP=q;this.al?.material.color.set(q);this.tipoScia=b.tr;
+  if(b.pelle){const m=this.palla.material=pellePremium(b);m.color.set(neve?q:'#fff');this.accendi(m,'#ffffff',b.luce)}
+  else{const m=this.palla.material=this.liscia,t=b.mot?motivo(b.mot,b.col,b.col2,6,3):pelleBalla();if(m.map!==t)m.map=t;m.color.set(b.mot?'#fff':q);this.accendi(m,b.mot?'#8a8a8a':q,b.luce)}}
+ spegni(){this.scia.count=this.scia2.count=0}
  // sulla neve una palla chiara non si vede: diventa arancione
  visibile(c){const k=C(c);return this.met==='neve'&&Math.min(k.r,k.g,k.b)>.35?'#ff6a1f':c}
  // ultimo istante del putt: la palla scende nella buca
@@ -184,8 +188,8 @@ diffuseColor.rgb=k*1.3*(.66+.62*vL)*(.86+.28*hh.y)*mix(vec3(1),vec3(1.08,1.02,.8
   this.fk.visible=u!=null;if(u==null)return;const e=cl(u/.22,0,1),l=u<.22?0:Math.sin((u-.22)*22)*.38*(1-u),z=this.c.alt(q.x,q.y);this.fk.position.copy(V(q.x-.07,q.y,z+.3*(1-e*e)-.03+cl((u-.85)/.15,0,1)*.5));this.fk.rotation.set(0,.5,-.45+l);for(const g of this.pg.children)if(g.userData.q===q)g.scale.setScalar(Math.max(.001,1-cl((u-.3)/.5,0,1)))}
  mettiPalla(x,y,z,volo){this.palla.visible=true;const p=V(x,y,z),h=this.c.alt(x,y);this.pq={p,om:1,max:volo===undefined?.075:.45};this.ombra.position.copy(V(x+(z-h)*.15,y,h+.03));const r=this.misura();
   // la palla gira su se stessa di quanto avanza, attorno all'asse perpendicolare al moto
-  if(volo){const q=this.prec;if(q){const dx=p.x-q.x,dz=p.z-q.z,l=Math.hypot(dx,dz);if(l>1e-5&&l<3)this.palla.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(dz/l,0,-dx/l),Math.min(l/r,.9)))}this.prec=p;const u=this.storia[0];if(!u||Math.hypot(u[0]-x,u[1]-y)>(z-h>.2?.0:.16))this.storia.unshift([x,y,z+r]);this.storia.length=Math.min(60,this.storia.length)}else{this.storia=[];this.prec=null}
-  const D=new T.Object3D,m=this.scia;m.count=this.storia.length;this.storia.forEach((q,i)=>{D.position.copy(V(...q));D.scale.setScalar(Math.max(.03,D.position.distanceTo(this.cam.position)*.0042)*(1-i/60)*(this.rotola?.38:1));D.updateMatrix();m.setMatrixAt(i,D.matrix)});m.instanceMatrix.needsUpdate=true}
+  if(volo){const q=this.prec;if(q){const dx=p.x-q.x,dz=p.z-q.z,l=Math.hypot(dx,dz);if(l>1e-5&&l<3)this.palla.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(dz/l,0,-dx/l),Math.min(l/r,.9)))}this.prec=p;const u=this.storia[0];if(!u||Math.hypot(u.x-x,u.z+y)>(z-h>.2?.0:.16)){const o=V(x,y,z+r);o.k=this.passo++;this.storia.unshift(o)};this.storia.length=Math.min(60,this.storia.length)}else{this.storia=[];this.prec=null}
+  stendi(this.scia,this.scia2,this.tipoScia,this.colP,this.storia,(p,u)=>Math.max(.03,p.distanceTo(this.cam.position)*.0042)*(1-u)*(this.rotola?.38:1),this.cam,performance.now()/1000)}
  // da lontano la palla si ingrandisce per restare visibile; vicino a una figura no, altrimenti sembra gigante
  raggio(p,max){return cl(p.distanceTo(this.eye)*.0052,.05,this.up.y<.5?9:max)}
  misura(){const q=this.pq,r=this.raggio(q.p,q.max);this.palla.position.copy(q.p);this.palla.position.y+=r*1.04;this.palla.scale.setScalar(r);this.ombra.scale.setScalar(q.om?r*1.25:.001);return r}
@@ -215,7 +219,7 @@ this.eye.lerp(E,k);this.look.lerp(L,k);this.up.lerp(up?V(...up).normalize():new 
  // teste di mazza viste da vicino, per il selettore e la sacca
  // foto degli oggetti per la raccolta: grip, shaft, palle, sacche e mazza montata
  fotoOgg(o,K,n=240){const s=this.studio(),c=new T.OrthographicCamera(-1,1,1,-1,.1,20);let w=.3;c.position.set(.6,.9,4);
-  if(o.t==='palla'){const m=new T.Mesh(new T.SphereGeometry(.2,40,28),new T.MeshStandardMaterial({color:o.mot?'#fff':o.col,map:o.mot?motivo(o.mot,o.col,o.col2,6,3):pelleBalla(),roughness:.25,envMapIntensity:.9}));m.rotation.set(.3,.5,.15);s.add(m);w=.27}
+  if(o.t==='palla'){const m=new T.Mesh(new T.SphereGeometry(.2,40,28),new T.MeshStandardMaterial({color:o.mot?'#fff':o.col,map:o.mot?motivo(o.mot,o.col,o.col2,6,3):pelleBalla(),roughness:.25,envMapIntensity:.9}));m.rotation.set(.3,.5,.15);s.add(m);w=.27;if(o.pelle){m.material=pellePremium(o);if(o.luce){m.material.emissive.set('#fff');m.material.emissiveIntensity=.55}m.scale.setScalar(.8);m.position.set(.07,.06,.3);w=.29;c.position.set(0,0,4);c.updateMatrixWorld();const[a,b]=strati(),P=[];for(let i=0;i<30;i++){const u=i/30;P.push(Object.assign(new T.Vector3(.03-u*.36,.02-u*.1-u*u*.24,0),{k:i}))}s.add(a,b);stendi(a,b,o.tr,o.col,P,(p,u)=>.027*(1-u*.9),c,.4,new T.Vector3(.45,-.9,0))}}
   else if(o.t==='sacca'){const g=sacca(o);g.position.y=-.55;g.rotation.y=-.5;s.add(g);w=.8}
   else{const i=o.t==='grip'?0:4,k={...K,[o.t]:o},a=astaMazza(i,k,o.t==='kit'?1:.9);if(o.t==='kit'){[[0,.17,-.5],[4,.0,-.78],[8,-.19,-.5]].forEach(([i,y,x])=>{const a=astaMazza(i,K,1),t=testaMazza(i,K),p=new T.Group;t.position.set(0,-1,0);a.position.z=t.userData.asse;p.add(a,t);p.rotation.set(0,0,Math.PI/2);p.rotation.order='ZYX';p.rotation.y=-.9;p.position.set(x,y,0);s.add(p)});w=.66;c.position.set(0,1.2,4)}
    else{a.position.y=o.t==='grip'?.31:.62;a.rotation.z=0;const p=new T.Group;p.add(a);p.rotation.z=-.75;s.add(p);w=o.t==='grip'?.13:.12;p.scale.set(1.5,1,1.5)}}
