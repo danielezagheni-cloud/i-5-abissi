@@ -91,7 +91,7 @@ export const CANE=[
 ];
 export const caneSt=l=>Math.min(5,Math.floor(l/10));
 export const fixSave=S=>{ // completa i salvataggi delle versioni precedenti
-  while(S.skill.length<6)S.skill.push(1);S.slots??=[0,1,2,3];S.perg??=0;for(const i of[...S.bag,...Object.values(S.eq)])if(i?.name.startsWith('Arco'))i.name='Balestra'+i.name.slice(4);return S};
+  while(S.skill.length<6)S.skill.push(1);S.slots??=[0,1,2,3];for(const i of[...S.bag,...Object.values(S.eq)])if(i?.q===4&&!i.mis)i.sk??=skBonus(S.cls);S.perg??=0;for(const i of[...S.bag,...Object.values(S.eq)])if(i?.name.startsWith('Arco'))i.name='Balestra'+i.name.slice(4);return S};
 // aspetto di un oggetto indossato: qualità, fascia di livello, forma
 export const lookOf=eq=>{const o={};for(const k in eq){const i=eq[k];if(i&&!i.mis)o[k]={...(i.set?{s:i.set}:{}),q:i.q,t:Math.min(4,Math.floor((i.ilvl-1)/10)),b:i.b??(BASES[k]?Math.max(0,BASES[k].findIndex(n=>i.name.startsWith(n))):i.id%3)}}const n=setCount(eq);for(const s in n)if(n[s]===7)o.full=s;return o};
 function pc(v){return Math.round(v*100)+'%'}
@@ -160,7 +160,7 @@ export const EPICO=.01;
 
 export const SLOTS={arma:'Arma',elmo:'Elmo',armatura:'Armatura',guanti:'Guanti',stivali:'Stivali',anello:'Anello',amuleto:'Amuleto'};
 export const RAR=[{n:'Comune',c:'#cfc8ba'},{n:'Magico',c:'#7fa2ff'},{n:'Raro',c:'#f2d454'},{n:'Leggendario',c:'#ff8a2b'},{n:'Epico',c:'#d873ff'}];
-const AFF={
+export const AFF={
   forza:{n:'Forza',f:i=>rnd(2,4)+i*1.3},destrezza:{n:'Destrezza',f:i=>rnd(2,4)+i*1.3},
   intelletto:{n:'Intelletto',f:i=>rnd(2,4)+i*1.3},vitalita:{n:'Vitalità',f:i=>rnd(2,4)+i*1.3},
   danno:{n:'Danni',p:1,f:i=>rnd(5,12)+Math.min(i,20)*.5},crit:{n:'Probabilità critica',p:1,f:i=>rnd(2,5)+Math.min(i,20)*.15},
@@ -206,7 +206,9 @@ export function makeEpic(ilvl,cls,set,slot){const T=SETS[set],C=CLASSES[cls],it=
   if(slot==='arma'){const m=8*Math.pow(1.15,ilvl-1)*1.42*rnd(.98,1.08);it.min=Math.max(1,Math.round(m*.8));it.max=Math.round(m*1.25)}
   if(w)it.arm=Math.round((3+ilvl*2.2)*(slot==='armatura'?2:1)*1.5*rnd(.97,1.07));
   const add=k=>it.aff[k]=(it.aff[k]||0)+Math.max(1,Math.round(AFF[k].f(ilvl)*1.4));add(C.main);add('vitalita');for(const k of{arma:['danno','critd'],guanti:['vel','danno'],anello:['danno','critd'],amuleto:['critd','vel'],elmo:['crit',T.aff[0]],armatura:['vitalita',T.aff[1]],stivali:['passo',T.aff[0]]}[slot])add(k);
-  it.name=slot==='arma'?T.arma:{elmo:'Elmo',armatura:'Corazza',guanti:'Guanti',stivali:'Stivali',anello:'Anello',amuleto:'Amuleto'}[slot]+' '+T.of;it.val=Math.round((4+ilvl*3)*34);return it}
+  it.name=slot==='arma'?T.arma:{elmo:'Elmo',armatura:'Corazza',guanti:'Guanti',stivali:'Stivali',anello:'Anello',amuleto:'Amuleto'}[slot]+' '+T.of;it.val=Math.round((4+ilvl*3)*34);it.sk=skBonus(cls);return it}
+// ogni epico potenzia una mossa a caso dell'eroe: da 1 a 3 gradi. Più epici sulla stessa mossa si sommano fino a SKMAX
+export const SKMAX=3,skBonus=cls=>[pick(CLASSES[cls].skills),ri(1,3)];
 // forgia di Orsolo: oggetti richiesti da ognuna delle due ricette
 export const FORGIA=5;
 // oggetto misterioso: il contenuto si decide quando Orsolo lo identifica

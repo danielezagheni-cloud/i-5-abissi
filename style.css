@@ -89,3 +89,4 @@ svg{display:block;width:100%;height:100%}
 .fsl svg{display:block;margin:0 auto 2px}
 .fsl .miss{color:var(--c);opacity:.5;border-style:dashed}
 .fsl .sl{text-align:center}
+.vs{display:grid;grid-template-columns:1fr auto auto;gap:2px 14px;margin:8px 0;font-size:16px;align-items:baseline}.vs b,.vs i{font-style:normal;text-align:right;font-weight:600;white-space:nowrap}.vs i{color:var(--dim);font-weight:400}.vs>:nth-child(-n+3){color:var(--dim);font-weight:400;font-size:15px;border-bottom:1px solid #35291f;padding-bottom:3px}.vs .good{color:#74d95c}.vs .bad{color:#ee6a58}.card .off{opacity:.65}

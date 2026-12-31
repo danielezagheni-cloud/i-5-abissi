@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Bassotto} from './cane.js';
 import {Gino} from './gino.js';
-import {rnd,ri,pick,clamp,CLASSES,SKILLS,ENEMIES,ELITE,xpNeed,hpScale,dmgScale,orda,bossK,mischia,EPICO,GINO,PROVA,makeItem,RAR,POWERS,SLOTS,score,biomeOf,fixSave,lookOf,ORB,ORO,CANE,caneSt,makeEpic,makeMis,reveal,rc,LAST,FLOORS,local} from './data.js';
+import {rnd,ri,pick,clamp,CLASSES,SKILLS,ENEMIES,ELITE,xpNeed,hpScale,dmgScale,orda,bossK,mischia,EPICO,SKMAX,GINO,PROVA,makeItem,RAR,POWERS,SLOTS,score,biomeOf,fixSave,lookOf,ORB,ORO,CANE,caneSt,makeEpic,makeMis,reveal,rc,LAST,FLOORS,local} from './data.js';
 import {Rig,Wolf,MAT,prop,B} from './models.js';
 import {N,generate,bfs,buildMesh} from './dungeon.js';
 import * as F from './fx.js';
@@ -42,7 +42,7 @@ function derive(S){
   for(const it of Object.values(S.eq)){if(!it)continue;if(it.min){min=it.min;max=it.max}arm+=it.arm||0;if(it.pow)pow.add(it.pow);for(const k in it.aff)if(k in a)a[k]+=it.aff[k];else t[k]+=it.aff[k]}
   let mh=1,ma=1,md=1,set=null;const sc=setCount(S.eq);for(const k in sc){if(sc[k]>=2){mh*=SB.hp2;ma*=SB.arm2}if(sc[k]>=4)pow.add(SETS[k].pow);if(sc[k]===7){set=k;for(const p in POWERS)pow.add(p);mh*=SB.hp7;ma*=SB.arm7;md*=SB.dm7}}
   const D={attr:a,min,max,pow,set,armor:(arm+a.forza*.4)*ma,hp:Math.round((50+a.vitalita*6+S.lvl*12)*mh),dm:(1+(C.main2?(a[C.main]+a[C.main2])*.9:a[C.main])*.015)*(1+t.danno/100)*C.mult*md,crit:Math.min(.7,.05+t.crit/100+a.destrezza*.0005),critd:.5+t.critd/100,
-    aspd:C.aspd*(1+Math.min(60,t.vel)/100),furto:t.furto,rigen:t.rigen+1+S.lvl*.15,speed:C.speed*(1+Math.min(35,t.passo)/100),oro:t.oro,cdr:pow.has('fretta')?.75:1};
+    aspd:C.aspd*(1+Math.min(60,t.vel)/100),furto:t.furto,rigen:t.rigen+1+S.lvl*.15,speed:C.speed*(1+Math.min(35,t.passo)/100),oro:t.oro,cdr:pow.has('fretta')?.75:1,sk:{}};for(const it of Object.values(S.eq))if(it?.sk)D.sk[it.sk[0]]=Math.min(SKMAX,(D.sk[it.sk[0]]||0)+it.sk[1]);
   D.dps=(min+max)/2*D.dm*D.aspd*(1+D.crit*D.critd);return D}
 G.derive=derive;// profondità effettiva: dopo aver finito il viaggio si ricomincia più in alto
 G.depth=()=>G.S.floor+LAST*(G.S.giro||0);
@@ -234,7 +234,7 @@ function basic(m){const h=G.hero,c=G.S.cls,y=h.yaw;h.res=Math.min(100,h.res+(c==
   if(c==='ladro'){sfx('pugnali');h.alt=!h.alt;F.slash(h.x,h.z,y+(h.alt?.35:-.35),2,1.5,wcol(G.S.eq.arma),.7);for(const e of[...G.en])if(e.hp>0&&dist(h,e)<2+e.r&&Math.abs(wrap(ang(h,e)-y))<1.1)strike(e,m,{kb:.35});smash(h.x,h.z,1.9,y,1.2)}
   if(c==='maga'){sfx('fire');shoot('fuoco',h.x+Math.sin(y)*.6,h.z+Math.cos(y)*.6,y,13,{m1:m,boom:1.15,leech:.7})}
   if(c==='cacciatrice'){sfx('bow');shoot('freccia',h.x+Math.sin(y)*.5,h.z+Math.cos(y)*.5,y,19,{m1:m,life:.8})}}
-function useSkill(slot){const h=G.hero,S=G.S,i=S.slots[slot],k=CLASSES[S.cls].skills[i],s=SKILLS[k],r=S.skill[i];if(G.paused||G.dead||h.mode||h.cd[i]>0)return;
+function useSkill(slot){const h=G.hero,S=G.S,i=S.slots[slot],k=CLASSES[S.cls].skills[i],s=SKILLS[k],r=S.skill[i]+(G.D.sk[k]||0);if(G.paused||G.dead||h.mode||h.cd[i]>0)return;
   if(S.lvl<s.lvl){UI.toast(`${s.name}: serve il livello ${s.lvl}`);return}if(h.res<s.cost){UI.toast(`${CLASSES[S.cls].res} insufficiente`);return}
   h.res-=s.cost;h.cd[i]=s.cd*G.D.cdr;h.atk=-1;const mv=Math.hypot(inp.x,inp.z)>.3,t=target(9),y=mv?Math.atan2(inp.x,inp.z):t?ang(h,t):h.yaw;
   const go=(d)=>{let q=0;while(q<d&&free(h.x+Math.sin(y)*(q+.3),h.z+Math.cos(y)*(q+.3),h.r))q+=.3;return q};
