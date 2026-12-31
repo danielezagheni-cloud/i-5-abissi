@@ -24,7 +24,7 @@ Grafica: ombre vere per figure, mazze e bandiera; quelle degli alberi sono diseg
 
 Peso dei colpi: `impatto`, `evento`, `segue` in gioco.js; particelle, contraccolpo e passaggi di camera (`schizzi`, `botta`, `passa`) in scena.js. Con "riduci movimento" attivo sono spenti.
 
-Personaggio: `SEZ`, `STILE`, `LIVELLI` e `DOTI` in dati.js; `lookIo`, `cresci`, `lezione`, `atelier` in gioco.js. Le quattro qualità crescono nelle sfide con il proprio personaggio, al livello 5 danno un'abilità.
+Personaggio: `SEZ`, `STILE`, `LIVELLI` e `DOTI` in dati.js; `lookIo`, `cresci`, `lezione`, `atelier` in gioco.js. Le quattro qualità crescono nelle sfide con il proprio personaggio, al livello 5 danno un'abilità. `GRADI` dà il nome ai livelli; le chiavi `voce:valore` in `LIVELLI` bloccano una sola voce, `colori:libero` il selettore libero (livello 15).
 
 Green: `c.segni` (pitchmark, in fisica.js), `pitch`, `forca`, `altra` in scena.js. Meteo e ora: `METEO` e `ORE` in dati.js danno probabilità e fisica, `tempo(met,ora)` in scena.js cambia luce, cielo e terreno. L'evento Notte si sblocca ogni 3 vittorie e dà le palle con `luce:1`.
 

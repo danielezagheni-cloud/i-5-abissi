@@ -224,7 +224,7 @@ this.eye.lerp(E,k);this.look.lerp(L,k);this.up.lerp(up?V(...up).normalize():new 
  foto(s,c,n){
   const rt=new T.WebGLRenderTarget(n,n,{samples:4,colorSpace:T.SRGBColorSpace});this.r.setRenderTarget(rt);this.r.setClearColor(0,0);this.r.clear();this.r.render(s,c);const b=new Uint8Array(n*n*4);this.r.readRenderTargetPixels(rt,0,0,n,n,b);this.r.setRenderTarget(null);rt.dispose();s.traverse(o=>o.geometry?.dispose());
   const v=document.createElement('canvas');v.width=v.height=n;const x=v.getContext('2d'),im=x.createImageData(n,n);for(let j=0;j<n;j++)im.data.set(b.subarray((n-1-j)*n*4,(n-j)*n*4),j*n*4);x.putImageData(im,0,0);return v.toDataURL()}
- posa(b,ang,vis,asseLato,f=this.golf,manc=this.manc){asseLato??=f.lato;const g=f.g,sin=manc&&asseLato;g.visible=vis;if(!vis)return;if(sin)asseLato=-asseLato;g.scale.z=sin?-1:1;const sx=-Math.cos(ang),sy=Math.sin(ang),x=b.x+sx*asseLato,y=b.y+sy*asseLato;g.position.copy(V(x,y,this.c.alt(x,y)));f.piedi.value=g.position.y;g.rotation.y=-ang+(sin?Math.PI:0);if(f.num)f.num.scale.x=sin?-1:1;this.fuoco.copy(g.position);this.semina(b.x,b.y)}
+ posa(b,ang,vis,asseLato,f=this.golf,manc=this.manc){asseLato??=f.lato;const g=f.g,sin=manc&&asseLato;g.visible=vis;if(!vis)return;if(sin)asseLato=-asseLato;g.scale.z=sin?-1:1;const sx=-Math.cos(ang),sy=Math.sin(ang),x=b.x+sx*asseLato,y=b.y+sy*asseLato;g.position.copy(V(x,y,this.c.alt(x,y)));f.piedi.value=g.position.y;g.rotation.y=-ang+(sin?Math.PI:0);if(f.num)f.num.scale.x=sin?-1:1;if(f.lettera)f.lettera.scale.x=sin?-1:1;this.fuoco.copy(g.position);this.semina(b.x,b.y)}
  // 0 automatica, 1 alta, 2 leggera. In automatico cala solo se va davvero a scatti: i 30 fotogrammi del risparmio energetico vanno bene
  grafica(m){this.modo=m;this.livello(m===2?2:0)}
  livello(l){this.liv=l;this.nf=0;this.lento=0;const n=l?1024:2048,S=this.sole.shadow;if(S.mapSize.x!==n){S.mapSize.set(n,n);S.map?.dispose();S.map=null}this.r.setPixelRatio(Math.min(devicePixelRatio||1,[this.modo===1?3:2.25,1.75,1.4][l]));this.dim();if(this.guscio){this.guscio.count=l?5:9;this.uS.value=this.guscio.count}if(l>1&&this.erba)this.erba.count=this.fiori.count=0;else this.er=null}
@@ -248,11 +248,17 @@ this.eye.lerp(E,k);this.look.lerp(L,k);this.up.lerp(up?V(...up).normalize():new 
 // Guarda +x e gioca verso -z (la direzione di tiro).
 const vin=c=>new T.MeshStandardMaterial({color:c,roughness:.36,envMapIntensity:.95});
 const dado=superdado;
+// stemma sul davanti del copricapo: un raggio cerca la superficie, così segue ogni forma
+const lett={},stemma=(testa,L,y)=>{const p=testa.position.clone(),r=testa.rotation.clone(),pa=testa.parent;pa.remove(testa);testa.position.set(0,0,0);testa.rotation.set(0,0,0);testa.updateMatrixWorld(true);const h=new T.Raycaster(new T.Vector3(2,y,0),new T.Vector3(-1,0,0)).intersectObject(testa,true)[0];testa.position.copy(p);testa.rotation.copy(r);pa.add(testa);if(!h)return;
+ const o=new T.Group,k=L.logo==='iniziale'?.088:.078,m=marchino(L.logo==='iniziale'?'moneta':L.logo,L.lcol);m.scale.set(k,k*.5,k);m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,0,-1),new T.Vector3(1,0,0),new T.Vector3(0,-1,0)));o.add(m);o.position.copy(h.point);o.rotation.z=cl(Math.atan2(h.face.normal.y,h.face.normal.x),0,.5);testa.add(o);let q=null;
+ if(L.logo==='iniziale'){const t=lett[L.sigla+L.lcol]??=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),K=C(L.lcol);g.fillStyle=L.lcol;g.fillRect(0,0,128,128);g.fillStyle=K.r*.3+K.g*.59+K.b*.11>.35?'#2b1150':'#ffffff';g.font='96px "Lilita One",Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(L.sigla,64,69);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();q=new T.Mesh(new T.CircleGeometry(.8,28).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:t,roughness:.4,side:T.DoubleSide}));q.position.y=.27;m.add(q)}
+ return q};
 // segna pallina: raggio 1, spessore piccolo, da scalare
 const marchino=(tipo,col)=>{const g=new T.Group,m=vin(col),b=vin(col==='#ffffff'?'#ff2e74':'#ffffff'),A=(q,k,x=0,y=0,z=0)=>{const o=new T.Mesh(q,k);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o},est=(s,h,k)=>A(new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelSize:.06,bevelThickness:.05,bevelSegments:2}).rotateX(-Math.PI/2),k);
  if(tipo==='fiore'){for(let i=0;i<6;i++){const a=i*1.047,p=A(new T.SphereGeometry(.42,14,10),m,Math.cos(a)*.62,.14,Math.sin(a)*.62);p.scale.y=.32}A(new T.SphereGeometry(.38,14,10),b,0,.2).scale.y=.5}
  else if(tipo==='stella'){const s=new T.Shape;for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.5:1.1;s[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}s.closePath();est(s,.18,m);A(new T.CylinderGeometry(.28,.28,.08,20),b,0,.26)}
  else if(tipo==='cuore'){const s=new T.Shape;s.moveTo(0,-1);s.bezierCurveTo(-1.5,.1,-1,1.1,-.45,.95);s.bezierCurveTo(-.15,.9,0,.65,0,.5);s.bezierCurveTo(0,.65,.15,.9,.45,.95);s.bezierCurveTo(1,1.1,1.5,.1,0,-1);est(s,.22,m)}
+ else if(tipo==='bandiera'){A(new T.BoxGeometry(.16,.2,2.1),b,-.5,.12);const s=new T.Shape;s.moveTo(-.42,1);s.lineTo(1,.45);s.lineTo(-.42,-.1);est(s,.2,m)}
  else if(tipo==='papera'){A(new T.SphereGeometry(.8,20,14),m,0,.45).scale.set(1.1,.7,.85);A(new T.SphereGeometry(.5,18,14),m,.5,1.2);A(new T.ConeGeometry(.2,.4,10).rotateZ(-Math.PI/2),vin('#ff7a2e'),1.08,1.15);for(const z of[-1,1])A(new T.SphereGeometry(.08,8,8),vin('#17121f'),.88,1.32,z*.24)}
  else{A(new T.CylinderGeometry(1,1,.16,32),m,0,.08);A(new T.TorusGeometry(.86,.07,8,32).rotateX(Math.PI/2),b,0,.17);A(new T.CylinderGeometry(.42,.42,.05,24),b,0,.18)}
  return g};
@@ -304,13 +310,14 @@ export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan().cl
  if(L.coda){S(.06,L.cap||L.riga,-A-.06,.1,0,1,1,1,testa);const c=M(dado(.11,.24,.13,2.6),L.capelli,-A-.16,-.1,0,testa);c.rotation.z=-.35}
  if(L.chignon){S(.13,L.capelli,-A-.04,.3,0,1,1,1,testa);S(.05,L.riga,-A+.02,.24,0,1,1.2,2.2,testa)}
  if(L.trecce)for(const z of[-1,1]){for(let i=0;i<4;i++)S(.085-i*.008,L.capelli,-.06+i*.012,-.2-i*.105,z*(D+.035-i*.02),1,.86,1,testa);S(.045,L.riga,-.012,-.6,z*(D-.03),1,.8,1,testa)}
- const cs=.075,cm=k=>parte(L.cap,k);
- if(L.lana){M(dado(A+cs+.015,B+cs+.02,D+cs+.015,2.9),cm('p.y>.16'),0,.01,0,testa);M(dado(A+cs+.04,B+.03,D+cs+.04,3.2),parte(L.vis,'p.y>.1&&p.y<.23'),0,0,0,testa);S(.115,L.vis,0,B+cs+.09,0,1,.95,1,testa);const q=rng(4);for(let i=0;i<16;i++){const a=q()*6.28,h=q()*2-1,k=Math.sqrt(1-h*h);S(.04,L.vis,Math.cos(a)*k*.1,B+cs+.09+h*.09,Math.sin(a)*k*.1,1,1,1,testa)}}
- else if(L.pesca){M(dado(A+cs,B+cs,D+cs,3),cm('p.y>.14'),0,.01,0,testa);const f=M(new T.CylinderGeometry(D+.07,D+.24,.12,40,1,true),(()=>{const m=vin(L.cap);m.side=T.DoubleSide;return m})(),0,.15,0,testa);f.scale.x=.84}
- else if(L.coppola){const c=M(dado(A+.12,.15,D+.09,2.8),L.cap,.03,B-.02,0,testa);c.rotation.z=-.07;S(.035,L.cap,.03,B+.14,0,1,.6,1,testa)}
+ let F0=null;const cs=.075,cm=k=>{const m=parte(L.capm?'#ffffff':L.cap,k);if(L.capm)m.map=L.capm;return m},ct=(lato)=>{const m=vin(L.capm?'#ffffff':L.cap);if(L.capm)m.map=L.capm;if(lato)m.side=T.DoubleSide;return m},bot=L.cap2||L.vis;
+ if(L.lana){M(dado(A+cs+.015,B+cs+.02,D+cs+.015,2.9),cm('p.y>.16'),0,.01,0,testa);M(dado(A+cs+.04,B+.03,D+cs+.04,3.2),parte(L.vis,'p.y>.1&&p.y<.23'),0,0,0,testa);S(.115,bot,0,B+cs+.09,0,1,.95,1,testa);const q=rng(4);for(let i=0;i<16;i++){const a=q()*6.28,h=q()*2-1,k=Math.sqrt(1-h*h);S(.04,bot,Math.cos(a)*k*.1,B+cs+.09+h*.09,Math.sin(a)*k*.1,1,1,1,testa)}}
+ else if(L.pesca){M(dado(A+cs,B+cs,D+cs,3),cm('p.y>.14'),0,.01,0,testa);const f=M(new T.CylinderGeometry(D+.07,D+.24,.12,40,1,true),ct(1),0,.15,0,testa);f.scale.x=.84}
+ else if(L.coppola){const c=M(dado(A+.12,.15,D+.09,2.8),ct(),.03,B-.02,0,testa);c.rotation.z=-.07;S(.035,L.cap2||L.cap,.03,B+.14,0,1,.6,1,testa)}
  else if(L.visiera)M(dado(A+cs,B+.03,D+cs),cm('p.y>.13&&p.y<.27'),0,.02,0,testa);
- else if(L.cap){M(dado(A+cs,B+cs,D+cs),cm('p.y>.14'),0,.01,0,testa);S(.045,L.vis,0,B+cs+.015,0,1,.7,1,testa)}
- if(L.cap&&!L.coppola&&!L.pesca&&!L.lana){const v=M(new T.CylinderGeometry(D*.86,D*.86,.035,36,1,false,0,Math.PI),L.vis,A+.02,.15,0,testa);v.scale.x=.62;v.rotation.z=-.1}
+ else if(L.cap){M(dado(A+cs,B+cs,D+cs),cm('p.y>.14'),0,.01,0,testa);S(.045,bot,0,B+cs+.015,0,1,.7,1,testa)}
+ if(L.cap&&!L.coppola&&!L.pesca&&!L.lana){const v=M(new T.CylinderGeometry(D*.86,D*.86,.035,36,1,false,0,Math.PI),L.vis,A+.02,.15,0,testa);v.scale.x=.62;v.rotation.z=-.1;if(L.vforma==='rovescio'){v.scale.x=-.62;v.position.x=-(A+.02);v.rotation.z=.1}else if(L.vforma==='piatta'){v.visible=false;const f=M(dado(.2,.016,D*.8,3.6),L.vis,A+.17,.135,0,testa);f.rotation.z=-.03}}
+ if(L.logo&&L.logo!=='no'&&L.cap)F0=()=>stemma(testa,L,L.visiera?.2:L.coppola?B-.02:L.lana?.18:.285);
  if(L.barba)M(dado(A+.02,B+.02,D+.02),parte(L.barba,'p.x>-.12&&p.y<-.2'),0,0,0,testa);
  if(L.ricci){const q=rng(9);const cop=L.cap&&!L.visiera;for(let i=0;i<(cop?170:70);i++){const a=q()*6.283,h=.02+q()*.42,k=Math.min(1,1.25-h),x=Math.cos(a)*(A+.03)*k,z=Math.sin(a)*(D+.02)*k;if(x>.12&&(cop||h<.27)||cop&&h>.1)continue;S(.095+q()*.04,L.capelli,x,h+.02,z,1,1,1,testa)}}
  if(L.lungo){M(dado(.13,.33,D*.86,2.6),L.capelli,-A-.02,-.2,0,testa);if(!L.cap)M(dado(A+.05,.13,D+.05,2.8),L.capelli,-.02,B-.04,0,testa)}
@@ -330,4 +337,4 @@ export function golfista(L0){const L=L0.pant==='scacchi'?{...L0,pant:tartan().cl
   // cambia mazza: lunghezza dell'asta e distanza dalla palla dipendono dal tipo
   mazza(i,col){const id=i+(col.id||col.col);this.mz=i;if(id===cur)return;cur=id;club.traverse(o=>{o.geometry?.dispose()});club.clear();this.lato=[1.02,.98,.95,.92,.9,.88,.87,.86,.88][i];const dx=this.lato-.13,th=Math.atan2(dx,.62),L=Math.hypot(dx,.62);piano.rotation.z=th;
    const t=testaMazza(i,col),a=astaMazza(i,col,L);t.position.y=-L;t.rotation.z=-th;a.rotation.x=-Math.atan2(t.userData.asse,L-.3)*1;a.position.set(0,-.3*(1-Math.cos(a.rotation.x)),-.3*Math.sin(-a.rotation.x)*-0);this.num=t.userData.num||null;club.add(a,t)}};
- const piedi={value:0};stacca(g,piedi);F.piedi=piedi;F.mazza(0,{col:'#ffd21f'});return F}
+ F.lettera=F0?.();const piedi={value:0};stacca(g,piedi);F.piedi=piedi;F.mazza(0,{col:'#ffd21f'});return F}

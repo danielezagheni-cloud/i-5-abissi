@@ -63,7 +63,7 @@ export const OGG=[
  {id:'u6',t:'putter',r:'l',n:'Astronave',tipo:'astronave',col:'#ffc21a',pre:95,gui:100,buc:90}];
 export const TIPI=[['mazze','Teste'],['asta','Shaft'],['grip','Grip'],['putter','Putter'],['palla','Palle'],['sacca','Sacche']];
 // guardaroba del proprio personaggio: sezioni, voci e valori
-export const SEZ=[['Viso',['sesso','pelle','taglio','capelli','viso','occhi']],['Testa',['testa','cap']],['Sopra',['sopra','maglia','mot','riga']],['Sotto',['gambe','pant','calze','forma','scarpe']],['Mani',['guanti','gcol','mano','segna','scol']]];
+export const SEZ=[['Viso',['sesso','pelle','taglio','capelli','viso','occhi']],['Testa',['testa','cap','capmot','cap2','vforma','visc','logo','lcol']],['Sopra',['sopra','maglia','mot','riga']],['Sotto',['gambe','pant','calze','forma','scarpe']],['Mani',['guanti','gcol','mano','segna','scol']]];
 export const STILE={
  sesso:['Personaggio',{maschio:'Maschio',femmina:'Femmina'}],
  pelle:['Colore della pelle',['#ffe6d2','#ffd0a6','#f0b88a','#d9a470','#c08552','#a9704a','#7a4a30','#4d2d1e']],
@@ -72,7 +72,13 @@ export const STILE={
  viso:['Barba',{no:'Niente',baffi:'Baffi',barba:'Barba',tutto:'Barba e baffi'}],
  occhi:['Occhiali',{no:'Niente',lenti:'Da vista',sole:'Da sole'}],
  testa:['Copricapo',{cappellino:'Cappellino',visiera:'Solo visiera',pescatore:'Pescatore',coppola:'Coppola',berretto:'Berretto di lana',no:'Niente'}],
- cap:['Colore',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#12784f','#ff7a2e','#8f3df0','#d6a300']],
+ cap:['Colore copricapo',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#12784f','#ff7a2e','#8f3df0','#d6a300']],
+ capmot:['Fantasia copricapo',{no:'Tinta unita',righe:'Righe',pois:'Pois',rombi:'Rombi',scozia:'Scozzese',stelle:'Stelle'}],
+ cap2:['Colore fantasia e bottone',['#ffd21f','#ffffff','#17141c','#ff2e74','#2f6fed','#12b886','#ff7a2e','#8f3df0']],
+ vforma:['Forma visiera',{curva:'Curva',piatta:'Piatta',rovescio:'Al contrario'}],
+ visc:['Colore visiera e bordo',['#ffd21f','#ffffff','#17141c','#ff2e74','#2f6fed','#12784f','#ff7a2e','#8f3df0']],
+ logo:['Stemma',{no:'Nessuno',fiore:'Fiore',cuore:'Cuore',bandiera:'Bandierina',stella:'Stella',iniziale:'Iniziale'}],
+ lcol:['Colore stemma',['#ff2e74','#ffd21f','#ffffff','#17141c','#2f6fed','#12b886']],
  sopra:['Capo',{polo:'Polo',termica:'Maglia termica',gilet:'Gilet imbottito'}],
  maglia:['Colore',['#ff2e74','#ffd21f','#2f6fed','#23c4e8','#12b886','#8f3df0','#ff7a2e','#ffffff','#17141c','#d6a300']],
  mot:['Fantasia',{no:'Tinta unita',righe:'Righe',pois:'Pois',rombi:'Rombi',scozia:'Scozzese',stelle:'Stelle'}],
@@ -88,8 +94,12 @@ export const STILE={
  segna:['Segna pallina',{moneta:'Moneta',fiore:'Fiore',cuore:'Cuore',stella:'Stella',papera:'Paperella'}],
  scol:['Colore segna pallina',['#ffd21f','#ff2e74','#2f6fed','#12b886','#ff7a2e','#ffffff']]};
 // cosa si sblocca crescendo: livello del personaggio richiesto
-export const LIVELLI={termica:1,due:1,berretto:2,eleganti:2,scozia:3,gilet:3,stivaletti:4,stelle:6,cuore:1,stella:4,papera:7,'#d6a300':8};
-export const IO={nome:'',sesso:'maschio',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',viso:'no',occhi:'no',testa:'cappellino',cap:'#ffffff',sopra:'polo',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',gambe:'lunghi',pant:'#2b1150',calze:'#ffffff',forma:'sportive',scarpe:'#ffffff',guanti:'uno',gcol:'#ffffff',mano:'destra',segna:'moneta',scol:'#ffd21f'};
+export const LIVELLI={termica:1,due:1,berretto:2,eleganti:2,scozia:3,gilet:3,stivaletti:4,stelle:6,cuore:1,stella:4,papera:7,'#d6a300':8,
+ // con il nome della voce davanti il lucchetto vale solo lì
+ 'capmot:righe':1,'capmot:pois':2,'capmot:rombi':2,piatta:2,rovescio:4,bandiera:3,iniziale:5,'colori:libero':15};
+// grado del personaggio: livello da cui comincia e nome
+export const GRADI=[[0,'Matricola'],[2,'Caddie'],[4,'Terza categoria'],[7,'Seconda categoria'],[11,'Prima categoria'],[15,'Scratch'],[22,'Pro'],[30,'Leggenda']];
+export const IO={nome:'',sesso:'maschio',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',viso:'no',occhi:'no',testa:'cappellino',cap:'#ffffff',capmot:'no',cap2:'#ffd21f',vforma:'curva',visc:'#ffd21f',logo:'no',lcol:'#ff2e74',sopra:'polo',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',gambe:'lunghi',pant:'#2b1150',calze:'#ffffff',forma:'sportive',scarpe:'#ffffff',guanti:'uno',gcol:'#ffffff',mano:'destra',segna:'moneta',scol:'#ffd21f'};
 // il personaggio cresce giocando: ogni qualità ha la sua esperienza e al livello 5 dà un'abilità
 export const DOTI={pot:{n:'Potenza',d:'Colpi pieni e lunghi',ab:'drive',an:'Swing esplosivo',ad:'driver e legno 3 vanno il 7% più lunghi'},pre:{n:'Precisione',d:'Fairway e green presi',ab:'fermo',an:'Mano ferma',ad:'la mira trema la metà'},eff:{n:'Effetto',d:'Colpi a segno con l’effetto',ab:'rimedio',an:'Tocco vellutato',ad:'rough e bunker rallentano la metà'},putt:{n:'Putt',d:'Putt imbucati',ab:'putt',an:'Occhio da green',ad:'la buca è più larga'}};
 export const soglia=l=>5*l*(l+1),grado=x=>{let l=0;while(l<10&&x>=soglia(l+1))l++;return l};
@@ -102,9 +112,9 @@ export const BONUS={
  carta:{n:'Carta',d:'Una carta subito nella raccolta',col:'#ffc400',p:'M6 2h12v20H6z'}};
 export const CAMPO={k:'brianza',n:'Golf Brianza',dove:'Usmate Velate, Monza e Brianza'};
 export const RIVALI=[
- {k:'pino',put:'mezzaluna',b:'Pino',err:{ang:.098,forza:.103,putt:.05},n:'Pino Slice',lv:'Facile',col:'#3aa0ff',vento:3,aiuto:2},
- {k:'gina',put:'spider',b:'Gina',err:{ang:.064,forza:.07,putt:.029},n:'Gina Birdie',lv:'Medio',col:'#8f3df0',vento:4.5,aiuto:1},
- {k:'commenda',put:'blade',b:'Commenda',err:{ang:.045,forza:.048,putt:.018},n:'Il Commenda',lv:'Difficile',col:'#12784f',vento:6,aiuto:0}];
+ {k:'pino',put:'mezzaluna',b:'Pino',err:{ang:.098,forza:.103,putt:.05},n:'Pino Slice',lv:'Da circolo',col:'#3aa0ff',vento:3,aiuto:2},
+ {k:'gina',put:'spider',b:'Gina',err:{ang:.064,forza:.07,putt:.029},n:'Gina Birdie',lv:'Da gara',col:'#8f3df0',vento:4.5,aiuto:1},
+ {k:'commenda',put:'blade',b:'Commenda',err:{ang:.045,forza:.048,putt:.018},n:'Il Commenda',lv:'Da campionato',col:'#12784f',vento:6,aiuto:0}];
 // un suggerimento del caddie per ogni buca, al primo colpo
 export const CADDIE=['In discesa verso il lago: tieniti corto','Fairway stretto, occhio al bunker a destra','Due bunker ai lati: mira al centro','Gomito secco a destra dopo 200 metri','Il green è un’isola: o dentro o in acqua','Si parte sopra il lago, poi si sale a sinistra','Fuori limite a destra, bosco a sinistra','Par 3 in discesa: basta meno forza','Salita stretta fra due bunker','Il lago difende il green','Lungo par 5, bunker a sinistra','Green piccolo e rialzato','La più dura: lago a destra e gomito a sinistra','Lago a sinistra sul primo colpo','Primo colpo in salita fra gli alberi','Cinque bunker davanti al green','Gomito a destra: stai largo a sinistra','Ultima salita, due bunker a sinistra del green'];
 export const simbolo=k=>{const b=BONUS[k];return`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b.p}" ${b.s?'fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"':'fill="#fff"'}/></svg>`};
