@@ -1,6 +1,7 @@
 export const RAR={c:{n:'Comune',col:'#5fa9c4',p:62},r:{n:'Raro',col:'#1f7cff',p:26},e:{n:'Epico',col:'#a02cf0',p:9},l:{n:'Leggendario',col:'#f5a800',p:3},x:{n:'Segreto',col:'#0b8f84',p:0}};
 // pot = potenza, eff = effetto, ven = resistenza al vento, pre = precisione, tas = tasche per i bonus, for = fortuna nelle carte (0-100)
 export const OGG=[
+ {id:'k1',t:'campo',r:'r',n:'Arzaga',k:'arzaga'},{id:'k2',t:'campo',r:'r',n:'Le Robinie',k:'robinie'},{id:'k3',t:'campo',r:'e',n:'Chervò San Vigilio',k:'chervo'},
  {id:'p0',t:'palla',r:'c',n:'Palla del circolo',base:1,col:'#ffffff',pot:10,eff:20,ven:10},
  {id:'p1',t:'palla',r:'c',n:'Michetta',col:'#ffd9a0',pot:20,eff:30,ven:15},
  {id:'p2',t:'palla',r:'c',n:'Nebbia di pianura',col:'#cfe6ee',pot:10,eff:15,ven:55},
@@ -127,7 +128,12 @@ export const BONUS={
  magnete:{n:'Calamita',d:'La buca attira la palla sul prossimo colpo',col:'#ff2e74',p:'M5 3v9a7 7 0 0 0 14 0V3h-5v9a2 2 0 0 1-4 0V3z'},
  rifai:{n:'Mulligan',d:'Cancella l’ultimo colpo e lo rigiochi',col:'#8f3df0',p:'M5 9h9a5 5 0 1 1 0 10H8M9 4 4 9l5 5',s:1},
  carta:{n:'Carta',d:'Una carta subito nella raccolta',col:'#ffc400',p:'M6 2h12v20H6z'}};
-export const CAMPO={k:'brianza',n:'Golf Brianza',dove:'Usmate Velate, Monza e Brianza'};
+// campi: la geometria sta in geo.js (Brianza) e in geo_<chiave>.js, caricata quando serve. Si sbloccano in danè o con 3 carte uguali
+export const CAMPI={
+ brianza:{n:'Golf Brianza',dove:'Usmate Velate, Monza e Brianza',r:'c',col:'#46a83a',nota:'Par, metri e hcp dal sito del circolo.'},
+ arzaga:{n:'Arzaga',dove:'Calvagese della Riviera, Brescia',r:'r',p:1500,col:'#e07b2e',d:'Colline moreniche: salite, discese e pochi alberi',nota:'Gli alberi sono di fantasia: sulla mappa non ci sono.'},
+ robinie:{n:'Le Robinie',dove:'Solbiate Olona, Varese',r:'r',p:1500,col:'#2f8fd6',d:'Conche ad anfiteatro, tanti bunker e un finale sul lago',nota:''},
+ chervo:{n:'Chervò San Vigilio',dove:'Pozzolengo, Brescia',r:'e',p:3000,col:'#8f3df0',d:'Benaco e Solferino: fairway larghi e acqua vicino ai green',nota:'Percorsi Benaco e Solferino. Gli alberi sono di fantasia: sulla mappa non ci sono.'}};
 export const RIVALI=[
  {k:'pino',put:'mezzaluna',b:'Pino',err:{ang:.098,forza:.103,putt:.05},n:'Pino Slice',lv:'Da circolo',col:'#3aa0ff',vento:3,aiuto:2},
  {k:'gina',put:'spider',b:'Gina',err:{ang:.064,forza:.07,putt:.029},n:'Gina Birdie',lv:'Da gara',col:'#8f3df0',vento:4.5,aiuto:1},

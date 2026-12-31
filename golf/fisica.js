@@ -70,13 +70,19 @@ export class Campo{
   for(let k=0;k<N;k++){const n=g.V[k];if(n<0||g.D[k]>18)continue;const[x,y,h,a,b]=pl[n],X=this.x0+k%gx*P,Y=this.y0+(k/gx|0)*P,w=1-ss((g.D[k]-3)/15);z[k]+=(h+a*(X-x)+b*(Y-y)-z[k])*w}
   for(let j=0;j<gy;j++)for(let i=0;i<gx;i++)z[j*gx+i]+=(this.h.forma||onda)(this.x0+i*P,this.y0+j*P);
   const l=campo(this.h.water,300),lv=l.info.map(o=>{const q=[];for(let i=0;i<o.length;i+=2)q.push(leggi(o[i],o[i+1]));q.sort((a,b)=>a-b);return q[q.length*.3|0]-.4});
-  for(let k=0;k<N;k++){const n=l.V[k],d=l.D[k];if(n<0||d>18)continue;const w=1-ss((d-1)/16);z[k]+=(lv[n]+(d?Math.min(.75,d*.16):0)-z[k])*w}
+  // la sponda scende verso l'acqua ma non deforma il green
+  for(let k=0;k<N;k++){const n=l.V[k],d=l.D[k];if(n<0||d>18)continue;const w=(1-ss((d-1)/16))*(d?ss((g.D[k]-1)/8):1);z[k]+=(lv[n]+(d?Math.min(.75,d*.16):0)-z[k])*w}
   this.z=z}
  alt(x,y){const u=cl((x-this.x0)/this.P,0,this.gx-1.001),v=cl((y-this.y0)/this.P,0,this.gy-1.001),i=u|0,j=v|0,f=u-i,g=v-j,k=j*this.gx+i,z=this.z;
   return(z[k]*(1-f)+z[k+1]*f)*(1-g)+(z[k+this.gx]*(1-f)+z[k+this.gx+1]*f)*g}
  pend(x,y){return[(this.alt(x+1,y)-this.alt(x-1,y))/2,(this.alt(x,y+1)-this.alt(x,y-1))/2]}
  trovaAsta(){const r=this.h.green[0][0];let X=0,Y=0,b=[1e9,1e9,-1e9,-1e9];for(let i=0;i<r.length;i+=2){b=[Math.min(b[0],r[i]),Math.min(b[1],r[i+1]),Math.max(b[2],r[i]),Math.max(b[3],r[i+1])]}
-  let best=-1;for(let x=b[0];x<b[2];x++)for(let y=b[1];y<b[3];y++){let m=1e9;for(let i=0;i<r.length;i+=2)m=Math.min(m,Math.hypot(r[i]-x,r[i+1]-y));if(this.sup(x,y)==='green'&&m>best){best=m;X=x;Y=y}}return{x:X,y:Y}}
+  let best=-1;for(let x=b[0];x<b[2];x++)for(let y=b[1];y<b[3];y++){let m=1e9;for(let i=0;i<r.length;i+=2)m=Math.min(m,Math.hypot(r[i]-x,r[i+1]-y));if(this.sup(x,y)==='green'&&m>best){best=m;X=x;Y=y}}
+  // se l'acqua è a ridosso si cerca il punto più interno contando i lati, non solo i vertici
+  if(this.bagnato(X,Y,4)){best=-1;for(let x=b[0];x<b[2];x++)for(let y=b[1];y<b[3];y++){if(this.sup(x,y)!=='green')continue;let m=1e9;for(let i=0;i<r.length;i+=2){const j=(i+2)%r.length,u=r[j]-r[i],v=r[j+1]-r[i+1],f=cl(((x-r[i])*u+(y-r[i+1])*v)/(u*u+v*v||1),0,1);m=Math.min(m,Math.hypot(r[i]+f*u-x,r[i+1]+f*v-y))}if(m>best){best=m;X=x;Y=y}}}return{x:X,y:Y}}
+ bagnato(x,y,d){for(let i=0;i<8;i++)if(this.sup(x+Math.cos(i*.785)*d,y+Math.sin(i*.785)*d)==='water')return true;return this.sup(x,y)==='water'}
+ // dopo l'acqua si riparte dalla riva, indietro verso il punto da cui si è tirato
+ riva(p,da){const d=Math.hypot(da.x-p.x,da.y-p.y),n=Math.min(d,40);for(let q=0;q<n;q+=.5){const x=p.x+(da.x-p.x)*q/d,y=p.y+(da.y-p.y)*q/d;if(!this.bagnato(x,y,1.5)&&this.sup(x,y)!=='ob')return{x,y}}return{...da}}
  pianta(r){const o=[],P=(x,y,k)=>{if(this.at('fairway',x,y)+this.at('green',x,y)+this.at('tee',x,y)+this.at('bunker',x,y)+this.at('water',x,y)+this.at('path',x,y)>.02)return;
    if(this.distLinea(x,y)<(k?11:15))return;for(const p of['green','bunker','tee'])for(const[a,b]of[[4,0],[-4,0],[0,4],[0,-4]])if(this.at(p,x+a,y+b)>.3)return;
    const pioppo=r()<.22,s=.8+r()*.55;o.push({x,y,t:pioppo?1:0,h:(pioppo?15:9)*s,r:(pioppo?1.9:3.3)*s,c:r()})};
