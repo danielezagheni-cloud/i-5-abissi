@@ -76,6 +76,15 @@ export function along(p, line, d) {
   return line[line.length - 1];
 }
 
+// Quota in metri dalla griglia del campo, oppure null fuori dai bordi.
+export function elev(q, p) {
+  if (!q || !p) return null;
+  const x = (p[0] - q.o[0]) / q.s[0], y = (p[1] - q.o[1]) / q.s[1], i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
+  if (i < 0 || j < 0 || i >= q.w - 1 || (j + 1) * q.w + i + 1 >= q.d.length) return null;
+  const at = (a, b) => q.d[b * q.w + a];
+  return q.b + ((at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v) / 10;
+}
+
 // Bunker e acqua davanti al giocatore e vicini alla linea della buca.
 export function hazards(p, line, feats, max = 260) {
   const end = line[line.length - 1], [gx, gy] = xy(p, end), out = [];

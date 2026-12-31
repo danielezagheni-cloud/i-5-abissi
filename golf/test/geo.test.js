@@ -62,3 +62,7 @@ test('green come multipoligono a pezzi', () => {
   const c = parse({ elements: [way(1, { golf: 'hole', ref: '1' }, [O, at(0, 160)], false), { type: 'relation', id: 5, tags: { golf: 'green' }, members: [{ type: 'way', role: 'outer', geometry: g([b[0], b[1], b[2]]) }, { type: 'way', role: 'outer', geometry: g([b[0], b[3], b[2]]) }] }] }, { id: 'way/9', name: 'x' });
   assert.equal(c.feats[0].r.length, 4); assert.equal(c.routes[0].holes[0].g, 0);
 });
+test('quota interpolata e fuori griglia', () => {
+  const q = { o: [9, 45], s: [.001, .001], w: 2, b: 100, d: [0, 100, 0, 100] };
+  near(G.elev(q, [9.0005, 45.0005]), 105, .01); assert.equal(G.elev(q, [9.002, 45]), null); assert.equal(G.elev(null, O), null);
+});

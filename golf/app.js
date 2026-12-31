@@ -68,11 +68,13 @@ async function work(msg, f) {
 
 // ---- Preparazione del giro ----
 function openCourse(c) {
-  S = { c, r: 0, part: 'all', tee: c.tee || {} };
+  S = { c, r: 0, part: c.routes[0]?.holes.length === 27 ? 'ab' : 'all' };
   if (!c.routes.length) { c.routes = osm.blank('', c.at, 18).routes; c.noHoles = true; }
   show(setup);
 }
-const part = () => { const h = S.c.routes[S.r].holes; return S.part === 'a' ? h.filter(x => x.n <= 9) : S.part === 'b' ? h.filter(x => x.n > 9) : h; };
+const PARTS = { a: ['Buche 1–9', [0]], b: ['Buche 10–18', [1]], c: ['Buche 19–27', [2]], ab: ['1–9 e 10–18', [0, 1]], bc: ['10–18 e 19–27', [1, 2]], ca: ['19–27 e 1–9', [2, 0]] };
+const partsOf = h => h.length <= 9 ? [] : Object.keys(PARTS).filter(k => h.length >= 27 || k === 'a' || k === 'b');
+const part = () => { const h = S.c.routes[S.r].holes, p = PARTS[S.part]; return p ? p[1].flatMap(i => h.filter(x => Math.ceil(x.n / 9) === i + 1)) : h; };
 function setup() {
   const { c } = S, rt = c.routes[S.r], hs = part(), par = hs.reduce((s, h) => s + h.par, 0);
   const cr = hs.length === 9 && rt.holes.length > 9 ? null : rt.cr, slope = cr ? rt.slope : null;
@@ -81,7 +83,7 @@ function setup() {
    ${c.noHoles || missing ? `<p class="note">${missing} buche non sono ancora disegnate. Puoi segnare tee e green dalla mappa mentre giochi, oppure usare solo il segnapunti.</p>` : ''}
    ${guess || rt.guessSi ? `<p class="note">${guess && rt.guessSi ? 'Alcuni par e la difficoltà delle buche (HCP) sono stimati' : guess ? 'Alcuni par sono stimati' : 'La difficoltà delle buche (HCP) manca ed è provvisoria'}. Correggili con lo score del campo: servono per i punti Stableford.</p>` : ''}
    ${c.routes.length > 1 ? `<label>Percorso<select id="route">${c.routes.map((r, i) => `<option value="${i}" ${i === S.r ? 'selected' : ''}>${esc(r.name || 'Percorso ' + (i + 1))} (${r.holes.length} buche)</option>`).join('')}</select></label>` : ''}
-   ${rt.holes.length > 9 ? `<label>Buche<select id="part"><option value="all">Tutte</option><option value="a" ${S.part === 'a' ? 'selected' : ''}>Prime nove</option><option value="b" ${S.part === 'b' ? 'selected' : ''}>Seconde nove</option></select></label>` : ''}
+   ${rt.holes.length > 9 ? `<label>Buche<select id="part"><option value="all">Tutte</option>${partsOf(rt.holes).map(k => `<option value="${k}" ${S.part === k ? 'selected' : ''}>${PARTS[k][0]}</option>`).join('')}</select></label>` : ''}
    <h2>Giocatori</h2>
    <div id="players">${[{ name: cfg.name, hcp: cfg.hcp }, ...cfg.mates].map((p, i) => `<div class="row"><label>Nome<input data-p="${i}" data-f="name" value="${esc(p.name)}"></label><label style="flex:0 0 112px">HCP index<input data-p="${i}" data-f="hcp" inputmode="decimal" value="${esc(String(p.hcp).replace('.', ','))}"></label>${i ? `<button class="bad" data-do="delMate" data-i="${i - 1}">Togli</button>` : ''}</div>`).join('')}</div>
    ${cfg.mates.length < 3 ? '<button data-do="addMate">Aggiungi giocatore</button>' : ''}
@@ -105,7 +107,7 @@ const decimal = v => { const n = parseFloat(String(v).replace(',', '.')); return
 
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
-  if (t.id === 'route') { S.r = +t.value; S.part = 'all'; setup(); }
+  if (t.id === 'route') { S.r = +t.value; S.part = S.c.routes[S.r].holes.length === 27 ? 'ab' : 'all'; setup(); }
   else if (t.id === 'part') { S.part = t.value; setup(); }
   else if (d.p) {
     const o = +d.p ? cfg.mates[d.p - 1] : cfg;
@@ -177,7 +179,7 @@ function settings() {
   <button data-do="addClub">Aggiungi bastone</button>
   <h2>Copia di sicurezza</h2><p class="soft">I dati stanno solo su questo telefono. Scarica una copia ogni tanto.</p>
   <div class="row"><button data-do="backup">Scarica la copia</button><button data-do="pickRestore">Ripristina una copia</button><input id="restore" type="file" accept=".json,application/json" hidden></div>
-  <h2>Da dove vengono le mappe</h2><p class="soft">Buche, green e ostacoli: © collaboratori di OpenStreetMap, licenza ODbL. Immagini satellitari: Esri World Imagery. Vento: Open-Meteo, CC BY 4.0. Pendenze: elaborate dai rilievi LiDAR di Regione Emilia-Romagna e Provincia di Trento (CC BY 4.0) e Provincia di Bolzano (CC0). Le distanze sono indicative e dipendono dalla precisione del GPS.</p></div>`);
+  <h2>Da dove vengono le mappe</h2><p class="soft">Buche, green e ostacoli: © collaboratori di OpenStreetMap, licenza ODbL. Immagini satellitari: Esri World Imagery. Vento: Open-Meteo, CC BY 4.0. Pendenze: elaborate dai rilievi LiDAR di Regione Emilia-Romagna e Provincia di Trento (CC BY 4.0) e Provincia di Bolzano (CC0). Quote: Mapterhorn, da dati aperti tra cui il DTM 5x5 di Regione Lombardia (CC BY 4.0). “Gioca” conta un metro in più per ogni metro di salita: è una regola pratica. Le distanze sono indicative e dipendono dalla precisione del GPS.</p></div>`);
 }
 async function restore(f) {
   try {
@@ -275,9 +277,9 @@ function draw() {
     const ring = h.g >= 0 ? round.feats[h.g].r : null, end = ring ? G.centroid(ring) : h.line.at(-1), g = G.green(w.at, ring, end), pin = round.pins[round.cur];
     // Superato il mirino non serve piu'.
     if (P.aim && w.live && !P.set && G.dist(w.at, end) < G.dist(P.aim, end) + 10) P.aim = null;
-    const flag = pin || end, dF = G.dist(w.at, flag), main = pin ? dF : g.center, club = best(P.aim ? G.dist(w.at, P.aim) : main);
+    const flag = pin || end, dF = G.dist(w.at, flag), main = pin ? dF : g.center, tgt = P.aim || flag, dT = G.dist(w.at, tgt), e0 = G.elev(round.q, w.at), e1 = G.elev(round.q, tgt), up = e0 == null || e1 == null ? 0 : e1 - e0, club = best(dT + up);
     y.innerHTML = `<span class="src">${pin ? 'Alla bandiera' : 'Centro green'}, ${unit()}</span><span class="n">${D(main)}</span>${ring ? `<div>Fondo <b>${D(g.back)}</b></div>${pin ? `<div>Centro <b>${D(g.center)}</b></div>` : ''}<div>Inizio <b>${g.on ? 'sul green' : D(g.front)}</b></div>` : ''}${club && main > 25 ? `<div><span>${P.aim ? 'Al mirino' : 'Bastone'}</span></div><strong>${esc(club[0])}</strong>` : ''}
-     ${windText(w.at, P.aim || flag)}${gf?.s ? '<button data-do="slopes">Pendenze green</button>' : ''}<span class="src ${w.live ? (gps.acc > 15 ? 'warn' : '') : 'warn'}">${w.live ? `GPS ±${Math.round(gps.acc)} m` : gpsErr || (gps ? 'Lontano dalla buca:' : 'Senza GPS:') + (P.pre ? ' misuro dal punto scelto' : ' misuro dal tee')}</span>`;
+     ${Math.abs(up) >= 2 && dT > 40 ? `<span class="src">${up > 0 ? 'In salita' : 'In discesa'} ${Math.abs(Math.round(up))} m: ${P.aim ? 'il mirino ' : ''}gioca <b>${D(dT + up)}</b></span>` : ''}${gf?.t && !gf.s ? `<span class="src">Green, probabile: ${slopeInfo([[0, 0, ...gf.t]], G.bearing(h.line.at(-2), h.line.at(-1))).toLowerCase().replace(', in media', ', circa')}</span>` : ''}${windText(w.at, tgt)}${gf?.s ? '<button data-do="slopes">Pendenze green</button>' : ''}<span class="src ${w.live ? (gps.acc > 15 ? 'warn' : '') : 'warn'}">${w.live ? `GPS ±${Math.round(gps.acc)} m` : gpsErr || (gps ? 'Lontano dalla buca:' : 'Senza GPS:') + (P.pre ? ' misuro dal punto scelto' : ' misuro dal tee')}</span>`;
     const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     if (P.aim) {
       ln.push(['#ffffff', [w.at, P.aim, flag]]);
@@ -364,7 +366,7 @@ const DO = {
     if (round && !confirm(`Hai un giro in corso a ${round.name}. Lo abbandono e ne inizio uno nuovo?`)) return;
     const c = S.c, rt = c.routes[S.r], hs = clone(part()), par = hs.reduce((s, h) => s + h.par, 0), half = hs.length === 9 && rt.holes.length > 9;
     const ps = [cfg, ...cfg.mates].map(p => ({ name: p.name, ch: G.playing(p.hcp, par, hs.length, half ? null : rt.slope, half ? null : rt.cr) }));
-    round = { course: c.id, route: S.r, name: c.name, at: c.at, demo: !!c.demo, date: Date.now(), cur: 0, holes: hs, feats: c.feats, pins: {}, players: ps, score: ps.map(() => hs.map(blankScore)), shots: hs.map(() => []) };
+    round = { course: c.id, route: S.r, name: c.name, at: c.at, demo: !!c.demo, date: Date.now(), cur: 0, holes: hs, feats: c.feats, q: c.q, pins: {}, players: ps, score: ps.map(() => hs.map(blankScore)), shots: hs.map(() => []) };
     saveRound(); enter();
   },
   resume: enter, hole: () => goHole(round.cur),
@@ -383,7 +385,7 @@ const DO = {
     const left = round.holes.length - totals(round, 0).done;
     if (left === round.holes.length) return toast('Inserisci almeno un punteggio.');
     if (left && !confirm(`Mancano ${left} buche. Concludo lo stesso?`)) return;
-    const r = clone(round); delete r.feats; delete r.at; delete r.pins; r.holes = r.holes.map(({ n, par, si }) => ({ n, par, si }));
+    const r = clone(round); delete r.feats; delete r.q; delete r.at; delete r.pins; r.holes = r.holes.map(({ n, par, si }) => ({ n, par, si }));
     rounds.unshift(r);
     if (!saveRounds()) { rounds.shift(); return; }
     round = null; saveRound(); close(); leave(); vr = 0; show(viewRound);

@@ -7,5 +7,6 @@ GPS da golf libero, in italiano, che si apre dal browser: distanze da inizio, ce
 
 - `campi/` contiene i campi italiani, preparati con `build-campi.mjs` da OpenStreetMap (ODbL). Fuori dall'Italia l'app interroga i server pubblici Overpass.
 - `pendenze.py` aggiunge le pendenze dei green dai rilievi LiDAR pubblici (Emilia-Romagna, Trento, Bolzano).
+- `quote.py` aggiunge le quote del terreno (Mapterhorn; in Lombardia DTM 5 m regionale). Ordine: `build-campi.mjs`, `pendenze.py`, `quote.py`.
 
-Dati: © collaboratori di OpenStreetMap (ODbL), ricerca Nominatim, immagini Esri World Imagery, vento Open-Meteo. Pendenze elaborate da rilievi LiDAR di Regione Emilia-Romagna, Provincia di Trento (CC BY 4.0) e Provincia di Bolzano (CC0). Mappa: MapLibre GL JS (BSD). Caratteri: Barlow (OFL).
+Dati: © collaboratori di OpenStreetMap (ODbL), ricerca Nominatim, immagini Esri World Imagery, vento Open-Meteo. Pendenze elaborate da rilievi LiDAR di Regione Emilia-Romagna, Provincia di Trento (CC BY 4.0) e Provincia di Bolzano (CC0). Quote: © Mapterhorn e Regione Lombardia (CC BY 4.0). Mappa: MapLibre GL JS (BSD). Caratteri: Barlow (OFL).
