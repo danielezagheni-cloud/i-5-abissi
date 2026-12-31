@@ -1,4 +1,4 @@
-export const RAR={c:{n:'Comune',col:'#5fa9c4',p:62},r:{n:'Raro',col:'#1f7cff',p:26},e:{n:'Epico',col:'#a02cf0',p:9},l:{n:'Leggendario',col:'#f5a800',p:3}};
+export const RAR={c:{n:'Comune',col:'#5fa9c4',p:62},r:{n:'Raro',col:'#1f7cff',p:26},e:{n:'Epico',col:'#a02cf0',p:9},l:{n:'Leggendario',col:'#f5a800',p:3},x:{n:'Segreto',col:'#0b8f84',p:0}};
 // pot = potenza, eff = effetto, ven = resistenza al vento, pre = precisione, tas = tasche per i bonus, for = fortuna nelle carte (0-100)
 export const OGG=[
  {id:'p0',t:'palla',r:'c',n:'Palla del circolo',base:1,col:'#ffffff',pot:10,eff:20,ven:10},
@@ -18,6 +18,12 @@ export const OGG=[
  {id:'g7',t:'pers',r:'l',n:'Tiger Wuds',look:'domenica',ab:'ruggito',an:'Ruggito',pot:85,pre:80,eff:80,ven:60,d:'Dopo un birdie o meglio, il primo colpo della buca dopo va il 10% più lungo.'},
  {id:'g8',t:'pers',r:'l',n:'Seve Balestreros',look:'mago',ab:'alberi',an:'Passa tra i rami',pot:55,pre:60,eff:100,ven:70,d:'I suoi colpi attraversano gli alberi.'},
  {id:'g9',t:'pers',r:'l',n:'Jack Niklaus',look:'imperatore',ab:'mulligan',an:'Seconda chance',pot:80,pre:95,eff:55,ven:80,d:'Comincia ogni sfida con un Mulligan in sacca.'},
+ // segreti: una carta su cento, ne basta una. Due abilità e un'esultanza propria
+ {id:'x1',t:'pers',r:'x',n:'Bullone',look:'bullone',ab:'calcolo',ab2:'fermo',esu:'robot',an:'Cervello di latta',pot:70,pre:95,eff:40,ven:80,d:'Robot brontolone. Vede la spinta del vento e la mira trema la metà.'},
+ {id:'x2',t:'pers',r:'x',n:'Ninja del Naviglio',look:'ninja',ab:'alberi',ab2:'putt',esu:'trottola',an:'Passo d’ombra',pot:75,pre:85,eff:95,ven:60,d:'I suoi colpi attraversano gli alberi e sul green la buca è più larga.'},
+ {id:'x3',t:'pers',r:'x',n:'Zorp di Voghera',look:'zorp',ab:'rimedio',ab2:'calcolo',esu:'lunare',an:'Terzo occhio',pot:80,pre:80,eff:100,ven:75,d:'Alieno in gita. Legge il vento e rough, bosco e bunker lo rallentano la metà.'},
+ {id:'x4',t:'pers',r:'x',n:'Capitan Nebbia',look:'capitano',ab:'ruggito',ab2:'mulligan',esu:'aereo',an:'Eroe di pianura',pot:90,pre:75,eff:70,ven:100,d:'Comincia con un Mulligan e dopo un birdie tira il 10% più lungo.'},
+ {id:'x5',t:'pers',r:'x',n:'Draghetto',look:'drago',ab:'drive',ab2:'ruggito',esu:'pugno',an:'Sputafuoco',pot:100,pre:65,eff:75,ven:70,d:'Driver e legno 3 vanno il 7% più lunghi, e dopo un birdie il 10% in più.'},
  {id:'m0',t:'mazze',r:'c',n:'Ferri a noleggio',base:1,col:'#9fb0bd',pot:10,pre:20,eff:10},
  {id:'m1',t:'mazze',r:'c',n:'Naviglio',col:'#3c9d6b',pot:20,pre:35,eff:15},
  {id:'m2',t:'mazze',r:'c',n:'Tangenziale',col:'#ff7a2e',pot:45,pre:10,eff:10},
@@ -63,7 +69,7 @@ export const OGG=[
  {id:'u6',t:'putter',r:'l',n:'Astronave',tipo:'astronave',col:'#ffc21a',pre:95,gui:100,buc:90}];
 export const TIPI=[['mazze','Teste'],['asta','Shaft'],['grip','Grip'],['putter','Putter'],['palla','Palle'],['sacca','Sacche']];
 // guardaroba del proprio personaggio: sezioni, voci e valori
-export const SEZ=[['Viso',['sesso','pelle','taglio','capelli','viso','occhi']],['Testa',['testa','cap','capmot','cap2','vforma','visc','logo','lcol']],['Sopra',['sopra','maglia','mot','riga']],['Sotto',['gambe','pant','calze','forma','scarpe']],['Mani',['guanti','gcol','mano','segna','scol']]];
+export const SEZ=[['Viso',['sesso','pelle','taglio','capelli','viso','occhi']],['Testa',['testa','cap','capmot','cap2','vforma','visc','logo','lcol']],['Sopra',['sopra','maglia','mot','riga']],['Sotto',['gambe','pant','calze','forma','scarpe']],['Mani',['guanti','gcol','mano','segna','scol']],['Festa',['esulta']]];
 export const STILE={
  sesso:['Personaggio',{maschio:'Maschio',femmina:'Femmina'}],
  pelle:['Colore della pelle',['#ffe6d2','#ffd0a6','#f0b88a','#d9a470','#c08552','#a9704a','#7a4a30','#4d2d1e']],
@@ -92,14 +98,15 @@ export const STILE={
  gcol:['Colore guanti',['#ffffff','#17141c','#ff2e74','#ffd21f','#2f6fed','#12b886']],
  mano:['Gioca da',{destra:'Destra',manca:'Mancino'}],
  segna:['Segna pallina',{moneta:'Moneta',fiore:'Fiore',cuore:'Cuore',stella:'Stella',papera:'Paperella'}],
- scol:['Colore segna pallina',['#ffd21f','#ff2e74','#2f6fed','#12b886','#ff7a2e','#ffffff']]};
+ scol:['Colore segna pallina',['#ffd21f','#ff2e74','#2f6fed','#12b886','#ff7a2e','#ffffff']],
+ esulta:['Esultanza',{classica:'Braccia al cielo',pugno:'Pugno',inchino:'Inchino',robot:'Robot',onda:'Onda',trottola:'Trottola',aereo:'Aeroplanino',dj:'DJ',lunare:'Passo lunare',chitarra:'Assolo di ferro'}]};
 // cosa si sblocca crescendo: livello del personaggio richiesto
 export const LIVELLI={termica:1,due:1,berretto:2,eleganti:2,scozia:3,gilet:3,stivaletti:4,stelle:6,cuore:1,stella:4,papera:7,'#d6a300':8,
  // con il nome della voce davanti il lucchetto vale solo lì
- 'capmot:righe':1,'capmot:pois':2,'capmot:rombi':2,piatta:2,rovescio:4,bandiera:3,iniziale:5,'colori:libero':15};
+ 'capmot:righe':1,'capmot:pois':2,'capmot:rombi':2,piatta:2,rovescio:4,bandiera:3,iniziale:5,'esulta:pugno':1,'esulta:inchino':2,'esulta:robot':3,'esulta:onda':5,'esulta:trottola':7,'esulta:aereo':9,'esulta:dj':11,'esulta:lunare':13,'esulta:chitarra':16,'colori:libero':15};
 // grado del personaggio: livello da cui comincia e nome
 export const GRADI=[[0,'Matricola'],[2,'Caddie'],[4,'Terza categoria'],[7,'Seconda categoria'],[11,'Prima categoria'],[15,'Scratch'],[22,'Pro'],[30,'Leggenda']];
-export const IO={nome:'',sesso:'maschio',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',viso:'no',occhi:'no',testa:'cappellino',cap:'#ffffff',capmot:'no',cap2:'#ffd21f',vforma:'curva',visc:'#ffd21f',logo:'no',lcol:'#ff2e74',sopra:'polo',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',gambe:'lunghi',pant:'#2b1150',calze:'#ffffff',forma:'sportive',scarpe:'#ffffff',guanti:'uno',gcol:'#ffffff',mano:'destra',segna:'moneta',scol:'#ffd21f'};
+export const IO={nome:'',sesso:'maschio',pelle:'#ffd0a6',taglio:'corti',capelli:'#4a2414',viso:'no',occhi:'no',testa:'cappellino',cap:'#ffffff',capmot:'no',cap2:'#ffd21f',vforma:'curva',visc:'#ffd21f',logo:'no',lcol:'#ff2e74',esulta:'classica',sopra:'polo',maglia:'#ff2e74',mot:'no',riga:'#ffd21f',gambe:'lunghi',pant:'#2b1150',calze:'#ffffff',forma:'sportive',scarpe:'#ffffff',guanti:'uno',gcol:'#ffffff',mano:'destra',segna:'moneta',scol:'#ffd21f'};
 // il personaggio cresce giocando: ogni qualità ha la sua esperienza e al livello 5 dà un'abilità
 export const DOTI={pot:{n:'Potenza',d:'Colpi pieni e lunghi',ab:'drive',an:'Swing esplosivo',ad:'driver e legno 3 vanno il 7% più lunghi'},pre:{n:'Precisione',d:'Fairway e green presi',ab:'fermo',an:'Mano ferma',ad:'la mira trema la metà'},eff:{n:'Effetto',d:'Colpi a segno con l’effetto',ab:'rimedio',an:'Tocco vellutato',ad:'rough e bunker rallentano la metà'},putt:{n:'Putt',d:'Putt imbucati',ab:'putt',an:'Occhio da green',ad:'la buca è più larga'}};
 export const soglia=l=>5*l*(l+1),grado=x=>{let l=0;while(l<10&&x>=soglia(l+1))l++;return l};

@@ -31,5 +31,7 @@ Green: `c.segni` (pitchmark, in fisica.js), `pitch`, `forca`, `altra` in scena.j
 
 Danè: `DANE` (guadagni e prezzi) e `PACCHI` in dati.js; `paga`, `negozio`, `compra` in gioco.js.
 
+Esultanze: `ESULTA` in scena.js (pose delle braccia nel tempo), nomi e sblocchi in dati.js. Anteprima delle modifiche: `mostra` e `anteprima` in gioco.js. Personaggi segreti: rarità `x` in dati.js, `segreta` in gioco.js (1% a carta, ne basta una).
+
 Fonti: forme © contributori OpenStreetMap (ODbL) via Overture Maps; rilievo Terrain Tiles (AWS Open Data); par, metri e hcp da brianzagolf.it.
 Non reali: micro-rilievo dei green (pendenza limitata al 2,4%), battitore della 14 (non mappato, messo alla distanza ufficiale), parte delle specie e altezze degli alberi.
