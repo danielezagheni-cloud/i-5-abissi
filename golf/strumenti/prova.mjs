@@ -1,4 +1,4 @@
-// Gioca ogni buca seguendo i suggerimenti del gioco: node golf/strumenti/prova.mjs [campo: brianza, arzaga, robinie, chervo]
+// Gioca ogni buca seguendo i suggerimenti del gioco: node golf/strumenti/prova.mjs [campo: brianza, arzaga, robinie, chervo, tolcinasco]
 import{GEO}from'../geo.js';import{Campo,lancia,passo,linea,bersaglio,mazzaPer,SUP,MAZZE,corsaMax,rng,dosa}from'../fisica.js';
 const K=process.argv[2];if(K&&!GEO[K]){GEO[K]=(await import(`../geo_${K}.js`)).default}
 const st={pot:1,eff:.8,vento:0},R=rng(3);let male=0;

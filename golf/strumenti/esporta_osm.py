@@ -1,7 +1,7 @@
 """Genera golf/geo_<campo>.js dai dati OpenStreetMap salvati in JSON (Overpass, "out body geom").
 pip install requests shapely pillow numpy ; python3 golf/strumenti/esporta_osm.py arzaga dati.json [vialetti.json]
 Linee, green, tee, bunker e acqua: OpenStreetMap. Rilievo: Terrain Tiles. Par e hcp: cartellini dei circoli. Metri: misurati sulla linea della mappa.
-Dove gli alberi non sono mappati (Arzaga, Chervò) se ne aggiungono di decorativi nel rough, a più di 24 m dalla linea di gioco."""
+Dove gli alberi non sono mappati (Arzaga, Chervò, Tolcinasco) se ne aggiungono di decorativi nel rough, a più di 24 m dalla linea di gioco."""
 import math,json,os,io,sys,re
 import requests,numpy as np
 from PIL import Image
@@ -12,7 +12,8 @@ from shapely.geometry import LineString,Point,Polygon,box
 CAMPI=dict(
  arzaga=dict(ref=[str(i) for i in range(1,19)],par=[4,3,5,4,4,4,3,5,4,4,5,4,3,5,4,4,3,4],hcp=[16,18,4,2,14,10,12,6,8,15,9,13,11,5,3,1,17,7]),
  robinie=dict(ref=[str(i) for i in range(1,19)],par=[4,4,3,4,5,4,4,3,5,4,3,4,5,4,4,3,5,4],hcp=[9,17,15,3,13,7,1,11,5,16,18,2,10,8,6,14,12,4]),
- chervo=dict(ref=[f'{n} {i}' for n in('Benaco','Solferino') for i in range(1,10)],par=[4,5,4,4,3,4,4,3,5,4,3,4,5,3,5,4,4,4],hcp=[4,14,6,16,8,10,2,18,12,1,13,3,5,15,17,11,9,7]))
+ chervo=dict(ref=[f'{n} {i}' for n in('Benaco','Solferino') for i in range(1,10)],par=[4,5,4,4,3,4,4,3,5,4,3,4,5,3,5,4,4,4],hcp=[4,14,6,16,8,10,2,18,12,1,13,3,5,15,17,11,9,7]),
+ tolcinasco=dict(ref=[str(i) for i in range(1,19)],par=[5,4,4,4,3,4,4,3,5,4,4,5,4,3,5,3,4,4],hcp=[13,7,5,1,17,3,9,15,11,16,6,12,8,18,10,14,4,2]))
 K=sys.argv[1];C=CAMPI[K];E=json.load(open(sys.argv[2]))['elements']
 h=lambda a,b:math.hypot(a[0]-b[0],a[1]-b[1])
 conf=[e for e in E if e['tags'].get('leisure')=='golf_course']
