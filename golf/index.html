@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Buca Libera</title>
+<meta name="description" content="GPS da golf libero: distanze dal green, segnapunti e statistiche, senza abbonamento.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<link rel="icon" href="icone/icona-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Buca Libera">
+<meta name="theme-color" content="#0f3d2a">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main id="page"></main>
+<section id="play" hidden>
+  <div id="map"></div>
+  <header id="top"></header>
+  <aside id="yards" aria-live="off"></aside>
+  <div id="hint" hidden></div>
+  <footer id="bar"></footer>
+</section>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status"></div>
+<script src="lib/maplibre-gl.js" defer></script>
+<script type="module" src="app.js"></script>
+</body></html>
