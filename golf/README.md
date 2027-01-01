@@ -47,3 +47,5 @@ Menu: quattro sezioni nella barra in basso; `PAGINE` in gioco.js descrive ogni p
 Buche: `sorteggia` in gioco.js le pesca da un mazzo per campo (`S.mazzo`), senza ripetizioni finché non sono uscite tutte; vale per Partita e Carriera.
 
 Gruppo: le regole (turni, Louisiana, 4 palle, singoli) stanno in `gruppo.js`, senza grafica; `strumenti/prova_gruppo.mjs` le prova. In gioco.js `P.G` sono i posti, `P.turno` la persona che gioca, `P.cpu` il computer di turno. I personaggi propri sono in `S.mie`, quello in uso è `S.io`.
+
+App Android: `android/costruisci.sh CHIAVE.jks uscita.apk` mette il gioco in un apk che funziona senza rete. La chiave di firma non sta nel repository: senza la stessa chiave un aggiornamento non si installa sopra la versione vecchia. A ogni aggiornamento va alzato `versionCode`.

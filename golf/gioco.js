@@ -503,4 +503,8 @@ function ciclo(t){requestAnimationFrame(ciclo);if(crea==null&&sc.cam.view?.enabl
 if(!mioCampo(S.campo)||S.campo!=='brianza'&&!await scarica(S.campo))S.campo='brianza';
 menu();if(!S.io.fatto){tab='pers';atelier(1)}requestAnimationFrame(ciclo);
 document.addEventListener('visibilitychange',()=>{ult=performance.now();try{ac?.[document.hidden?'suspend':'resume']()}catch{}});
+// app Android: tasto indietro (1 = gestito qui, 0 = esci), avviso di gioco pronto, niente suoni in secondo piano
+window.__indietro=()=>{const p=$('#pannello');if(!p.hidden){const n=p.querySelector('#no');if(n)n.click();else menu();return 1}if(fase!=='menu'){menu();return 1}if(crea!=null){if(!S.io.fatto)return 0;$('#fatto').click();return 1}if(pila.length){indietro();return 1}if(tab!=='gioca'){$('#tab-gioca').click();return 1}return 0};
+requestAnimationFrame(()=>requestAnimationFrame(()=>window.Ponte?.pronto()));
+document.addEventListener('visibilitychange',()=>{try{document.hidden?ac?.suspend():ac?.resume()}catch{}});
 window.__pop={rivesti(){vestiIo(1);vesti(og('g0'))},get P(){return P},get fase(){return fase},S,sc,mira,prossimo,carte,nuova,sfida,nuovoGruppo,forma,persona,tira,iniziaBuca,gareggia,vaiCampo}; // per i test
