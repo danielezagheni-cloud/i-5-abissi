@@ -74,26 +74,44 @@ function openCourse(c) {
 }
 const PARTS = { a: ['Buche 1–9', [0]], b: ['Buche 10–18', [1]], c: ['Buche 19–27', [2]], ab: ['1–9 e 10–18', [0, 1]], bc: ['10–18 e 19–27', [1, 2]], ca: ['19–27 e 1–9', [2, 0]] };
 const partsOf = h => h.length <= 9 ? [] : Object.keys(PARTS).filter(k => h.length >= 27 || k === 'a' || k === 'b');
-const part = () => { const h = S.c.routes[S.r].holes, p = PARTS[S.part]; return p ? p[1].flatMap(i => h.filter(x => Math.ceil(x.n / 9) === i + 1)) : h; };
+// Score ufficiale del giro scelto: ordine delle buche per difficolta' e valori dei tee.
+const cardOf = () => S.c.routes[S.r].cards?.[S.part];
+const part = () => {
+  const h = S.c.routes[S.r].holes, p = PARTS[S.part], si = cardOf()?.si;
+  const hs = p ? p[1].flatMap(i => h.filter(x => Math.ceil(x.n / 9) === i + 1)) : h;
+  return si ? hs.map((x, i) => ({ ...x, si: si[i] })) : hs;
+};
+const partName = k => { const n = S.c.routes[S.r].nines; return n ? PARTS[k][1].map(i => n[i]).join(' + ') : PARTS[k][0]; };
+// La FIG riserva il suo database ai fornitori autorizzati: qui solo il link, mai le credenziali.
+const figNote = () => {
+  const d = cfg.hcpAt ? Math.floor((Date.now() - cfg.hcpAt) / 864e5) : null;
+  const t = d == null ? 'Inserisci il tuo HCP index: lo trovi nell’area riservata della FIG.' : d > 14 ? `Il tuo HCP index è di ${d} giorni fa: controlla se è cambiato.` : `HCP index aggiornato ${d ? d === 1 ? 'ieri' : d + ' giorni fa' : 'oggi'}.`;
+  return `<p class="soft">${t} <a href="https://areariservata.federgolf.it/" target="_blank" rel="noopener noreferrer">Apri l’area riservata FIG</a></p>`;
+};
+const teeKey = t => t.name + ' ' + t.sex;
+// Tee del giocatore: quello scelto, altrimenti il giallo uomini.
+const teeOf = p => { const ts = cardOf()?.tees || []; return ts.find(t => teeKey(t) === p.tee) || ts.find(t => teeKey(t) === 'Giallo M') || ts[0]; };
+const rate = (p, par, n) => { const rt = S.c.routes[S.r], t = teeOf(p), own = !t && !(n === 9 && rt.holes.length > 9); return G.playing(p.hcp, par, n, t ? t.slope : own ? rt.slope : null, t ? t.cr : own ? rt.cr : null); };
 function setup() {
   const { c } = S, rt = c.routes[S.r], hs = part(), par = hs.reduce((s, h) => s + h.par, 0);
-  const cr = hs.length === 9 && rt.holes.length > 9 ? null : rt.cr, slope = cr ? rt.slope : null;
+  const tees = cardOf()?.tees || [], okSi = !!cardOf()?.si || !rt.guessSi;
   const guess = hs.some(h => h.guessPar), missing = hs.filter(h => !h.line).length;
   page(head(esc(c.name), `${hs.length} buche, par ${par}`) + `<div class="body">
    ${c.noHoles || missing ? `<p class="note">${missing} buche non sono ancora disegnate. Puoi segnare tee e green dalla mappa mentre giochi, oppure usare solo il segnapunti.</p>` : ''}
-   ${guess || rt.guessSi ? `<p class="note">${guess && rt.guessSi ? 'Alcuni par e la difficoltà delle buche (HCP) sono stimati' : guess ? 'Alcuni par sono stimati' : 'La difficoltà delle buche (HCP) manca ed è provvisoria'}. Correggili con lo score del campo: servono per i punti Stableford.</p>` : ''}
+   ${guess || !okSi ? `<p class="note">${guess && !okSi ? 'Alcuni par e la difficoltà delle buche (HCP) sono stimati' : guess ? 'Alcuni par sono stimati' : 'La difficoltà delle buche (HCP) manca ed è provvisoria'}. Correggili con lo score del campo: servono per i punti Stableford.</p>` : ''}
    ${c.routes.length > 1 ? `<label>Percorso<select id="route">${c.routes.map((r, i) => `<option value="${i}" ${i === S.r ? 'selected' : ''}>${esc(r.name || 'Percorso ' + (i + 1))} (${r.holes.length} buche)</option>`).join('')}</select></label>` : ''}
-   ${rt.holes.length > 9 ? `<label>Buche<select id="part"><option value="all">Tutte</option>${partsOf(rt.holes).map(k => `<option value="${k}" ${S.part === k ? 'selected' : ''}>${PARTS[k][0]}</option>`).join('')}</select></label>` : ''}
+   ${rt.holes.length > 9 ? `<label>Buche<select id="part"><option value="all">Tutte</option>${partsOf(rt.holes).map(k => `<option value="${k}" ${S.part === k ? 'selected' : ''}>${esc(partName(k))}</option>`).join('')}</select></label>` : ''}
    <h2>Giocatori</h2>
-   <div id="players">${[{ name: cfg.name, hcp: cfg.hcp }, ...cfg.mates].map((p, i) => `<div class="row"><label>Nome<input data-p="${i}" data-f="name" value="${esc(p.name)}"></label><label style="flex:0 0 112px">HCP index<input data-p="${i}" data-f="hcp" inputmode="decimal" value="${esc(String(p.hcp).replace('.', ','))}"></label>${i ? `<button class="bad" data-do="delMate" data-i="${i - 1}">Togli</button>` : ''}</div>`).join('')}</div>
+   ${figNote()}
+   <div id="players">${[cfg, ...cfg.mates].map((p, i) => `<div class="row"><label>Nome<input data-p="${i}" data-f="name" value="${esc(p.name)}"></label><label style="flex:0 0 112px">HCP index<input data-p="${i}" data-f="hcp" inputmode="decimal" value="${esc(String(p.hcp).replace('.', ','))}"></label>${tees.length ? `<label style="flex:1 0 130px">Tee<select data-p="${i}" data-f="tee">${tees.map(t => `<option value="${esc(teeKey(t))}" ${t === teeOf(p) ? 'selected' : ''}>${esc(t.name)} ${t.sex === 'F' ? 'donne' : 'uomini'}</option>`).join('')}</select></label>` : ''}${i ? `<button class="bad" data-do="delMate" data-i="${i - 1}">Togli</button>` : ''}</div>`).join('')}</div>
    ${cfg.mates.length < 3 ? '<button data-do="addMate">Aggiungi giocatore</button>' : ''}
-   <p class="soft">Handicap di gioco: ${[cfg, ...cfg.mates].map(p => `${esc(p.name)} ${G.playing(p.hcp, par, hs.length, slope, cr)}`).join(', ')}.</p>
+   <p class="soft">Handicap di gioco: ${[cfg, ...cfg.mates].map(p => `${esc(p.name)} ${rate(p, par, hs.length)}`).join(', ')}.</p>
    <button class="go" style="width:100%;min-height:58px;margin-top:10px;font-size:20px" data-do="start" ${hs.length ? '' : 'disabled'}>Inizia il giro</button>
    <h2>Dati del campo</h2>
-   <div class="row"><label>Course rating<input data-r="cr" inputmode="decimal" value="${esc(rt.cr ? String(rt.cr).replace('.', ',') : '')}" placeholder="es. 71,2"></label><label>Slope<input data-r="slope" inputmode="numeric" value="${esc(rt.slope || '')}" placeholder="es. 128"></label></div>
-   <p class="soft">Li trovi sullo score, per i tee da cui giochi. Senza, uso il tuo HCP index così com’è.</p>
-   <div class="holes"><span class="soft">Buca</span><span class="soft">Par</span><span class="soft">HCP</span><span class="soft">Metri</span>${rt.holes.map((h, i) => `<b>${h.n}</b><select data-h="${i}" data-f="par" aria-label="Par buca ${h.n}">${[3, 4, 5, 6].map(p => `<option ${p === h.par ? 'selected' : ''}>${p}</option>`).join('')}</select><input data-h="${i}" data-f="si" inputmode="numeric" aria-label="HCP buca ${h.n}" value="${h.si}"><span>${h.line ? Math.round(G.length(h.line)) : '–'}</span>`).join('')}</div>
-   ${rt.guessSi || guess ? '<button data-do="confirmCard" style="margin-top:14px">I dati sono corretti</button>' : ''}
+   ${tees.length ? `<div class="scroll"><table><tr><th>Tee</th><th>Course rating</th><th>Slope</th></tr>${tees.map(t => `<tr><td>${esc(t.name)} ${t.sex === 'F' ? 'donne' : 'uomini'}</td><td>${String(t.cr).replace('.', ',')}</td><td>${t.slope}</td></tr>`).join('')}</table></div>` : `<div class="row"><label>Course rating<input data-r="cr" inputmode="decimal" value="${esc(rt.cr ? String(rt.cr).replace('.', ',') : '')}" placeholder="es. 71,2"></label><label>Slope<input data-r="slope" inputmode="numeric" value="${esc(rt.slope || '')}" placeholder="es. 128"></label></div>
+   <p class="soft">Li trovi sullo score, per i tee da cui giochi. Senza, uso il tuo HCP index così com’è.</p>`}${rt.src ? `<p class="soft">Score da ${esc(rt.src)}. Se il circolo lo ha cambiato, correggi qui sotto.</p>` : ''}
+   <div class="holes"><span class="soft">Buca</span><span class="soft">Par</span><span class="soft">HCP</span><span class="soft">Metri</span>${hs.map(h => [h, rt.holes.findIndex(x => x.n === h.n)]).map(([h, i]) => `<b>${h.n}</b><select data-h="${i}" data-f="par" aria-label="Par buca ${h.n}">${[3, 4, 5, 6].map(p => `<option ${p === h.par ? 'selected' : ''}>${p}</option>`).join('')}</select><input data-h="${i}" data-f="si" inputmode="numeric" aria-label="HCP buca ${h.n}" value="${h.si}"><span>${h.line ? Math.round(G.length(h.line)) : '–'}</span>`).join('')}</div>
+   ${!okSi || guess ? '<button data-do="confirmCard" style="margin-top:14px">I dati sono corretti</button>' : ''}
   </div>`);
 }
 function keep(c) { // salva o aggiorna il campo sul telefono
@@ -111,7 +129,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'part') { S.part = t.value; setup(); }
   else if (d.p) {
     const o = +d.p ? cfg.mates[d.p - 1] : cfg;
-    if (d.f === 'hcp') { const n = decimal(t.value); if (n == null || n < -10 || n > 54) toast('L’HCP index va da -10 (plus) a 54.'); else o.hcp = n; } else o.name = t.value.trim() || 'Giocatore';
+    if (d.f === 'hcp') { const n = decimal(t.value); if (n == null || n < -10 || n > 54) toast('L’HCP index va da -10 (plus) a 54.'); else { o.hcp = n; o.hcpAt = Date.now(); } } else if (d.f === 'tee') o.tee = t.value; else o.name = t.value.trim() || 'Giocatore';
     saveCfg(); setup();
   } else if (d.r) {
     const v = decimal(t.value), ok = d.r === 'cr' ? v >= 25 && v <= 85 : v >= 55 && v <= 155;
@@ -119,7 +137,7 @@ document.addEventListener('change', e => {
     keep(S.c); setup();
   } else if (d.h) {
     const h = S.c.routes[S.r].holes[d.h], v = parseInt(t.value, 10);
-    if (d.f === 'par') { h.par = v; delete h.guessPar; } else if (v >= 1 && v <= 18) h.si = v; else { toast('L’HCP della buca va da 1 a 18.'); t.value = h.si; }
+    if (d.f === 'par') { h.par = v; delete h.guessPar; } else if (v >= 1 && v <= 18) { const c = cardOf(); if (c?.si) c.si[part().findIndex(x => x.n === h.n)] = v; else h.si = v; } else { toast('L’HCP della buca va da 1 a 18.'); t.value = h.si; }
     keep(S.c);
   } else if (d.c) {
     const c = cfg.clubs[d.c];
@@ -277,6 +295,7 @@ function draw() {
     const ring = h.g >= 0 ? round.feats[h.g].r : null, end = ring ? G.centroid(ring) : h.line.at(-1), g = G.green(w.at, ring, end), pin = round.pins[round.cur];
     // Superato il mirino non serve piu'.
     if (P.aim && w.live && !P.set && G.dist(w.at, end) < G.dist(P.aim, end) + 10) P.aim = null;
+    if (P.aim && w.live && !P.set && G.dist(w.at, P.aim) > G.dist(w.at, end)) P.aim = null;
     const flag = pin || end, dF = G.dist(w.at, flag), main = pin ? dF : g.center, tgt = P.aim || flag, dT = G.dist(w.at, tgt), e0 = G.elev(round.q, w.at), e1 = G.elev(round.q, tgt), up = e0 == null || e1 == null ? 0 : e1 - e0, club = best(dT + up);
     y.innerHTML = `<span class="src">${pin ? 'Alla bandiera' : 'Centro green'}, ${unit()}</span><span class="n">${D(main)}</span>${ring ? `<div>Fondo <b>${D(g.back)}</b></div>${pin ? `<div>Centro <b>${D(g.center)}</b></div>` : ''}<div>Inizio <b>${g.on ? 'sul green' : D(g.front)}</b></div>` : ''}${club && main > 25 ? `<div><span>${P.aim ? 'Al mirino' : 'Bastone'}</span></div><strong>${esc(club[0])}</strong>` : ''}
      ${Math.abs(up) >= 2 && dT > 40 ? `<span class="src">${up > 0 ? 'In salita' : 'In discesa'} ${Math.abs(Math.round(up))} m: ${P.aim ? 'il mirino ' : ''}gioca <b>${D(dT + up)}</b></span>` : ''}${gf?.t && !gf.s ? `<span class="src">Green, probabile: ${slopeInfo([[0, 0, ...gf.t]], G.bearing(h.line.at(-2), h.line.at(-1))).toLowerCase().replace(', in media', ', circa')}</span>` : ''}${windText(w.at, tgt)}${gf?.s ? '<button data-do="slopes">Pendenze green</button>' : ''}<span class="src ${w.live ? (gps.acc > 15 ? 'warn' : '') : 'warn'}">${w.live ? `GPS ±${Math.round(gps.acc)} m` : gpsErr || (gps ? 'Lontano dalla buca:' : 'Senza GPS:') + (P.pre ? ' misuro dal punto scelto' : ' misuro dal tee')}</span>`;
@@ -364,8 +383,8 @@ const DO = {
   confirmCard: () => { const r = S.c.routes[S.r]; if (new Set(r.holes.map(h => h.si)).size < r.holes.length) return toast('Due buche hanno lo stesso HCP: controlla la colonna.'); delete r.guessSi; r.holes.forEach(h => delete h.guessPar); keep(S.c); setup(); },
   start: () => {
     if (round && !confirm(`Hai un giro in corso a ${round.name}. Lo abbandono e ne inizio uno nuovo?`)) return;
-    const c = S.c, rt = c.routes[S.r], hs = clone(part()), par = hs.reduce((s, h) => s + h.par, 0), half = hs.length === 9 && rt.holes.length > 9;
-    const ps = [cfg, ...cfg.mates].map(p => ({ name: p.name, ch: G.playing(p.hcp, par, hs.length, half ? null : rt.slope, half ? null : rt.cr) }));
+    const c = S.c, hs = clone(part()), par = hs.reduce((s, h) => s + h.par, 0);
+    const ps = [cfg, ...cfg.mates].map(p => ({ name: p.name, ch: rate(p, par, hs.length) }));
     round = { course: c.id, route: S.r, name: c.name, at: c.at, demo: !!c.demo, date: Date.now(), cur: 0, holes: hs, feats: c.feats, q: c.q, pins: {}, players: ps, score: ps.map(() => hs.map(blankScore)), shots: hs.map(() => []) };
     saveRound(); enter();
   },
