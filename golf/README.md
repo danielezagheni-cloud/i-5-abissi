@@ -45,3 +45,5 @@ Campi: `CAMPI` in dati.js (nome, prezzo, rarità); geometrie in `geo_<chiave>.js
 Menu: quattro sezioni nella barra in basso; `PAGINE` in gioco.js descrive ogni pagina (contenuto `c`, bottoni fissi `f`, collegamenti `l`), `vai` e `indietro` le impilano. Il guardaroba legge sezioni, gruppi e voci da `SEZ` in dati.js.
 
 Buche: `sorteggia` in gioco.js le pesca da un mazzo per campo (`S.mazzo`), senza ripetizioni finché non sono uscite tutte; vale per Partita e Carriera.
+
+Gruppo: le regole (turni, Louisiana, 4 palle, singoli) stanno in `gruppo.js`, senza grafica; `strumenti/prova_gruppo.mjs` le prova. In gioco.js `P.G` sono i posti, `P.turno` la persona che gioca, `P.cpu` il computer di turno. I personaggi propri sono in `S.mie`, quello in uso è `S.io`.
