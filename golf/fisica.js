@@ -23,13 +23,13 @@ export const MAZZE=[
 
 const CLASSI=['fairway','green','tee','bunker','water','forest','path'];
 export class Campo{
- constructor(h,seme=1,ril){
+ constructor(h,seme=1,ril,buche){
   this.h=h;let xs=h.line.map(p=>p[0]),ys=h.line.map(p=>p[1]);
   this.x0=Math.floor(Math.min(...xs)-140);this.y0=Math.floor(Math.min(...ys)-140);
   this.W=Math.ceil(Math.max(...xs)+140-this.x0);this.H=Math.ceil(Math.max(...ys)+140-this.y0);
   this.nx=this.W*RES;this.ny=this.H*RES;this.cov={};
   for(const k of CLASSI)this.cov[k]=this.raster(h[k]);
-  this.quote(seme,ril);this.asta=h.asta||this.trovaAsta();this.alberi=this.pianta(rng(seme*77+5));
+  this.quote(seme,ril);if(buche)this.confine(buche);this.asta=h.asta||this.trovaAsta();this.alberi=this.pianta(rng(seme*77+5));
  }
  raster(polys){ // copertura 0-255, due sottorighe per cella
   const {nx,ny}=this,o=new Uint8Array(nx*ny),S=2,row=new Float32Array(nx);
@@ -47,7 +47,26 @@ export class Campo{
   if(i<0||j<0||i>=this.nx-1||j>=this.ny-1)return 0;const f=u-i,g=v-j,q=j*this.nx+i,n=this.nx;
   return((a[q]*(1-f)+a[q+1]*f)*(1-g)+(a[q+n]*(1-f)+a[q+n+1]*f)*g)/255}
  distLinea(x,y){let m=1e9;const L=this.h.line;for(let i=0;i+1<L.length;i++){const[a,b]=L[i],[c,d]=L[i+1],t=cl(((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2),0,1);m=Math.min(m,Math.hypot(x-a-t*(c-a),y-b-t*(d-b)))}return m}
- sup(x,y){if(this.distLinea(x,y)>120)return'ob';for(const k of['bunker','path','water','green','tee','fairway','forest'])if(this.at(k,x,y)>.5)return k;return'rough'}
+ /* Confine della buca: si sta entro 42 m dalla linea di gioco (20 dentro le curve, per non tagliarle) o sul proprio fairway, e dalla propria parte rispetto alle buche vicine.
+    Il resto, comprese le altre buche e la scorciatoia dentro le curve, è fuori limite. Griglia di 2 m con valori 0-1, sfumati sul bordo. */
+ confine(buche){const[ox,oy,an]=this.h.o,R=Math.PI/180,c=Math.cos(an*R),s=Math.sin(an*R),{gx,gy,P}=this,N=gx*gy,L=this.h.line,F=L.at(-1);
+  const V=buche.filter(h=>h!==this.h&&h.n!==this.h.n).map(h=>{const[a,b,t]=h.o,u=Math.cos(-t*R),v=Math.sin(-t*R);return h.line.map(([x,y])=>{const X=a+x*u-y*v-ox,Y=b+x*v+y*u-oy;return[X*c-Y*s,X*s+Y*c]})}).filter(l=>l.some(p=>this.distLinea(...p)<260));
+  const dist=(L,x,y)=>{let m=1e9;for(let i=0;i+1<L.length;i++){const[a,b]=L[i],[p,q]=L[i+1],t=cl(((x-a)*(p-a)+(y-b)*(q-b))/((p-a)**2+(q-b)**2),0,1);m=Math.min(m,Math.hypot(x-a-t*(p-a),y-b-t*(q-b)))}return m};
+  // margine: dentro le curve, cioè verso la retta tee-green, si stringe quanto più la buca se ne allontana
+  const fl=Math.hypot(F[0],F[1]),nx=-F[1]/fl,ny=F[0]/fl,marg=(x,y)=>{let m=1e9,X=0,Y=0;for(let i=0;i+1<L.length;i++){const[a,b]=L[i],[p,q]=L[i+1],t=cl(((x-a)*(p-a)+(y-b)*(q-b))/((p-a)**2+(q-b)**2),0,1),u=a+t*(p-a),v=b+t*(q-b),e=Math.hypot(x-u,y-v);if(e<m){m=e;X=u;Y=v}}const k=X*nx+Y*ny,z=x*nx+y*ny;return Math.abs(k)>8&&(z-k)*k<0?42-22*cl((Math.abs(k)-8)/16,0,1):42};
+  let g=new Float32Array(N);const seme=[];
+  for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const x=this.x0+i*P,y=this.y0+j*P,d=dist(L,x,y);if(d>75)continue;
+   if(d<=20||Math.hypot(x-F[0],y-F[1])<32){g[j*gx+i]=1;continue}
+   const prato=this.at('fairway',x,y)>.5;if(d>42&&!prato||!prato&&d>marg(x,y))continue;let mio=true;for(const l of V)if(dist(l,x,y)<d){mio=false;break}
+   if(mio){g[j*gx+i]=1;if(prato&&d>14)seme.push(i,j)}}
+  for(let q=0;q<seme.length;q+=2)for(let v=-4;v<5;v++)for(let u=-4;u<5;u++){const i=seme[q]+u,j=seme[q+1]+v;if(u*u+v*v<17&&i>0&&j>0&&i<gx-1&&j<gy-1)g[j*gx+i]=1}
+  // resta solo la parte collegata al tee, poi il bordo si ammorbidisce
+  const o=new Float32Array(N),k0=Math.round(-this.y0/P)*gx+Math.round(-this.x0/P),Q=[k0];o[k0]=1;while(Q.length){const k=Q.pop();for(const w of[k-1,k+1,k-gx,k+gx])if(w>=0&&w<N&&g[w]&&!o[w]){o[w]=1;Q.push(w)}}
+  g=o;for(let q=0;q<4;q++){const b=g.slice();for(let j=1;j<gy-1;j++)for(let i=1;i<gx-1;i++){const k=j*gx+i;g[k]=(b[k]*2+b[k-1]+b[k+1]+b[k-gx]+b[k+gx])/6}}
+  this.lim=g}
+ dentro(x,y){const u=(x-this.x0)/this.P,v=(y-this.y0)/this.P,i=Math.floor(u),j=Math.floor(v),n=this.gx,g=this.lim;if(i<0||j<0||i>=n-1||j>=this.gy-1)return 0;const f=u-i,h=v-j,k=j*n+i;
+  return(g[k]*(1-f)+g[k+1]*f)*(1-h)+(g[k+n]*(1-f)+g[k+n+1]*f)*h}
+ sup(x,y){if(this.lim?this.dentro(x,y)<.5&&this.at('water',x,y)<=.5:this.distLinea(x,y)>120)return'ob';for(const k of['bunker','path','water','green','tee','fairway','forest'])if(this.at(k,x,y)>.5)return k;return'rough'}
  // Rilievo reale (griglia di 20 m) + piccole ondulazioni inventate; laghi in piano e green addolciti perché si possa puttare
  quote(seme,ril){const r=rng(seme*991),f=[...Array(4)].map(()=>r()*6.28),P=2;this.P=P;
   const gx=this.gx=Math.ceil(this.W/P)+1,gy=this.gy=Math.ceil(this.H/P)+1,N=gx*gy;let z=new Float32Array(N);
@@ -99,15 +118,18 @@ export function lancia(c,b,o){ // o: mazza,potenza(0-1.1),ang,su,lato,st:{pot,ef
  else{a=(M.a-(o.su||0)*4)*Math.PI/180;v=Math.sqrt(M.c*o.potenza*o.st.pot*o.lie*G/Math.sin(2*M.a*Math.PI/180))}
  s.vx=s.dx*v*Math.cos(a);s.vy=s.dy*v*Math.cos(a);s.vz=v*Math.sin(a);s.z+=.03;return s}
 
+export const SORVOLO=45;
 export function passo(c,s,cup=true){ // avanza DT; restituisce un evento o undefined
  let ev;s.t+=DT;
  if(s.m==='air'){
   const h=Math.hypot(s.vx,s.vy)||1e-6,k=s.n?0:s.lato*s.eff*2.6;
   s.vx+=(s.w[0]*s.kw+k*s.vy/h)*DT;s.vy+=(s.w[1]*s.kw-k*s.vx/h)*DT;s.vz-=G*DT;
   s.x+=s.vx*DT;s.y+=s.vy*DT;s.z+=s.vz*DT;
+  // chi sorvola più di SORVOLO metri fuori dai paletti sta tagliando la buca: all'atterraggio è fuori limite
+  if(c.lim&&!s.n&&(s.kf=(s.kf||0)+1)%8===0&&c.dentro(s.x,s.y)<.5)s.fo=(s.fo||0)+h*DT*8;
   if(s.z-c.alt(s.x,s.y)<17&&!s.tree){const t=c.alberoIn(s.x,s.y,s.z);if(t){s.tree=1;s.vx*=.22;s.vy*=.22;s.vz=Math.min(s.vz*.2,0);s.lato=0;ev='albero'}}
   const z=c.alt(s.x,s.y);
-  if(s.z<=z){s.z=z;const n=c.sup(s.x,s.y),S=SUP[n];s.sup=n;
+  if(s.z<=z){s.z=z;let n=c.sup(s.x,s.y);if(s.fo>SORVOLO&&n!=='water')n='ob';const S=SUP[n];s.sup=n;
    if(n==='water'){s.m='stop';return'acqua'} if(n==='ob'){s.m='stop';return'ob'}
    if(cup&&n==='green'&&!s.n&&s.vz<-6&&c.segni)c.segni.push(s.mio={x:s.x,y:s.y,ok:false}); // pitchmark
    const M=c.met||SECCO;s.vx*=S.hf*M.hf;s.vy*=S.hf*M.hf;s.vz=-s.vz*S.rb*M.rb;const q=s.su*s.eff*S.grip*(s.su<0?6.5:4)/(1+s.n*1.6);s.vx+=s.dx*q;s.vy+=s.dy*q;s.n++;
@@ -127,7 +149,7 @@ export function passo(c,s,cup=true){ // avanza DT; restituisce un evento o undef
   if(s.m==='roll'&&d<.115&&!s.bordo){s.bordo=1;const u=(c.asta.x-s.x)/(d||1),w=(c.asta.y-s.y)/(d||1),q=cl(d/.115,0,1)*.42*v;s.vx=(s.vx+u*q)*.72;s.vy=(s.vy+w*q)*.72;ev='bordo'}}
  return ev}
 
-export function traiettoria(c,b,o){const s=lancia(c,b,o.vedeVento?o:{...o,vento:[0,0]}),p=[];let i=0;while(s.m==='air'&&i++<2400){if(i%10===1)p.push([s.x,s.y,s.z]);const e=passo(c,s,false);if(e==='rimbalzo'||e==='acqua'||e==='ob')break}p.push([s.x,s.y,s.z]);return p}
+export function traiettoria(c,b,o){const s=lancia(c,b,o.vedeVento?o:{...o,vento:[0,0]}),p=[];let i=0;while(s.m==='air'&&i++<2400){if(i%10===1)p.push([s.x,s.y,s.z]);const e=passo(c,s,false);if(e==='rimbalzo'||e==='acqua'||e==='ob'){p.fuori=e==='ob';break}}p.push([s.x,s.y,s.z]);return p}
 
 // Linea ideale del putt: cerca angolo e corsa che portano la palla in buca con un filo di velocità
 export function linea(c,b){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y),a0=Math.atan2(A.x-b.x,A.y-b.y);
@@ -139,12 +161,12 @@ export function linea(c,b){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y),a0=Math.
 export const corsaMax=(d,tetto=55)=>cl(d*1.8,5,tetto);
 export function mazzaPer(d,st,lie){if(lie<.75&&d<60)return 7;for(let i=7;i>=0;i--)if(MAZZE[i].c*st.pot*lie*.98>=d*.9)return i;return 0}
 // Punto consigliato lungo il percorso: l'asta se è a tiro, altrimenti il fairway
-export function bersaglio(c,b,max,traRami){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y);if(c.mirino)return{x:A.x,y:A.y,asta:1};const asciutto=(x,y)=>!['water','bunker'].includes(c.sup(b.x+(x-b.x)*.9,b.y+(y-b.y)*.9));const pulito=(x,y)=>{if(traRami)return true;const e=Math.hypot(x-b.x,y-b.y),st={pot:max/MAZZE[0].c,eff:0,vento:0};let m=mazzaPer(e,st,1),p=e*.92/(MAZZE[m].c*st.pot);const s=lancia(c,b,{mazza:m,potenza:Math.min(1,p),ang:Math.atan2(x-b.x,y-b.y),lie:1,st});for(let i=0;i<3000&&s.m!=='stop';i++){const v=passo(c,s,false);if(v==='albero')return false;if(v)break}return true};
+export function bersaglio(c,b,max,traRami){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y);if(c.mirino)return{x:A.x,y:A.y,asta:1};const asciutto=(x,y)=>!['water','bunker'].includes(c.sup(b.x+(x-b.x)*.9,b.y+(y-b.y)*.9));const pulito=(x,y)=>{if(traRami)return true;const e=Math.hypot(x-b.x,y-b.y),st={pot:max/MAZZE[0].c,eff:0,vento:0};let m=mazzaPer(e,st,1),p=e*.92/(MAZZE[m].c*st.pot);const s=lancia(c,b,{mazza:m,potenza:Math.min(1,p),ang:Math.atan2(x-b.x,y-b.y),lie:1,st});for(let i=0;i<3000&&s.m!=='stop';i++){const v=passo(c,s,false);if(v==='albero'||v==='ob')return false;if(v)break}return true};
  if(d*.93<=max&&(d<130||asciutto(A.x,A.y))&&(d<60||pulito(A.x,A.y)))return{x:A.x,y:A.y,asta:1};
  // tra i colpi che atterrano in fairway e si fermano all'asciutto vince quello che avanza di più
  const L=c.h.line,avanza=(x,y)=>{let m=1e9,o=0,t=0;for(let i=0;i+1<L.length;i++){const[p,q]=L[i],[u,v]=L[i+1],n=Math.hypot(u-p,v-q),f=cl(((x-p)*(u-p)+(y-q)*(v-q))/n/n,0,1),e=Math.hypot(x-p-f*(u-p),y-q-f*(v-q));if(e<m){m=e;o=t+f*n}t+=n}return o-m*.6};
  const a0=Math.atan2(A.x-b.x,A.y-b.y);const q=[];
- for(let k=-26;k<=26;k++)for(let r=40;r<=max+14;r+=8){const X=Math.sin(a0+k*.04),Y=Math.cos(a0+k*.04),S=f=>c.sup(b.x+X*r*f,b.y+Y*r*f);if(S(.88)!=='fairway'||['water','bunker','ob'].includes(S(1))||S(1.05)==='water')continue;
+ for(let k=-26;k<=26;k++)for(let r=40;r<=max+14;r+=8){const X=Math.sin(a0+k*.04),Y=Math.cos(a0+k*.04),S=f=>c.sup(b.x+X*r*f,b.y+Y*r*f);if(S(.88)!=='fairway'||['water','bunker','ob'].includes(S(1))||['water','ob'].includes(S(1.05)))continue;
   const v=avanza(b.x+X*r,b.y+Y*r);q.push({v,x:b.x+X*r,y:b.y+Y*r})}
  q.sort((a,b)=>b.v-a.v);let best=q[0];for(let i=0;i<q.length&&i<160;i+=4)if(pulito(q[i].x,q[i].y)){best=q[i];break}
  return best?{x:best.x,y:best.y}:{x:A.x,y:A.y,asta:1}}

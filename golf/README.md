@@ -40,7 +40,7 @@ Sfide (`sfide.js`): `GRADINI` livelli, avversari e premi; `GREEN` i 20 green del
 
 Carriera: `TAPPE`, `PREMI`, `ESP`, `ESPL` (ritmo di crescita) in dati.js; `gareggia`, `esitoCar`, `cartaCarriera`, `punto`, `impara` in gioco.js. Sei tappe da 3 a 18 buche, poi nuova stagione con avversari più precisi del 7%.
 
-Campi: `CAMPI` in dati.js (nome, prezzo, rarità); geometrie in `geo_<chiave>.js`, caricate solo quando servono (`scarica`, `usa`, `vetrina` in gioco.js) e generate da `strumenti/esporta_osm.py`. Par e hcp da cartellini pubblici, metri misurati sulla mappa. Ad Arzaga, Chervò e Tolcinasco gli alberi sono decorativi. Verifiche: `prova.mjs <campo>` gioca le 18 buche, `prova_green.mjs` controlla le pendenze.
+Campi: `CAMPI` in dati.js (nome, prezzo, rarità); geometrie in `geo_<chiave>.js`, caricate solo quando servono (`scarica`, `usa`, `vetrina` in gioco.js) e generate da `strumenti/esporta_osm.py`. Par e hcp da cartellini pubblici, metri misurati sulla mappa. Ad Arzaga, Chervò e Tolcinasco gli alberi sono decorativi. Partenze: dopo l’esportazione di Arzaga o Chervò lanciare `strumenti/sposta_tee.py`, che le porta ai metri del cartellino. Confine: ogni buca ha il suo fuori limite (`confine` in fisica.js, paletti in dettagli.js), più stretto dentro le curve; chi lo sorvola per più di `SORVOLO` metri è fuori. `prova_tagli.mjs` misura quanto si guadagna tagliando. Verifiche: `prova.mjs <campo>` gioca le 18 buche, `prova_green.mjs` controlla le pendenze.
 
 Menu: quattro sezioni nella barra in basso; `PAGINE` in gioco.js descrive ogni pagina (contenuto `c`, bottoni fissi `f`, collegamenti `l`), `vai` e `indietro` le impilano. Il guardaroba legge sezioni, gruppi e voci da `SEZ` in dati.js.
 

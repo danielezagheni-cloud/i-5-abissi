@@ -19,7 +19,7 @@ ok(primi([5,4,4]).join()==='1,2','primi');
 // buche vere
 const{GEO}=await import('../geo.js'),{Campo,lancia,passo,colpoRivale,DT,SUP}=await import('../fisica.js');
 const E={ang:.098,forza:.103,putt:.05},t0=Date.now();
-for(const[sq,n]of[['tutti',4],['quattro',4],['louis',4]]){let d=0,q=0;for(const i of[0,2,4,7,10]){const c=new Campo(GEO.brianza.buche[i],GEO.brianza.buche[i].n+40,GEO.brianza.rilievo);c.met=undefined;const par=c.h.par,D=p=>Math.hypot(c.asta.x-p.x,c.asta.y-p.y);
+for(const[sq,n]of[['tutti',4],['quattro',4],['louis',4]]){let d=0,q=0;for(const i of[0,2,4,7,10]){const c=new Campo(GEO.brianza.buche[i],GEO.brianza.buche[i].n+40,GEO.brianza.rilievo,GEO.brianza.buche);c.met=undefined;const par=c.h.par,D=p=>Math.hypot(c.asta.x-p.x,c.asta.y-p.y);
   const gioca=g=>{const o=colpoRivale(c,g.pos,[1,1],E),s=lancia(c,g.pos,o);let F,terra={...g.pos},k=0;while(!F&&k++<30000){const ev=passo(c,s);if(s.sup&&!['water','ob'].includes(s.sup))terra={x:s.x,y:s.y};if(s.m==='stop')F=ev||'ferma'}if(F==='buca')g.buca=g.fatto=true;else if(F==='acqua'||F==='ob'){g.colpi++;if(F==='acqua')g.pos=c.riva(terra,g.pos)}else g.pos={x:s.x,y:s.y}};
   for(let r=0;r<6;r++){const s={sq,b:r,G:Array.from({length:n},()=>({}))};azzera(s);let f,k=0;while((f=turno(s,D)).t!=='fine'&&k++<300){if(f.t==='scegli'){const e=f.L.map(j=>{const g=s.G[j],u=c.sup(g.pos.x,g.pos.y);return attesi(g,D(g.pos),SUP[u].lie,u==='green')});tieni(s,f.L[e[0]<=e[1]?0:1]);continue}const g=s.G[f.i];g.tiri++;g.colpi++;gioca(g);if(!g.fatto&&g.colpi>=par+5){g.colpi=par+5;g.fatto=true}}
    ok(s.G.every(g=>g.fatto),'buca vera non finita');for(const u of unita(s)){d+=punteggio(s,u)-par;q++}}}

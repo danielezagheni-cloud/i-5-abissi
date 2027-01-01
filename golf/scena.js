@@ -82,19 +82,19 @@ vec3 w=${k===2?'vec3(mod(q.x-cen.x,B.x)+cen.x-B.x*.5,cen.y+.25+q.y,mod(q.z-cen.z
   if(this.gruppo){this.s.remove(this.gruppo);this.gruppo.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose?.()});this.tex?.forEach(t=>t.dispose())}
   const g=this.gruppo=new T.Group;this.c=c;this.segnati=false;this.s.add(g);
   this.dome.rotation.y=(c.h.nord)*Math.PI/180+Math.PI; // il centro della tela guarda il nord vero
-  const mk=(a,b,d)=>{const n=c.nx*c.ny,o=new Uint8Array(n*4);for(let i=0;i<n;i++){o[i*4]=a[i];o[i*4+1]=b[i];o[i*4+2]=d[i];o[i*4+3]=255}const t=new T.DataTexture(o,c.nx,c.ny);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
-  const q=c.cov,m1=mk(q.fairway,q.green,q.bunker),m2=mk(q.water,q.tee,q.path);const m3=this.ombreAlberi(c);this.tex=[m1,m2,m3];
+  const mk=(a,b,d,l)=>{const n=c.nx*c.ny,o=new Uint8Array(n*4);for(let i=0;i<n;i++){o[i*4]=a[i];o[i*4+1]=b[i];o[i*4+2]=d[i];o[i*4+3]=l?c.dentro(c.x0+(i%c.nx+.5)/2,c.y0+((i/c.nx|0)+.5)/2)*255:255}const t=new T.DataTexture(o,c.nx,c.ny);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
+  const q=c.cov,m1=mk(q.fairway,q.green,q.bunker,c.lim),m2=mk(q.water,q.tee,q.path);const m3=this.ombreAlberi(c);this.tex=[m1,m2,m3];
   // le maglie coincidono con quelle della fisica (così la palla appoggia davvero) e si allargano solo oltre il bordo
   const B=240,assi=(o,n,L)=>{const q=[];for(let v=o-B;v<o;v+=12)q.push(v);for(let i=0;i<n;i++)q.push(o+i*c.P);for(let v=o+(n-1)*c.P+12;v<=o+L+B;v+=12)q.push(v);return q},xs=assi(c.x0,c.gx,c.W),ys=assi(c.y0,c.gy,c.H),nx=xs.length-1,ny=ys.length-1,pos=new Float32Array((nx+1)*(ny+1)*3),ix=[];
   for(let j=0,k=0;j<=ny;j++)for(let i=0;i<=nx;i++,k+=3){const x=xs[i],y=ys[j];pos[k]=x;pos[k+1]=c.alt(x,y);pos[k+2]=-y;if(i<nx&&j<ny){const a=j*(nx+1)+i,b=a+nx+1;ix.push(a,a+1,b,a+1,b+1,b)}}
   const geo=new T.BufferGeometry;geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();
-  this.uT=this.uT||{value:0};const M=lam('#fff');M.onBeforeCompile=s=>{Object.assign(s.uniforms,{m1:{value:m1},m2:{value:m2},m3:{value:m3},tx:{value:this.tx??=tessuto()},pin:{value:new T.Vector2(c.asta.x,c.asta.y)},o:{value:new T.Vector4(c.x0,c.y0,c.W,c.H)},uT:this.uT,uN:this.uN,uB:this.uB,...Object.fromEntries(Object.entries({cR:'#55b342',cR2:'#409a38',cF:'#8fdc46',cF2:'#6fc235',cG:'#b4e660',cG2:'#97d249',cS:'#ffe9b4',cS2:'#dba957',cW:'#0f8fc9',cW2:'#7fe3f2',cT:'#6acb41',cP:'#e6d3ae'}).map(([k,v])=>[k,{value:C(v)}]))});
+  this.uT=this.uT||{value:0};const M=lam('#fff');M.onBeforeCompile=s=>{Object.assign(s.uniforms,{m1:{value:m1},m2:{value:m2},m3:{value:m3},tx:{value:this.tx??=tessuto()},pin:{value:new T.Vector2(c.asta.x,c.asta.y)},o:{value:new T.Vector4(c.x0,c.y0,c.W,c.H)},uT:this.uT,uN:this.uN,uB:this.uB,uL:{value:c.lim?0:1},...Object.fromEntries(Object.entries({cR:'#55b342',cR2:'#409a38',cF:'#8fdc46',cF2:'#6fc235',cG:'#b4e660',cG2:'#97d249',cS:'#ffe9b4',cS2:'#dba957',cW:'#0f8fc9',cW2:'#7fe3f2',cT:'#6acb41',cP:'#e6d3ae'}).map(([k,v])=>[k,{value:C(v)}]))});
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vG;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG=vec2(position.x,-position.z);');
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec2 vG;uniform sampler2D m1,m2,m3,tx;uniform vec2 pin;uniform vec4 o;uniform float uT,uN,uB;uniform vec3 cR,cR2,cF,cF2,cG,cG2,cS,cS2,cW,cW2,cT,cP;
+varying vec2 vG;uniform sampler2D m1,m2,m3,tx;uniform vec2 pin;uniform vec4 o;uniform float uT,uN,uB,uL;uniform vec3 cR,cR2,cF,cF2,cG,cG2,cS,cS2,cW,cW2,cT,cP;
 float e(float v){float w=max(fwidth(v),.02);return smoothstep(.5-w,.5+w,v);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(12.99,78.2)),dot(i+vec2(1,0),vec2(12.99,78.2)),dot(i+vec2(0,1),vec2(12.99,78.2)),dot(i+1.,vec2(12.99,78.2))))*4375.5);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}`)
-   .replace('#include <map_fragment>',`if(distance(vG,pin)<.1)discard;vec2 uv=(vG-o.xy)/o.zw;vec3 a=vec3(0),b=vec3(0);if(uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.){a=texture2D(m1,uv).rgb;b=texture2D(m2,uv).rgb;}
+   .replace('#include <map_fragment>',`if(distance(vG,pin)<.1)discard;vec2 uv=(vG-o.xy)/o.zw;vec3 a=vec3(0),b=vec3(0);float li=uL;if(uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.){vec4 a4=texture2D(m1,uv);a=a4.rgb;li=a4.a;b=texture2D(m2,uv).rgb;}
 float dist=length(vViewPosition),far=smoothstep(260.,50.,dist),vic=smoothstep(34.,5.,dist);float sh=0.;if(uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.)sh=texture2D(m3,uv).r;
 // fili d'erba: rumore allungato, visibile solo da vicino
 float fA=texture2D(tx,vG*.62).r-.5,fB=texture2D(tx,vG.yx*.17+.3).r-.5,fC=texture2D(tx,vG*2.1).r-.5,vic2=smoothstep(90.,14.,dist);float filo=(fA*1.25+fB*.7)*1.5,corto=(fC*1.3+fA*.5);float mac=n2(vG*.16)*.6+n2(vG*.47)*.4;
@@ -117,6 +117,8 @@ k*=mix(vec3(1),vec3(.42,.55,.66),sh*mix(.92,.6,max(uB,uN*.5)));
 // acqua: fondo scuro, riva chiara, cielo riflesso a sguardo radente e scintille di sole
 float acq=e(b.r)*(1.-e(b.b));if(acq>0.){vec2 q=vG*.55;float w1=n2(q+uT*.4),w2=n2(q*1.9-uT*.55),w3=n2(vG*3.1+vec2(uT*.9,-uT*.6));float gz=1.-abs(normalize(vViewPosition).z*0.+dot(normalize(vViewPosition),normalize((viewMatrix*vec4(0,1,0,0)).xyz)));
 vec3 wc=mix(cW*.82,cW,w1);wc=mix(wc,vec3(.42,.78,.93),pow(gz,3.)*(.55+.35*w2));wc=mix(wc,cW2,smoothstep(1.22,1.34,w1+w2)*.5*far);wc+=smoothstep(.86,.97,w3*.55+w2*.5)*far*.55;wc=mix(cW2*1.02,wc,smoothstep(.5,.95,b.r));wc*=mix(vec3(1),vec3(.62,.72,.78),sh);k=mix(k,wc,acq);}
+// fuori limite: prato spento e riga bianca sul confine
+k=mix(k*vec3(.6,.57,.74),k,smoothstep(.42,.5,li));float lw=max(fwidth(li),.03);k=mix(k,vec3(1.,.98,.95),(1.-smoothstep(lw*.8,lw*1.9,abs(li-.5)))*.85*(1.-acq));
 diffuseColor.rgb=k;`)};
   // erba del green: strati sottili sopra le stesse maglie del terreno, forati a forma di fili
   const LS=9,G2=lam('#fff');G2.onBeforeCompile=s=>{M.onBeforeCompile(s);s.uniforms.uS=this.uS??={value:LS};s.vertexShader=s.vertexShader.replace('varying vec2 vG;','varying vec2 vG;varying float vL;uniform float uS;').replace('vG=vec2(position.x,-position.z);','vG=vec2(position.x,-position.z);vL=(float(gl_InstanceID)+.6)/uS;transformed.y+=vL*.017;');
@@ -201,7 +203,7 @@ diffuseColor.rgb=k*1.3*(.66+.62*vL)*(.86+.28*hh.y)*mix(vec3(1),vec3(1.08,1.02,.8
  raggio(p,max){return cl(p.distanceTo(this.eye)*.0052,.05,this.up.y<.5?9:max)}
  misura(){const q=this.pq,r=this.raggio(q.p,q.max);this.palla.position.copy(q.p);this.palla.position.y+=r*1.04;this.palla.scale.setScalar(r);this.ombra.scale.setScalar(q.om?r*1.25:.001);return r}
  viaPalla(){this.pq=null;this.palla.scale.setScalar(.001);this.ombra.scale.setScalar(.001)}
- mira(x,y,z,r){this.segno.visible=this.anello.visible=x!=null;if(x!=null){const p=V(x,y,z+.15);this.anello.position.copy(p);this.anello.scale.setScalar(Math.max(r,p.distanceTo(this.cam.position)*.022));this.segno.position.copy(p);this.segno.scale.setScalar(Math.max(.5,p.distanceTo(this.cam.position)*.022)*(1+.12*Math.sin(this.t*6)));this.segno.rotation.y=this.t*2}}
+ mira(x,y,z,r,fuori){this.segno.visible=this.anello.visible=x!=null;if(x!=null){const p=V(x,y,z+.15);this.anello.position.copy(p);this.anello.material.color.set(fuori?'#ffffff':'#ff2e74');this.anello.scale.setScalar(Math.max(r,p.distanceTo(this.cam.position)*.022));this.segno.position.copy(p);this.segno.scale.setScalar(Math.max(.5,p.distanceTo(this.cam.position)*.022)*(1+.12*Math.sin(this.t*6)));this.segno.rotation.y=this.t*2}}
  passa(v=1){if(!this.calmo)this.tr={e:this.eye.clone(),l:this.look.clone(),u:this.up.clone(),t:0,d:0,v}}
  // contraccolpo della camera, assorbito da una molla
  botta(a){if(!this.calmo)this.mv+=a}
