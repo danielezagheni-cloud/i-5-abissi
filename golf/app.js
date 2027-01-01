@@ -364,14 +364,19 @@ const menuSheet = () => sheet(`<h2>Opzioni</h2><div style="display:grid;gap:8px;
 // ---- Azioni ----
 const pick = async c => {
   const old = courses.find(x => x.id === c.id);
-  if (old) return openCourse(old);
+  if (old) {
+    const u = await osm.newer(old);
+    if (!u || !confirm('Ci sono par, HCP o buche aggiornati per questo campo. Li scarico? Le correzioni che hai fatto tu a questo campo vengono sostituite.')) return openCourse(old);
+    let n; if (await work('Aggiorno il campo…', async () => { n = await osm.load(u); })) { openCourse(n); keep(n); return setup(); }
+    return openCourse(old);
+  }
   let n; if (await work('Scarico le buche…', async () => { n = await osm.load(c); })) { openCourse(n); if (keep(n)) toast('Campo salvato sul telefono.'); setup(); }
   else if (confirm('Le buche di questo campo non si scaricano adesso. Vuoi aprirlo lo stesso e segnarle a mano?')) openCourse({ id: c.id, name: c.name, at: c.at, box: c.box, saved: Date.now(), feats: [], routes: [] });
 };
 const DO = {
   home: () => show(home), stats: () => show(stats), settings: () => show(settings),
   near: () => work('Cerco i campi entro 30 km…', async () => { const p = await locate(); found = await osm.nearby(p); }).then(ok => ok && home()),
-  openFound: d => pick(found[d.i]), openSaved: d => openCourse(courses[d.i]), demo: () => openCourse(demo()),
+  openFound: d => pick(found[d.i]), openSaved: d => pick(courses[d.i]), demo: () => openCourse(demo()),
   create: async () => {
     const name = prompt('Nome del campo'); if (!name?.trim()) return;
     const n = confirm('Il campo ha 18 buche? Annulla per 9.') ? 18 : 9;

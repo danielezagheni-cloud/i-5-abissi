@@ -10,3 +10,7 @@ GPS da golf libero, in italiano, che si apre dal browser: distanze da inizio, ce
 - `quote.py` aggiunge le quote del terreno (Mapterhorn; in Lombardia DTM 5 m regionale). Ordine: `build-campi.mjs`, `pendenze.py`, `quote.py`.
 
 Dati: © collaboratori di OpenStreetMap (ODbL), ricerca Nominatim, immagini Esri World Imagery, vento Open-Meteo. Pendenze elaborate da rilievi LiDAR di Regione Emilia-Romagna, Provincia di Trento (CC BY 4.0) e Provincia di Bolzano (CC0). Quote: © Mapterhorn e Regione Lombardia (CC BY 4.0). Mappa: MapLibre GL JS (BSD). Caratteri: Barlow (OFL).
+
+## Score dei campi
+
+`score.json` contiene par, HCP delle buche, course rating e slope di alcuni campi, con la fonte. `python3 punteggi.py` li applica a `campi/`: va lanciato per ultimo, dopo `build-campi.mjs`, `pendenze.py` e `quote.py`. Quando i dati cambiano aumentare `V` nello script: l'app propone di aggiornare la copia salvata sul telefono.

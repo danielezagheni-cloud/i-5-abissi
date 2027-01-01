@@ -33,6 +33,8 @@ const item = e => {
 // Elenco dei campi italiani incluso nell'app: funziona anche quando i server pubblici sono sovraccarichi.
 let own;
 const italy = () => own ??= get('campi/elenco.json').then(j => j.campi).catch(() => { own = null; return []; });
+// Dati del campo inclusi nell'app piu' nuovi di quelli salvati sul telefono.
+export const newer = async c => { const n = (await italy()).find(x => x.id === c.id); return n && (n.v || 0) > (c.v || 0) ? n : null; };
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const info = c => ({ ...c, info: [c.info, c.n ? c.n + (c.n === 1 ? ' buca disegnata' : ' buche disegnate') : c.n === 0 ? 'buche da segnare a mano' : ''].filter(Boolean).join(', ') });
 
