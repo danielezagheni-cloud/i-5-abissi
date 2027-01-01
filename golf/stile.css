@@ -151,3 +151,5 @@ nav u,.modo u,.voce u{min-width:22px;height:22px;line-height:22px;border-radius:
 @keyframes arriva{from{transform:translateY(-120px) scale(.5);opacity:0}}@keyframes trema{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 @media(prefers-reduced-motion:reduce){.busta{display:none}.apri .card{transition:none!important}}
 #consiglio.via{background:#c81e3a;color:#fff}
+#piu.fine{opacity:.3}
+.gp.chiuso,#eff.chiuso i{opacity:.35}.chip:disabled{opacity:.5}.chip svg{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:4px}

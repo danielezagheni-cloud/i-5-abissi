@@ -17,9 +17,10 @@ export const SUP={
 
 // terreno asciutto: i campi con pioggia o neve hanno c.met (vedi METEO in dati.js)
 const SECCO={pot:1,hf:1,rb:1,mu:1};
+// c = volo in metri di un amatore (handicap 15-18) col materiale di serie; potenza e materiale lo allungano fino a circa il 40%
 export const MAZZE=[
- {n:'Driver',c:215,a:23},{n:'Legno 3',c:192,a:26},{n:'Ibrido',c:172,a:30},{n:'Ferro 5',c:152,a:34},
- {n:'Ferro 7',c:130,a:39},{n:'Ferro 9',c:106,a:45},{n:'Pitching wedge',c:80,a:50},{n:'Sand wedge',c:52,a:56},{n:'Putter',putt:1}];
+ {n:'Driver',c:180,a:23},{n:'Legno 3',c:165,a:26},{n:'Ibrido',c:152,a:30},{n:'Ferro 5',c:138,a:34},
+ {n:'Ferro 7',c:121,a:39},{n:'Ferro 9',c:101,a:45},{n:'Pitching wedge',c:82,a:50},{n:'Sand wedge',c:55,a:56},{n:'Putter',putt:1}];
 
 const CLASSI=['fairway','green','tee','bunker','water','forest','path'];
 export class Campo{
@@ -159,25 +160,31 @@ export function linea(c,b){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y),a0=Math.
  best.path=[];prova(best.ang,best.R,best.path);best.dritto=a0;best.d=d;best.scarto=Math.tan(best.ang-a0)*d;best.disl=c.alt(A.x,A.y)-c.alt(b.x,b.y);return best}
 
 export const corsaMax=(d,tetto=55)=>cl(d*1.8,5,tetto);
-export function mazzaPer(d,st,lie){if(lie<.75&&d<60)return 7;for(let i=7;i>=0;i--)if(MAZZE[i].c*st.pot*lie*.98>=d*.9)return i;return 0}
+// la mazza più lunga che si può usare: il driver solo dal tee di partenza (o nel Cecchino, che è un tiro solo), poi dal legno 3 in giù
+export const lunga=(c,b)=>c.mirino||Math.hypot(b.x,b.y)<1?0:1;
+export function mazzaPer(d,st,lie,min=0){if(lie<.75&&d<60)return 7;for(let i=7;i>=min;i--)if(MAZZE[i].c*st.pot*lie*.98>=d*.9)return i;return min}
 // Punto consigliato lungo il percorso: l'asta se è a tiro, altrimenti il fairway
-export function bersaglio(c,b,max,traRami){const A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y);if(c.mirino)return{x:A.x,y:A.y,asta:1};const asciutto=(x,y)=>!['water','bunker'].includes(c.sup(b.x+(x-b.x)*.9,b.y+(y-b.y)*.9));const pulito=(x,y)=>{if(traRami)return true;const e=Math.hypot(x-b.x,y-b.y),st={pot:max/MAZZE[0].c,eff:0,vento:0};let m=mazzaPer(e,st,1),p=e*.92/(MAZZE[m].c*st.pot);const s=lancia(c,b,{mazza:m,potenza:Math.min(1,p),ang:Math.atan2(x-b.x,y-b.y),lie:1,st});for(let i=0;i<3000&&s.m!=='stop';i++){const v=passo(c,s,false);if(v==='albero'||v==='ob')return false;if(v)break}return true};
- if(d*.93<=max&&(d<130||asciutto(A.x,A.y))&&(d<60||pulito(A.x,A.y)))return{x:A.x,y:A.y,asta:1};
+export function bersaglio(c,b,max,traRami){const M0=lunga(c,b),A=c.asta,d=Math.hypot(A.x-b.x,A.y-b.y);if(c.mirino)return{x:A.x,y:A.y,asta:1};const asciutto=(x,y)=>!['water','bunker'].includes(c.sup(b.x+(x-b.x)*.9,b.y+(y-b.y)*.9));const pulito=(x,y)=>{if(traRami)return true;const e=Math.hypot(x-b.x,y-b.y),st={pot:max/MAZZE[M0].c,eff:0,vento:0};let m=mazzaPer(e,st,1,M0),p=e*.92/(MAZZE[m].c*st.pot);const s=lancia(c,b,{mazza:m,potenza:Math.min(1,p),ang:Math.atan2(x-b.x,y-b.y),lie:1,st});for(let i=0;i<3000&&s.m!=='stop';i++){const v=passo(c,s,false);if(v==='albero'||v==='ob'||s.fo>SORVOLO*.6)return false;if(v)break}return true};
+ if(d*.93<=max&&(d<130||asciutto(A.x,A.y))&&(d<60||pulito(A.x,A.y))){
+  // con l'acqua subito davanti alla bandiera si punta qualche metro oltre, restando in green
+  const X=(A.x-b.x)/d,Y=(A.y-b.y)/d;let k=0;if(d>40&&[6,10,14,18].some(q=>c.sup(A.x-X*q,A.y-Y*q)==='water'))while(k<7&&c.sup(A.x+X*(k+3),A.y+Y*(k+3))==='green')k++;return{x:A.x+X*k,y:A.y+Y*k,asta:1}}
  // tra i colpi che atterrano in fairway e si fermano all'asciutto vince quello che avanza di più
  const L=c.h.line,avanza=(x,y)=>{let m=1e9,o=0,t=0;for(let i=0;i+1<L.length;i++){const[p,q]=L[i],[u,v]=L[i+1],n=Math.hypot(u-p,v-q),f=cl(((x-p)*(u-p)+(y-q)*(v-q))/n/n,0,1),e=Math.hypot(x-p-f*(u-p),y-q-f*(v-q));if(e<m){m=e;o=t+f*n}t+=n}return o-m*.6};
- const a0=Math.atan2(A.x-b.x,A.y-b.y);const q=[];
- for(let k=-26;k<=26;k++)for(let r=40;r<=max+14;r+=8){const X=Math.sin(a0+k*.04),Y=Math.cos(a0+k*.04),S=f=>c.sup(b.x+X*r*f,b.y+Y*r*f);if(S(.88)!=='fairway'||['water','bunker','ob'].includes(S(1))||['water','ob'].includes(S(1.05)))continue;
+ const a0=Math.atan2(A.x-b.x,A.y-b.y);let q=[],best;
+ // prima si cerca il fairway; se è fuori portata va bene anche il rough, purché dentro i paletti
+ for(const prato of[1,0]){q=[];for(let k=-26;k<=26;k++)for(let r=40;r<=max+14;r+=8){const X=Math.sin(a0+k*.04),Y=Math.cos(a0+k*.04),S=f=>c.sup(b.x+X*r*f,b.y+Y*r*f);if((prato?S(.88)!=='fairway':!['fairway','rough','tee','path'].includes(S(.88)))||['water','bunker','ob'].includes(S(1))||['water','ob'].includes(S(1.05)))continue;
   const v=avanza(b.x+X*r,b.y+Y*r);q.push({v,x:b.x+X*r,y:b.y+Y*r})}
- q.sort((a,b)=>b.v-a.v);let best=q[0];for(let i=0;i<q.length&&i<160;i+=4)if(pulito(q[i].x,q[i].y)){best=q[i];break}
+ q.sort((a,b)=>b.v-a.v);best=null;for(let i=0;i<q.length&&i<160;i+=4)if(pulito(q[i].x,q[i].y)){best=q[i];break}
+ best||=q.find(p=>c.distLinea(p.x,p.y)<12);if(best)break}
  return best?{x:best.x,y:best.y}:{x:A.x,y:A.y,asta:1}}
 // Potenza che porta la palla al bersaglio, contando rotolo e dislivello ma non il vento
-export function dosa(c,b,B,o){const e=Math.hypot(B.x-b.x,B.y-b.y),X=(B.x-b.x)/e,Y=(B.y-b.y)/e;let lo=.04,hi=1.02,p=1;for(let k=0;k<9;k++){p=k?(lo+hi)/2:1;const s=lancia(c,b,{...o,potenza:p,ang:Math.atan2(X,Y),lato:0,vento:[0,0]});s.tree=1;for(let i=0;i<4000&&s.m!=='stop';i++)passo(c,s,false);const d=(s.x-b.x)*X+(s.y-b.y)*Y;if(!k&&d<=e)return{p:1,manca:e-d};if(d<e)lo=p;else hi=p}return{p,manca:0}}
+export function dosa(c,b,B,o){const e=Math.hypot(B.x-b.x,B.y-b.y),X=(B.x-b.x)/e,Y=(B.y-b.y)/e;let lo=.04,hi=1.02,p=1;for(let k=0;k<9;k++){p=k?(lo+hi)/2:1;const s=lancia(c,b,{...o,potenza:p,ang:Math.atan2(X,Y),lato:0,vento:[0,0]});s.tree=1;for(let i=0;i<4000&&s.m!=='stop';i++)passo(c,s,false);const d=(s.x-b.x)*X+(s.y-b.y)*Y;if(!k&&d<=e)return{p:1,manca:e-d};if(d<e)lo=p;else hi=p}return{p:hi,manca:0}}
 
 // Colpo dell'avversario: stessa fisica e stessi consigli del giocatore, più un errore che dipende da quanto è bravo
-export function colpoRivale(c,b,w,e,R=Math.random){const g=()=>(R()+R()+R()-1.5)*1.15,su=c.sup(b.x,b.y),lie=SUP[su].lie,pm=(c.met||SECCO).pot,st={pot:pm,eff:.8,vento:.6},d=Math.hypot(c.asta.x-b.x,c.asta.y-b.y);
+export function colpoRivale(c,b,w,e,R=Math.random){const g=()=>(R()+R()+R()-1.5)*1.15,su=c.sup(b.x,b.y),lie=SUP[su].lie,pm=(c.met||SECCO).pot,st={pot:pm*(e.pot||1),eff:.8,vento:.6},d=Math.hypot(c.asta.x-b.x,c.asta.y-b.y);
  if(su==='green'){const l=linea(c,b),C=corsaMax(d,c.tetto);return{mazza:8,ang:l.ang+g()*e.putt,potenza:cl(l.R/C*(1+g()*e.putt*3),.03,1.1),corsa:C,lie,st}}
- const B=bersaglio(c,b,MAZZE[0].c*lie*pm),o={mazza:mazzaPer(Math.hypot(B.x-b.x,B.y-b.y),st,lie),lie,st,ang:Math.atan2(B.x-b.x,B.y-b.y)+g()*e.ang,vento:w};
- let D=dosa(c,b,B,{...o,potenza:1});while(D.manca>3&&o.mazza>0){o.mazza--;D=dosa(c,b,B,{...o,potenza:1})}
+ const M0=lunga(c,b),B=bersaglio(c,b,MAZZE[M0].c*lie*st.pot),o={mazza:mazzaPer(Math.hypot(B.x-b.x,B.y-b.y),st,lie,M0),lie,st,ang:Math.atan2(B.x-b.x,B.y-b.y)+g()*e.ang,vento:w};
+ let D=dosa(c,b,B,{...o,potenza:1});while(D.manca>3&&o.mazza>M0){o.mazza--;D=dosa(c,b,B,{...o,potenza:1})}
  o.potenza=cl(D.p*(1+g()*e.forza),.04,1.05);return o}
 
 // Quanto ondeggia la mira (radianti) mentre si carica. Tenendo fermo il dito per circa un secondo (t) si stringe; dopo 4 secondi le braccia si stancano
