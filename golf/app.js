@@ -199,7 +199,7 @@ function settings() {
   <button data-do="addClub">Aggiungi bastone</button>
   <h2>Copia di sicurezza</h2><p class="soft">I dati stanno solo su questo telefono. Scarica una copia ogni tanto.</p>
   <div class="row"><button data-do="backup">Scarica la copia</button><button data-do="pickRestore">Ripristina una copia</button><input id="restore" type="file" accept=".json,application/json" hidden></div>
-  <h2>Da dove vengono le mappe</h2><p class="soft">Buche, green e ostacoli: © collaboratori di OpenStreetMap, licenza ODbL. Immagini satellitari: Esri World Imagery. Vento: Open-Meteo, CC BY 4.0. Pendenze: elaborate dai rilievi LiDAR di Regione Emilia-Romagna e Provincia di Trento (CC BY 4.0) e Provincia di Bolzano (CC0). Quote: Mapterhorn, da dati aperti tra cui il DTM 5x5 di Regione Lombardia (CC BY 4.0). “Gioca” conta un metro in più per ogni metro di salita: è una regola pratica. Le distanze sono indicative e dipendono dalla precisione del GPS.</p></div>`);
+  <h2>Da dove vengono le mappe</h2><p class="soft">Buche, green e ostacoli: © collaboratori di OpenStreetMap, licenza ODbL. Score di alcuni campi: © collaboratori di OpenGC, ODbL. Immagini satellitari: Esri World Imagery. Vento: Open-Meteo, CC BY 4.0. Pendenze: elaborate dai rilievi LiDAR di Regione Emilia-Romagna e Provincia di Trento (CC BY 4.0) e Provincia di Bolzano (CC0). Quote: Mapterhorn, da dati aperti tra cui il DTM 5x5 di Regione Lombardia (CC BY 4.0). “Gioca” conta un metro in più per ogni metro di salita: è una regola pratica. Le distanze sono indicative e dipendono dalla precisione del GPS.</p></div>`);
 }
 async function restore(f) {
   try {

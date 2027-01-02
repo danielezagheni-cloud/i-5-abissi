@@ -18,3 +18,5 @@ Dati: © collaboratori di OpenStreetMap (ODbL), ricerca Nominatim, immagini Esri
 ## Buche disegnate da noi
 
 `tracciati.json` contiene le buche tracciate sulle foto satellitari, con il numero ricavato dalle mappe dei circoli e le distanze confrontate con gli score: Rovedine (campionato ed executive), Molinetto, Zoate, Tolcinasco Rosso, Arzaga Gary Player e l'executive di Chervò. Le applica `punteggi.py`. I green con `est` sono stimati perché in ombra o poco visibili nella foto.
+
+`opengc.json` contiene par, HCP, course rating e slope di sette campi, estratti il 2 gennaio 2027 dall'archivio [OpenGC](https://opengc.net) (licenza ODbL 1.0, © collaboratori di OpenGC e OpenStreetMap). Il sesso dei tee è dedotto dal course rating. Gli altri campi italiani dell'archivio hanno valori riempitivi e non sono usati.

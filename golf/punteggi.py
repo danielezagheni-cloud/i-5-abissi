@@ -30,6 +30,15 @@ for id, t in T.items():
     if id == 'way/179537360': c['routes'][0]['name'] = '27 buche'
     json.dump(c, open(p, 'w'), ensure_ascii=False, separators=(',', ':'))
     print(c['name'], [(r['name'], len(r['holes'])) for r in c['routes']])
+# opengc.json: score completi dall'archivio OpenGC (ODbL), solo dove non sono valori riempitivi.
+for id, s in json.load(open('opengc.json')).items():
+    p = 'campi/' + id.replace('/', '-') + '.json'; e = next(x for x in el['campi'] if x['id'] == id)
+    if e.get('n'): c = json.load(open(p)); H = c['routes'][0]['holes']; assert len(c['routes']) == 1 and [h['par'] for h in H] == s['par'], c['name']
+    else:
+        c = {'id': id, 'name': e['name'], 'at': e['at'], 'box': e['box'], 'feats': [], 'routes': [{'name': '', 'holes': [{'n': i + 1, 'line': None, 'g': -1} for i in range(len(s['par']))]}]}; H = c['routes'][0]['holes']
+    for h, a, b in zip(H, s['par'], s['si']): h['par'] = a; h['si'] = b; h.pop('guessPar', None)
+    c['routes'][0].update(guessSi=False, src='OpenGC e collaboratori (ODbL)', cards={'all': {'tees': s['tees']}}); c['v'] = e['v'] = V; e['f'] = 1
+    json.dump(c, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print('OpenGC', c['name'])
 for id, s in S.items():
     p = 'campi/' + id.replace('/', '-') + '.json'; c = json.load(open(p)); r = c['routes'][0]; H = r['holes']
     assert len(H) == len(s['par']), c['name']
