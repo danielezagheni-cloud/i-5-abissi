@@ -8,7 +8,7 @@ export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export const ATTR={forza:'Forza',destrezza:'Destrezza',intelletto:'Intelletto',vitalita:'Vitalità'};
 
 export const CLASSES={
-  guerriero:{name:'Guerriero',desc:'Acciaio e furia. Il più resistente: regge i colpi e falcia i gruppi da vicino.',main:'forza',
+  guerriero:{name:'Guerriero',desc:'Acciaio e furia. Il più resistente: in mezzo all\'orda ogni colpo gli ridà vita.',main:'forza',
     attr:{forza:14,destrezza:8,intelletto:5,vitalita:13},melee:1,range:2.5,aspd:1.55,speed:4.7,res:'Furia',weapon:'Spada',mult:1.15,armor:20,armk:1.4,scorza:.88,
     skills:['turbine','balzo','grido','scure','spaccaterra','titano']},
   maga:{name:'Maga',desc:'Fuoco e gelo. Fragile, ma le sue magie sono le più potenti.',main:'intelletto',
@@ -101,7 +101,7 @@ export const ACETO={vita:.5,cd:90};
 export const CANEV={vita:.8,danni:.2,ko:30,cura:.05};
 export const caneSt=l=>Math.min(5,Math.floor(l/10));
 export const fixSave=S=>{ // completa i salvataggi delle versioni precedenti
-  while(S.skill.length<6)S.skill.push(1);S.slots??=[0,1,2,3];S.dif??=1;for(const i of[...S.bag,...Object.values(S.eq)])if(i?.q===4&&!i.mis)i.sk??=skBonus(S.cls);S.perg??=0;for(const i of[...S.bag,...Object.values(S.eq)])if(i?.name.startsWith('Arco'))i.name='Balestra'+i.name.slice(4);return S};
+  while(S.skill.length<6)S.skill.push(1);S.slots??=[0,1,2,3];S.dif??=1;for(const i of[...S.bag,...Object.values(S.eq)])if(i?.q===4&&!i.mis)i.sk??=skBonus(S.cls);S.perg??=0;S.pm??=1;S.pf??=0;for(const i of[...S.bag,...Object.values(S.eq)])if(i?.name.startsWith('Arco'))i.name='Balestra'+i.name.slice(4);return S};
 // aspetto di un oggetto indossato: qualità, fascia di livello, forma
 export const lookOf=eq=>{const o={};for(const k in eq){const i=eq[k];if(i&&!i.mis)o[k]={...(i.set?{s:i.set}:{}),q:i.q,t:Math.min(4,Math.floor((i.ilvl-1)/10)),b:i.b??(BASES[k]?Math.max(0,BASES[k].findIndex(n=>i.name.startsWith(n))):i.id%3)}}const n=setCount(eq);for(const s in n)if(n[s]===7)o.full=s;return o};
 function pc(v){return Math.round(v*100)+'%'}
@@ -183,10 +183,11 @@ export const portK=(v,f)=>1+(v-1)*(.3+.7*clamp((f-3)/9,0,1));
 const PASSO=[[1,1],[4,3],[9,6],[14,10],[23,20],[31,30],[39,40],[46,50]];
 export const pianoDi=l=>{let i=1;while(i<PASSO.length-1&&l>PASSO[i][0])i++;const[a,b]=PASSO[i-1],[c,d]=PASSO[i];return b+(l-a)*(d-b)/(c-a)};
 // i nemici si adattano all'eroe: [vita, danni, quanto resta della correzione al piano 50] contro chi vincerebbe troppo facilmente
-export const TARA={guerriero:[1.2,1.16,1],maga:[1.15,1.25,.5],cacciatrice:[1.25,1.42,.9],negromante:[1.2,1.45,.6],ladro:[.97,.92,2],denni:[1.15,1.25,1]};
+export const TARA={guerriero:[1.12,1.06,1],maga:[.99,.98,.5],cacciatrice:[1.15,1.25,.9],negromante:[1.25,1.5,.8],ladro:[.97,.92,2],denni:[1.03,1.05,1]};
 // moltiplicatore dei nemici, i=0 vita, i=1 danni. Gli ultimi piani sono già duri: da 25 a 50 l'aggiunta della difficoltà si dimezza
 // si sale di livello più piano: i nemici calano un po', di più negli ultimi piani
-export const sfida=(D,cls,f,i)=>{const t=clamp((f-25)/25,0,1),T=TARA[cls];return(.94-.24*clamp((f-20)/25,0,1))*(1+(D[i?'dmg':'hp']-1)*(1-t*.5))*(1+(T[i]-1)*(1+(T[2]-1)*t))};
+export const sfida=(D,cls,f,i)=>{const t=clamp((f-25)/25,0,1),T=TARA[cls];// serie, pozioni e riposo aiutano soprattutto a metà viaggio: lì i nemici picchiano di più
+  const m=clamp((f-8)/6,0,1)*clamp((46-f)/8,0,1);return(.94-.24*clamp((f-20)/25,0,1))*(1+m*(i?.2:.08))*(1+(D[i?'dmg':'hp']-1)*(1-t*.5))*(1+(T[i]-1)*(1+(T[2]-1)*t))};
 
 export const SLOTS={arma:'Arma',elmo:'Elmo',armatura:'Armatura',guanti:'Guanti',stivali:'Stivali',anello:'Anello',amuleto:'Amuleto'};
 export const RAR=[{n:'Comune',c:'#cfc8ba'},{n:'Magico',c:'#7fa2ff'},{n:'Raro',c:'#f2d454'},{n:'Leggendario',c:'#ff8a2b'},{n:'Epico',c:'#d873ff'}];
@@ -243,7 +244,23 @@ export const SKMAX=3,skBonus=cls=>[pick(CLASSES[cls].skills),ri(1,3)];
 export const FORGIA=5;
 // oggetto misterioso: il contenuto si decide quando Orsolo lo identifica
 // prezzi fissi di Orsolo
-export const PREZZI={pozione:200,fagotto:800,oblio:10000,fusione:1000,mossa:15000};
+// pozioni: campo del salvataggio, quante se ne portano, prezzo al primo piano, secondi prima di riberne una
+export const POZ={pozione:{n:'Pozione di cura',s:'pot',max:5,p:200,cd:6,c:'#ff4b50',d:'Restituisce il 45% della vita'},
+  pozMana:{n:'Pozione di mana',s:'pm',max:3,p:200,cd:6,c:'#4b9bff',d:'Ridà 60 punti alla riserva delle mosse'},
+  pozFurore:{n:'Pozione di furore',s:'pf',max:2,p:600,cd:25,c:'#ffa62b',d:'+50% danni e attacchi più veloci per 10 secondi'}};
+export const pozPrezzo=(k,f)=>Math.round(POZ[k].p*(1+.12*(f-1))/10)*10;
+// serie di uccisioni: soglia, nome, danni, velocità. Si perde dopo SERIET secondi senza abbattere nessuno
+export const SERIE=[[10,'Furia',.08,.05],[25,'Strage',.16,.1],[50,'Sterminio',.25,.15]],SERIET=4;
+// fuori dalla lotta (secondi senza colpi e senza nemici svegli vicini) vita e risorsa risalgono: quota di vita e punti al secondo
+export const RIPOSO={t:3,vita:.04,res:9};
+// Guerriero: vita recuperata a ogni colpo per ogni nemico intorno (al massimo 8)
+export const MISCHIAV=.003;
+// capobranco: probabilità per gruppo, vita, raggio, quanto rinforza danni e velocità dei suoi, secondi di stordimento quando cade
+export const CAPO={p:.45,hp:2.2,r:7.5,dmg:1.2,vel:1.12,st:1.8};
+// forza consigliata piano per piano
+const FORZA=[[1,85],[3,150],[5,195],[7,320],[10,530],[15,1050],[20,2150],[25,3900],[30,6500],[35,10800],[40,18500],[45,27000],[50,38000]];
+export const forzaDi=f=>{let i=1;while(i<FORZA.length-1&&FORZA[i][0]<f)i++;const[a,x]=FORZA[i-1],[b,y]=FORZA[i];return Math.round(x*Math.pow(y/x,(f-a)/(b-a)))};
+export const PREZZI={fagotto:800,oblio:10000,fusione:1000,mossa:15000};
 // potenziamento da Orsolo: prezzo di ogni passo da +1 a +5; ogni passo aggiunge UPK ai valori di partenza (tenuti in it.b0)
 export const UP=[2000,6000,15000,30000,60000],UPK=.05;
 export const upPrice=it=>it&&!it.mis?UP[it.up||0]:undefined;

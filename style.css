@@ -95,3 +95,6 @@ svg{display:block;width:100%;height:100%}
 .sl u{position:absolute;left:4px;bottom:1px;text-decoration:none;font-size:13px;line-height:1.2;color:var(--bone);text-shadow:0 0 3px #000,0 0 3px #000}.lav{display:flex;gap:8px;margin:8px 0;align-items:center}.lav .btn{flex:1;padding:6px 8px;line-height:1.15}.lav small{display:block;font-size:14px;color:#f2ca5a}.lav p{flex:1;margin:0}
 .forge .card .lav{display:none}
 .lav .btn{font-size:16px;white-space:nowrap;min-width:0;padding:6px 4px}
+#pm,#pf{width:44px!important;height:44px!important;padding:8px!important}#pm{right:223px;bottom:57px}#pf{right:165px;bottom:129px}#pm em,#pf em{place-items:end center;font-size:15px;padding-bottom:0}
+.pozs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:9px;border-bottom:1px solid #35291f}.poz1{background:linear-gradient(#2c221c,#171010);border:1px solid var(--edge);border-radius:5px;padding:6px 4px;display:grid;justify-items:center;line-height:1.2;color:var(--bone);font-size:15px}.poz1 i{width:30px;height:30px}.poz1 span{color:var(--dim);font-size:14px}.poz1 em{font-style:normal;color:#f2ca5a}.poz1:disabled{opacity:.45}.fz{margin-top:4px}
+#toasts{top:calc(var(--t) + 74px)}

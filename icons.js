@@ -11,6 +11,8 @@ export const IC={
   anello:w(`<circle cx="12" cy="15" r="6"/><path ${f} d="m12 9-3.500-3.500L10 3h4l1.500 2.500z"/>`),
   amuleto:w(`<path d="M5 3c0 6 3 9 7 9s7-3 7-9"/><path ${f} d="m12 12 3.500 4.500L12 22l-3.500-5.500z"/>`),
   borsa:w(`<path d="M8 8V6a4 4 0 0 1 8 0v2M5 8h14l1.500 12h-17zM9 13h6"/>`),pausa:w(`<path d="M8 5v14M16 5v14" stroke-width="3.500"/>`),x:w(`<path d="M5 5 19 19M19 5 5 19" stroke-width="2.600"/>`),
+  pozMana:col('#4b9bff',`<path d="M10 3h4M10.500 3v5a7 7 0 1 0 3 0V3"/><path ${f} d="M6 15a6 6 0 0 0 12 0z"/>`),
+  pozFurore:col('#ffa62b',`<path d="M9 3h6M10 3v4l-5 6 7 8 7-8-5-6V3"/><path ${f} d="M7 13.500h10L12 20z"/>`),
   pozione:col('#ff4b50',`<path d="M10 3h4M10.500 3v5a7 7 0 1 0 3 0V3"/><path ${f} d="M6 15a6 6 0 0 0 12 0z"/>`),
   forgia:w(`<path d="M2 9h5M7 7h14c-1 4-4 5-7 5v3l3 4H7l3-4v-3C8 12 7 10 7 7z"/><path d="M12 2v2M16 1l-1 3M8 1l1 3"/>`),
   pergamena:w(`<path d="M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3h9M7 4a3 3 0 0 0-3 3h3M7 4v13M10 8h5M10 12h5"/>`),
