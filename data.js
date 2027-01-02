@@ -8,10 +8,10 @@ export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export const ATTR={forza:'Forza',destrezza:'Destrezza',intelletto:'Intelletto',vitalita:'Vitalità'};
 
 export const CLASSES={
-  guerriero:{name:'Guerriero',desc:'Acciaio e furia. Regge i colpi e falcia i gruppi da vicino.',main:'forza',
-    attr:{forza:14,destrezza:8,intelletto:5,vitalita:13},melee:1,range:2.5,aspd:1.55,speed:4.7,res:'Furia',weapon:'Spada',mult:1.15,armor:12,
+  guerriero:{name:'Guerriero',desc:'Acciaio e furia. Il più resistente: regge i colpi e falcia i gruppi da vicino.',main:'forza',
+    attr:{forza:14,destrezza:8,intelletto:5,vitalita:13},melee:1,range:2.5,aspd:1.55,speed:4.7,res:'Furia',weapon:'Spada',mult:1.15,armor:20,armk:1.4,scorza:.88,
     skills:['turbine','balzo','grido','scure','spaccaterra','titano']},
-  maga:{name:'Maga',desc:'Fuoco e gelo. Fragile, ma cancella intere stanze.',main:'intelletto',
+  maga:{name:'Maga',desc:'Fuoco e gelo. Fragile, ma le sue magie sono le più potenti.',main:'intelletto',
     attr:{forza:5,destrezza:8,intelletto:15,vitalita:10},range:9,aspd:1.5,speed:4.6,res:'Mana',weapon:'Bastone',mult:1,armor:3,
     skills:['nova','meteora','teletrasporto','folgore','egida','tempesta']},
   cacciatrice:{name:'Cacciatrice',desc:'Frecce e agilità. Colpisce da lontano e non sta mai ferma.',main:'destrezza',
@@ -23,28 +23,34 @@ export const CLASSES={
   ladro:{name:'Ladro',desc:'Due pugnali e nessun rumore. Colpisce alle spalle e sparisce.',main:'destrezza',
     attr:{forza:9,destrezza:15,intelletto:5,vitalita:11},range:2.2,aspd:2.5,speed:5.4,res:'Energia',weapon:'Pugnali',mult:.76,armor:8,melee:1,
     skills:['lame','assalto','fumo','tossina','danza','esecuzione']},
-  denni:{name:'Denni',desc:'Mezzo guerriero e mezzo mago: da lontano incanta, da vicino martella. Duro fuori, croccante dentro, e con lui c\'è Gino.',main:'forza',main2:'intelletto',elmi:['Cappello da mago','Elmo','Elmo stregato'],
-    attr:{forza:10,destrezza:6,intelletto:10,vitalita:13},melee:1,range:2.5,aspd:1.7,speed:5,res:'Croccantezza',weapon:'Martello',mult:1.08,armor:9,
+  denni:{name:'Denni',desc:'Mezzo guerriero e mezzo mago: da lontano incanta, da vicino martella. Il più forte di tutti: se cade si rialza da solo, e con lui c\'è Gino.',main:'forza',main2:'intelletto',elmi:['Cappello da mago','Elmo','Elmo stregato'],
+    attr:{forza:10,destrezza:6,intelletto:10,vitalita:13},melee:1,range:2.5,aspd:1.8,speed:5.1,res:'Croccantezza',weapon:'Martello',mult:1.3,armor:14,hpk:1.25,
     skills:['raccolto','chiamata','duro','pomodori','salamoia','misure']},
 };
 
+// mana, furia ecc.: [al secondo da solo, al secondo mentre si attacca un nemico]. Il secondo valore è diviso per la velocità
+// d'attacco, così le armi rapide non lo ricaricano di più. Ogni uccisione ne ridà un po' e le mosse costano di più a ogni grado
+export const RIS={guerriero:[2.5,14.5],maga:[5,6.5],cacciatrice:[6,8],negromante:[4.5,6],ladro:[5,9.5],denni:[2.5,9]},RISK=2.5,RISE=9;
+export const costo=(s,r)=>Math.round(s.cost*(1+.025*(r-1)));
+// le magie della Maga che fanno danno valgono di più
+export const MAGIA=1.3;
 // cost = risorsa, cd = ricarica in secondi, lvl = livello richiesto
 export const SKILLS={
   turbine:{name:'Turbine',cost:30,cd:4,lvl:1,desc:r=>`Ruoti con la lama per 1,6 s colpendo tutti intorno per ${pc(.55+.1*r)} dei danni, più volte.`},
   balzo:{name:'Balzo',cost:20,cd:6,lvl:2,desc:r=>`Salti sul nemico e schianti il suolo: ${pc(1.8+.35*r)} dei danni e stordimento.`},
   grido:{name:'Grido di guerra',cost:15,cd:14,lvl:4,desc:r=>`Per 7 s infliggi +${pc(.25+.06*r)} danni, subisci il 30% in meno e recuperi il ${pc(.12+.02*r)} della vita.`},
-  nova:{name:'Nova di gelo',cost:28,cd:5,lvl:1,desc:r=>`Un'onda gelida infligge ${pc(1.1+.25*r)} dei danni e congela per ${(1.6+.2*r).toFixed(1).replace('.',',')} s.`},
-  meteora:{name:'Meteora',cost:40,cd:7,lvl:2,desc:r=>`Una roccia ardente cade sul bersaglio: ${pc(3+.6*r)} dei danni in un'ampia area.`},
-  teletrasporto:{name:'Teletrasporto',cost:15,cd:5,lvl:4,desc:r=>`Scompari e riappari poco più avanti; all'arrivo una scarica infligge ${pc(.8+.25*r)} dei danni.`},
+  nova:{name:'Nova di gelo',cost:28,cd:5,lvl:1,desc:r=>`Un'onda gelida infligge ${pc((1.1+.25*r)*MAGIA)} dei danni e congela per ${(1.6+.2*r).toFixed(1).replace('.',',')} s.`},
+  meteora:{name:'Meteora',cost:40,cd:7,lvl:2,desc:r=>`Una roccia ardente cade sul bersaglio: ${pc((3+.6*r)*MAGIA)} dei danni in un'ampia area.`},
+  teletrasporto:{name:'Teletrasporto',cost:15,cd:5,lvl:4,desc:r=>`Scompari e riappari poco più avanti; all'arrivo una scarica infligge ${pc((.8+.25*r)*MAGIA)} dei danni.`},
   raffica:{name:'Raffica',cost:25,cd:3,lvl:1,desc:r=>`Scocchi ${5+Math.floor(r/2)} frecce a ventaglio, ognuna da ${pc(.75+.12*r)} dei danni.`},
   pioggia:{name:'Pioggia di frecce',cost:38,cd:8,lvl:2,desc:r=>`Per 2,5 s le frecce cadono su un'area: ${pc(.5+.1*r)} dei danni a ogni ondata.`},
   capriola:{name:'Capriola',cost:12,cd:3.2,lvl:4,desc:r=>`Rotoli via intoccabile; per 3 s i tuoi colpi infliggono +${pc(.2+.06*r)} danni.`},
   scure:{name:'Scure volante',cost:22,cd:5,lvl:7,desc:r=>`Lanci una scure che trapassa i nemici e torna da te: ${pc(1.2+.25*r)} dei danni all'andata e al ritorno.`},
   spaccaterra:{name:'Spaccaterra',cost:35,cd:8,lvl:10,desc:r=>`Una fenditura corre davanti a te: ${pc(2+.4*r)} dei danni e stordimento a chi è sulla sua strada.`},
   titano:{name:'Ira del titano',cost:50,cd:28,lvl:14,desc:r=>`Per 9 s diventi un gigante: +${pc(.4+.08*r)} danni, attacchi il 40% più veloci e 30% di danni subiti in meno.`},
-  folgore:{name:'Folgore',cost:22,cd:3.5,lvl:7,desc:r=>`Un fulmine salta fra ${4+Math.floor(r/2)} nemici, ognuno colpito per ${pc(1.5+.3*r)} dei danni.`},
+  folgore:{name:'Folgore',cost:22,cd:3.5,lvl:7,desc:r=>`Un fulmine salta fra ${4+Math.floor(r/2)} nemici, ognuno colpito per ${pc((1.5+.3*r)*MAGIA)} dei danni.`},
   egida:{name:'Egida arcana',cost:25,cd:16,lvl:10,desc:r=>`Per 10 s una barriera assorbe danni pari al ${pc(.3+.07*r)} della tua vita.`},
-  tempesta:{name:'Tempesta di fuoco',cost:55,cd:20,lvl:14,desc:r=>`Per 5 s piovono meteore sui nemici vicini, ognuna da ${pc(1.3+.25*r)} dei danni.`},
+  tempesta:{name:'Tempesta di fuoco',cost:55,cd:20,lvl:14,desc:r=>`Per 5 s piovono meteore sui nemici vicini, ognuna da ${pc((1.3+.25*r)*MAGIA)} dei danni.`},
   trappola:{name:'Trappola esplosiva',cost:18,cd:5,lvl:7,desc:r=>`Lasci a terra una carica che scoppia quando un nemico si avvicina: ${pc(2.4+.5*r)} dei danni.`},
   lupo:{name:'Lupo spettrale',cost:35,cd:22,lvl:10,desc:r=>`Per 16 s un lupo combatte con te; ogni morso infligge ${pc(.7+.15*r)} dei danni.`},
   freccione:{name:'Freccia del giudizio',cost:45,cd:11,lvl:14,desc:r=>`Una freccia enorme trapassa ogni cosa lungo la linea: ${pc(4+.8*r)} dei danni.`},
@@ -62,11 +68,11 @@ export const SKILLS={
   esecuzione:{name:'Esecuzione',cost:45,cd:13,lvl:14,desc:r=>`Un colpo mortale da ${pc(4.5+.9*r)} dei danni, più che doppio sotto il 40% di vita. Se uccide è subito pronta.`},
 };
 Object.assign(SKILLS,{
-  raccolto:{name:'Raccolto a mano',cost:26,cd:4,lvl:1,desc:r=>`Una martellata al suolo intorno a te: ${pc(1.5+.3*r)} dei danni e stordimento. Fatto con cura, si sente.`},
-  chiamata:{name:'Arrivo quando mi chiami',cost:18,cd:5.5,lvl:2,desc:r=>`Voli dritto sul nemico, intoccabile, e travolgi chi trovi: ${pc(1.8+.35*r)} dei danni.`},
+  raccolto:{name:'Raccolto a mano',cost:26,cd:4,lvl:1,desc:r=>`Una martellata al suolo intorno a te: ${pc(1.9+.36*r)} dei danni e stordimento. Fatto con cura, si sente.`},
+  chiamata:{name:'Arrivo quando mi chiami',cost:18,cd:5.5,lvl:2,desc:r=>`Voli dritto sul nemico, intoccabile, e travolgi chi trovi: ${pc(2.2+.42*r)} dei danni.`},
   duro:{name:'Più duro dell\'acciaio',cost:20,cd:14,lvl:4,desc:r=>`Magia sulla buccia: per 10 s assorbe danni pari al ${pc(.25+.05*r)} della tua vita e colpisci il ${pc(.15+.03*r)} più forte.`},
-  pomodori:{name:'Pioggia di pomodori',cost:40,cd:9,lvl:7,desc:r=>`Quattro pomodori piovono dal cielo come meteoriti e si spiaccicano: ${pc(.75+.14*r)} dei danni l'uno. Il quinto è gigante: ${pc(1.7+.32*r)} e stordimento.`},
-  salamoia:{name:'Salamoia gelida',cost:30,cd:8,lvl:10,desc:r=>`Un'onda di salamoia infligge ${pc(1.3+.28*r)} dei danni e congela per ${(1.8+.15*r).toFixed(1).replace('.',',')} s. Ogni colpo su chi è congelato fa Crunch! e vale il 50% in più.`},
+  pomodori:{name:'Pioggia di pomodori',cost:40,cd:9,lvl:7,desc:r=>`Quattro pomodori piovono dal cielo come meteoriti e si spiaccicano: ${pc(.95+.18*r)} dei danni l'uno. Il quinto è gigante: ${pc(2.1+.4*r)} e stordimento.`},
+  salamoia:{name:'Salamoia gelida',cost:30,cd:8,lvl:10,desc:r=>`Un'onda di salamoia infligge ${pc(1.6+.34*r)} dei danni e congela per ${(1.8+.15*r).toFixed(1).replace('.',',')} s. Ogni colpo su chi è congelato fa Crunch! e vale il 50% in più.`},
   misure:{name:'Le misure contano',cost:50,cd:28,lvl:14,desc:r=>`Per 9 s cresci a vista d'occhio: +${pc(.4+.08*r)} danni, attacchi il 40% più veloci e 30% di danni subiti in meno. Ogni martellata sprigiona un'onda magica.`},
 });
 // Gino, il peperoncino di Denni: portata, danno, ricarica, colpi, raggio dello scoppio
@@ -83,12 +89,16 @@ export const PROVA=false;
 // il bassotto del negromante cambia forma ogni 10 livelli: raggio di raccolta, morso, bersagli
 export const CANE=[
   {n:'Bassotto zombie',d:'Raccoglie il bottino.',r:11,m:0,k:0},
-  {n:'Bassotto rabbioso',d:'Raccoglie e morde i nemici.',r:12,m:.5,q:1.3,k:1},
+  {n:'Bassotto rabbioso',d:'Raccoglie e morde i nemici. Da qui in poi può cadere: si rialza dopo 30 secondi.',r:12,m:.5,q:1.3,k:1},
   {n:'Segugio dei cimiteri',d:'Corazza d\'ossa, morso più forte, fiuto più lungo.',r:14,m:.8,q:1.45,k:1},
   {n:'Cerbassotto',d:'Tre teste: morde tre nemici insieme.',r:15,m:.42,q:1.55,k:3},
   {n:'Bassotto infernale',d:'I morsi esplodono in fuoco verde e ti curano.',r:17,m:.45,q:1.65,k:3,f:1},
   {n:'Re dei bassotti',d:'Morsi regali e +25% all\'oro che raccoglie.',r:19,m:.55,q:1.75,k:3,f:1,o:1.25},
 ];
+// il bassotto che combatte: vita (quota di quella del padrone), danni subiti, secondi a terra, recupero al secondo se nessuno lo colpisce da 3 s
+// Sott'aceto, il dono di Denni: invece di morire si rialza con questa quota di vita, poi deve ricaricarsi (secondi)
+export const ACETO={vita:.5,cd:90};
+export const CANEV={vita:.8,danni:.2,ko:30,cura:.05};
 export const caneSt=l=>Math.min(5,Math.floor(l/10));
 export const fixSave=S=>{ // completa i salvataggi delle versioni precedenti
   while(S.skill.length<6)S.skill.push(1);S.slots??=[0,1,2,3];S.dif??=1;for(const i of[...S.bag,...Object.values(S.eq)])if(i?.q===4&&!i.mis)i.sk??=skBonus(S.cls);S.perg??=0;for(const i of[...S.bag,...Object.values(S.eq)])if(i?.name.startsWith('Arco'))i.name='Balestra'+i.name.slice(4);return S};
@@ -144,7 +154,7 @@ export const BIOMES=[
 export const ORO={p:.08,t:45};
 export const LAST=BIOMES.length*FLOORS,local=f=>(f-1)%FLOORS+1;
 export const biomeOf=f=>BIOMES[Math.floor((f-1)/FLOORS)%BIOMES.length];
-export const xpNeed=l=>Math.round(90*Math.pow(1.26,l-1));
+export const xpNeed=l=>Math.round(300*Math.pow(1.27,l-1));
 // la crescita rallenta dopo il decimo piano, come quella dell'eroe
 const dopo=(f,n)=>Math.max(0,f-n);
 export const hpScale=f=>1.2*Math.pow(1.25,Math.min(f,10)-1)*Math.pow(1.215,dopo(f,10))*(1+dopo(f,3)*.035);
@@ -157,6 +167,8 @@ export const orda=f=>1+Math.min(49,f-1)*.7/49;
 export const mischia=(f,cls)=>1/(1+(orda(f)-1)*({guerriero:.5,ladro:.75,denni:.5}[cls]||0));
 // probabilità di un oggetto epico, ovunque possa uscire
 export const EPICO=.01;
+// un oggetto ogni 100 è misterioso
+export const MISTERO=.01;
 // difficoltà: vita e danni dei nemici, poi premi (oro, esperienza, probabilità degli epici)
 export const DIFF=[
   {n:'Facile',c:'#7ed36a',hp:1,dmg:1,oro:1,xp:1,ep:.01,d:'Per godersi il viaggio.'},
@@ -164,14 +176,17 @@ export const DIFF=[
   {n:'Difficile',c:'#ff8a2b',hp:1.75,dmg:1.6,oro:1.35,xp:1.1,ep:.02,d:'Ogni piano va guadagnato.'},
   {n:'Epico',c:'#d873ff',hp:2.5,dmg:2.2,oro:1.6,xp:1.15,ep:.03,d:'Per chi non teme di cadere spesso.'}];
 // portale segreto: mostri 1 o 2 livelli sopra l'eroe, pochi oggetti (oggetti, leggendario del boss, epici: frazioni del normale), molto più oro
-export const PORTALE={liv:[1,2],hp:1.6,dmg:1.3,ogg:.6,leg:1,ep:.7,oro:3};
+export const PORTALE={liv:[1,2],hp:1.6,dmg:1.3,ogg:.6,leg:1,ep:.7,oro:3,xp:1.3};
+// nei primi piani il portale è più mite: la sua forza in più arriva tutta dal piano 12
+export const portK=(v,f)=>1+(v-1)*(.3+.7*clamp((f-3)/9,0,1));
 // a che profondità si trova di solito un eroe di quel livello: dà la forza vera dei mostri del portale
-const PASSO=[[1,1],[9,3],[14,6],[20,10],[29,18],[35,27],[42,36],[52,49]];
+const PASSO=[[1,1],[4,3],[9,6],[14,10],[23,20],[31,30],[39,40],[46,50]];
 export const pianoDi=l=>{let i=1;while(i<PASSO.length-1&&l>PASSO[i][0])i++;const[a,b]=PASSO[i-1],[c,d]=PASSO[i];return b+(l-a)*(d-b)/(c-a)};
 // i nemici si adattano all'eroe: [vita, danni, quanto resta della correzione al piano 50] contro chi vincerebbe troppo facilmente
-export const TARA={guerriero:[1.1,1.15,1],maga:[1,1.3,0],cacciatrice:[1.25,1.55,.6],negromante:[1.3,1.65,.7],ladro:[1,.92,1],denni:[1.1,1.4,0]};
+export const TARA={guerriero:[1.2,1.16,1],maga:[1.15,1.25,.5],cacciatrice:[1.25,1.42,.9],negromante:[1.2,1.45,.6],ladro:[.97,.92,2],denni:[1.15,1.25,1]};
 // moltiplicatore dei nemici, i=0 vita, i=1 danni. Gli ultimi piani sono già duri: da 25 a 50 l'aggiunta della difficoltà si dimezza
-export const sfida=(D,cls,f,i)=>{const t=clamp((f-25)/25,0,1),T=TARA[cls];return(1+(D[i?'dmg':'hp']-1)*(1-t*.5))*(1+(T[i]-1)*(1+(T[2]-1)*t))};
+// si sale di livello più piano: i nemici calano un po', di più negli ultimi piani
+export const sfida=(D,cls,f,i)=>{const t=clamp((f-25)/25,0,1),T=TARA[cls];return(.94-.24*clamp((f-20)/25,0,1))*(1+(D[i?'dmg':'hp']-1)*(1-t*.5))*(1+(T[i]-1)*(1+(T[2]-1)*t))};
 
 export const SLOTS={arma:'Arma',elmo:'Elmo',armatura:'Armatura',guanti:'Guanti',stivali:'Stivali',anello:'Anello',amuleto:'Amuleto'};
 export const RAR=[{n:'Comune',c:'#cfc8ba'},{n:'Magico',c:'#7fa2ff'},{n:'Raro',c:'#f2d454'},{n:'Leggendario',c:'#ff8a2b'},{n:'Epico',c:'#d873ff'}];
@@ -228,7 +243,14 @@ export const SKMAX=3,skBonus=cls=>[pick(CLASSES[cls].skills),ri(1,3)];
 export const FORGIA=5;
 // oggetto misterioso: il contenuto si decide quando Orsolo lo identifica
 // prezzi fissi di Orsolo
-export const PREZZI={pozione:200,fagotto:800,oblio:10000,fusione:1000};
+export const PREZZI={pozione:200,fagotto:800,oblio:10000,fusione:1000,mossa:15000};
+// potenziamento da Orsolo: prezzo di ogni passo da +1 a +5; ogni passo aggiunge UPK ai valori di partenza (tenuti in it.b0)
+export const UP=[2000,6000,15000,30000,60000],UPK=.05;
+export const upPrice=it=>it&&!it.mis?UP[it.up||0]:undefined;
+export const upVal=(it,u)=>{const o=it.b0||it,k=1+UPK*u,r={aff:{}};for(const n of['min','max','arm'])if(o[n])r[n]=Math.round(o[n]*k);for(const a in o.aff)r.aff[a]=Math.round(o.aff[a]*k);return r};
+export const potenzia=it=>{if(!upPrice(it))return false;it.b0??={min:it.min,max:it.max,arm:it.arm,aff:{...it.aff}};it.up=(it.up||0)+1;Object.assign(it,upVal(it,it.up));return true};
+// cambia la mossa di un epico con un'altra, sempre diversa; i gradi restano
+export const altraMossa=(it,cls)=>{it.sk=[pick(CLASSES[cls].skills.filter(k=>k!==it.sk[0])),it.sk[1]]};
 export const MIS='#8ff0d4',PERG=5000,rc=it=>it.mis?MIS:RAR[it.q].c;
 export const makeMis=ilvl=>({id:++uid,slot:pick(Object.keys(SLOTS)),q:3,mis:1,ilvl,aff:{},name:'Oggetto misterioso',val:Math.round((4+ilvl*3)*6)});
 export const reveal=(it,ilvl,cls,ep=EPICO)=>{const l=Math.max(it.ilvl,ilvl);return rnd()<ep?makeEpic(l,cls,pick(Object.keys(SETS)),it.slot):makeItem(l,cls,0,3,it.slot)};
