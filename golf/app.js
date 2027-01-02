@@ -47,7 +47,7 @@ function home() {
   const li = (c, i, act) => `<li><button class="x" data-do="${act}" data-i="${i}"><span>${esc(c.name)}${c.info ? `<small>${esc(c.info)}</small>` : c.routes ? `<small>${c.routes.reduce((s, r) => s + r.holes.length, 0)} buche, salvato sul telefono</small>` : ''}</span>${c.d != null ? `<span class="n">${(c.d / 1000).toFixed(c.d < 1e4 ? 1 : 0).replace('.', ',')} km</span>` : ''}</button>${c.routes ? `<button class="bad" data-do="delCourse" data-i="${i}" aria-label="Elimina ${esc(c.name)}">Elimina</button>` : ''}</li>`;
   page(head('Buca Libera', 'Distanze, segnapunti e statistiche. Senza abbonamento.',
     `<form class="row" id="find"><input class="x" id="q" type="search" placeholder="Nome del campo o città" aria-label="Nome del campo o città" value="${esc(q)}"><button>Cerca</button></form><div class="row"><button class="go x" data-do="near">Campi vicino a me</button></div>`, false) + `<div class="body">
-    ${round ? `<button class="resume" data-do="resume"><b>Riprendi il giro</b>${esc(round.name)}, buca ${round.holes[round.cur].n}</button>` : ''}
+    ${round ? `<button class="resume" data-do="resume"><b>Riprendi il giro</b>${esc(round.name)}, buca ${num(round.holes[round.cur])}</button>` : ''}
     ${busy ? `<p class="note" role="status">${esc(busy)}</p>` : ''}
     ${found ? `<h2>Campi trovati</h2>${found.length ? `<ul class="list">${found.map((c, i) => li(c, i, 'openFound')).join('')}</ul>` : '<p>Nessun campo trovato.</p>'}<button class="txt" data-do="create">Il campo non c’è? Segnalo a mano</button>` : ''}
     <h2>I miei campi</h2>${courses.length ? `<ul class="list">${courses.map((c, i) => li(c, i, 'openSaved')).join('')}</ul>` : '<p class="soft">I campi che apri restano qui e funzionano anche senza internet.</p>'}
@@ -76,6 +76,8 @@ const PARTS = { a: ['Buche 1–9', [0]], b: ['Buche 10–18', [1]], c: ['Buche 1
 const partsOf = h => h.length <= 9 ? [] : Object.keys(PARTS).filter(k => h.length >= 27 || k === 'a' || k === 'b');
 // Score ufficiale del giro scelto: ordine delle buche per difficolta' e valori dei tee.
 const cardOf = () => S.c.routes[S.r].cards?.[S.part];
+// Nei campi da 27 buche si numera come sullo score: dalla 1 in ordine di gioco.
+const num = h => h.d ?? h.n;
 const part = () => {
   const h = S.c.routes[S.r].holes, p = PARTS[S.part], si = cardOf()?.si;
   const hs = p ? p[1].flatMap(i => h.filter(x => Math.ceil(x.n / 9) === i + 1)) : h;
@@ -110,7 +112,7 @@ function setup() {
    <h2>Dati del campo</h2>
    ${tees.length ? `<div class="scroll"><table><tr><th>Tee</th><th>Course rating</th><th>Slope</th></tr>${tees.map(t => `<tr><td>${esc(t.name)} ${t.sex === 'F' ? 'donne' : 'uomini'}</td><td>${String(t.cr).replace('.', ',')}</td><td>${t.slope}</td></tr>`).join('')}</table></div>` : `<div class="row"><label>Course rating<input data-r="cr" inputmode="decimal" value="${esc(rt.cr ? String(rt.cr).replace('.', ',') : '')}" placeholder="es. 71,2"></label><label>Slope<input data-r="slope" inputmode="numeric" value="${esc(rt.slope || '')}" placeholder="es. 128"></label></div>
    <p class="soft">Li trovi sullo score, per i tee da cui giochi. Senza, uso il tuo HCP index così com’è.</p>`}${rt.src ? `<p class="soft">Score da ${esc(rt.src)}. Se il circolo lo ha cambiato, correggi qui sotto.</p>` : ''}
-   <div class="holes"><span class="soft">Buca</span><span class="soft">Par</span><span class="soft">HCP</span><span class="soft">Metri</span>${hs.map(h => [h, rt.holes.findIndex(x => x.n === h.n)]).map(([h, i]) => `<b>${h.n}</b><select data-h="${i}" data-f="par" aria-label="Par buca ${h.n}">${[3, 4, 5, 6].map(p => `<option ${p === h.par ? 'selected' : ''}>${p}</option>`).join('')}</select><input data-h="${i}" data-f="si" inputmode="numeric" aria-label="HCP buca ${h.n}" value="${h.si}"><span>${h.line ? Math.round(G.length(h.line)) : '–'}</span>`).join('')}</div>
+   <div class="holes"><span class="soft">Buca</span><span class="soft">Par</span><span class="soft">HCP</span><span class="soft">Metri</span>${hs.map((h, j) => [h, rt.holes.findIndex(x => x.n === h.n), j]).map(([h, i, j]) => `<b>${rt.holes.length === 27 ? j + 1 : h.n}</b><select data-h="${i}" data-f="par" aria-label="Par buca ${h.n}">${[3, 4, 5, 6].map(p => `<option ${p === h.par ? 'selected' : ''}>${p}</option>`).join('')}</select><input data-h="${i}" data-f="si" inputmode="numeric" aria-label="HCP buca ${h.n}" value="${h.si}"><span>${h.line ? Math.round(G.length(h.line)) : '–'}</span>`).join('')}</div>
    ${!okSi || guess ? '<button data-do="confirmCard" style="margin-top:14px">I dati sono corretti</button>' : ''}
   </div>`);
 }
@@ -163,8 +165,8 @@ function totals(r, pl) {
 const rel = v => v ? (v > 0 ? '+' : '−') + Math.abs(v) : 'par';
 
 function card(r, live) {
-  const cell = (pl, i) => { const s = r.score[pl][i].s, h = r.holes[i], v = s ?? '·', c = s !== 'X' && s != null && s < h.par ? 'u' : ''; return live ? `<button class="${c}" data-do="score" data-i="${i}" data-pl="${pl}" aria-label="Buca ${h.n}, ${esc(r.players[pl].name)}: ${v}">${v}</button>` : `<span class="${c}">${v}</span>`; };
-  return `<div class="scroll"><table><thead><tr><th>Buca</th><th>Par</th><th>HCP</th>${r.players.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${r.holes.map((h, i) => `<tr><td><b>${h.n}</b></td><td>${h.par}</td><td>${h.si}</td>${r.players.map((_, pl) => `<td>${cell(pl, i)}</td>`).join('')}</tr>`).join('')}
+  const cell = (pl, i) => { const s = r.score[pl][i].s, h = r.holes[i], v = s ?? '·', c = s !== 'X' && s != null && s < h.par ? 'u' : ''; return live ? `<button class="${c}" data-do="score" data-i="${i}" data-pl="${pl}" aria-label="Buca ${num(h)}, ${esc(r.players[pl].name)}: ${v}">${v}</button>` : `<span class="${c}">${v}</span>`; };
+  return `<div class="scroll"><table><thead><tr><th>Buca</th><th>Par</th><th>HCP</th>${r.players.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${r.holes.map((h, i) => `<tr><td><b>${num(h)}</b></td><td>${h.par}</td><td>${h.si}</td>${r.players.map((_, pl) => `<td>${cell(pl, i)}</td>`).join('')}</tr>`).join('')}
   <tr class="sum"><td colspan="3">Colpi</td>${r.players.map((_, p) => { const t = totals(r, p); return `<td>${t.g} (${rel(t.rel)})</td>`; }).join('')}</tr><tr class="sum"><td colspan="3">Stableford</td>${r.players.map((_, p) => `<td>${totals(r, p).pts}</td>`).join('')}</tr></tbody></table></div>
   ${r.score.some(x => x.some(s => s.s === 'X')) ? '<p class="soft">X è una buca non finita: nel totale vale un doppio bogey netto.</p>' : ''}`;
 }
@@ -272,7 +274,7 @@ const best = m => cfg.clubs.length ? cfg.clubs.reduce((a, b) => Math.abs(b[1] - 
 
 function bars() {
   const h = hole(), i = round.cur, sc = round.score[0][i], n = round.shots[i].length, t = totals(round, 0);
-  $('#top').innerHTML = `<button data-do="prev" aria-label="Buca precedente" ${i ? '' : 'disabled'}>‹</button><button class="mid" data-do="card" aria-label="Buca ${h.n}, apri lo score"><span class="n">${h.n}</span><span>Par ${h.par}, HCP ${h.si}<br>${t.done ? `${rel(t.rel)}, ${t.pts} punti` : 'Tocca per lo score'}</span></button><button data-do="next" aria-label="Buca successiva" ${i < round.holes.length - 1 ? '' : 'disabled'}>›</button>`;
+  $('#top').innerHTML = `<button data-do="prev" aria-label="Buca precedente" ${i ? '' : 'disabled'}>‹</button><button class="mid" data-do="card" aria-label="Buca ${num(h)}, apri lo score"><span class="n">${num(h)}</span><span>Par ${h.par}, HCP ${h.si}<br>${t.done ? `${rel(t.rel)}, ${t.pts} punti` : 'Tocca per lo score'}</span></button><button data-do="next" aria-label="Buca successiva" ${i < round.holes.length - 1 ? '' : 'disabled'}>›</button>`;
   $('#bar').innerHTML = `<button data-do="shot">Segna colpo<small>${n ? n + (n === 1 ? ' segnato' : ' segnati') : 'da dove tiri'}</small></button><button class="go" data-do="score" data-i="${i}" data-pl="0">Punteggio<small>${sc.s != null ? sc.s + (sc.p != null ? ', putt ' + sc.p : '') : 'da inserire'}</small></button><button data-do="card">Score</button><button data-do="menu" aria-label="Altre opzioni" style="font-size:24px">⋯</button>`;
 }
 
@@ -280,7 +282,7 @@ function draw() {
   if (!P) return;
   const h = hole(), w = where(), ed = P.edit, hint = $('#hint');
   hint.hidden = !ed;
-  if (ed) hint.innerHTML = `Buca ${h.n}: tocca sulla mappa ${ed.step === 'tee' ? 'il punto di partenza (tee)' : 'il centro del green'}. <button data-do="stopEdit" style="margin-top:8px">${h.line ? 'Annulla' : 'Più tardi'}</button>`;
+  if (ed) hint.innerHTML = `Buca ${num(h)}: tocca sulla mappa ${ed.step === 'tee' ? 'il punto di partenza (tee)' : 'il centro del green'}. <button data-do="stopEdit" style="margin-top:8px">${h.line ? 'Annulla' : 'Più tardi'}</button>`;
   const mk = [], ln = [], y = $('#yards'), gf = h.g >= 0 ? round.feats[h.g] : null;
   if (P.green && gf?.s) {
     const c = G.centroid(gf.r), pin = round.pins[round.cur] || c, from = h.line.at(-2);
@@ -298,7 +300,7 @@ function draw() {
     if (P.aim && w.live && !P.set && G.dist(w.at, P.aim) > G.dist(w.at, end)) P.aim = null;
     const flag = pin || end, dF = G.dist(w.at, flag), main = pin ? dF : g.center, tgt = P.aim || flag, dT = G.dist(w.at, tgt), e0 = G.elev(round.q, w.at), e1 = G.elev(round.q, tgt), up = e0 == null || e1 == null ? 0 : e1 - e0, club = best(dT + up);
     y.innerHTML = `<span class="src">${pin ? 'Alla bandiera' : 'Centro green'}, ${unit()}</span><span class="n">${D(main)}</span>${ring ? `<div>Fondo <b>${D(g.back)}</b></div>${pin ? `<div>Centro <b>${D(g.center)}</b></div>` : ''}<div>Inizio <b>${g.on ? 'sul green' : D(g.front)}</b></div>` : ''}${club && main > 25 ? `<div><span>${P.aim ? 'Al mirino' : 'Bastone'}</span></div><strong>${esc(club[0])}</strong>` : ''}
-     ${Math.abs(up) >= 2 && dT > 40 ? `<span class="src">${up > 0 ? 'In salita' : 'In discesa'} ${Math.abs(Math.round(up))} m: ${P.aim ? 'il mirino ' : ''}gioca <b>${D(dT + up)}</b></span>` : ''}${gf?.t && !gf.s ? `<span class="src">Green, probabile: ${slopeInfo([[0, 0, ...gf.t]], G.bearing(h.line.at(-2), h.line.at(-1))).toLowerCase().replace(', in media', ', circa')}</span>` : ''}${windText(w.at, tgt)}${gf?.s ? '<button data-do="slopes">Pendenze green</button>' : ''}<span class="src ${w.live ? (gps.acc > 15 ? 'warn' : '') : 'warn'}">${w.live ? `GPS ±${Math.round(gps.acc)} m` : gpsErr || (gps ? 'Lontano dalla buca:' : 'Senza GPS:') + (P.pre ? ' misuro dal punto scelto' : ' misuro dal tee')}</span>`;
+     ${Math.abs(up) >= 2 && dT > 40 ? `<span class="src">${up > 0 ? 'In salita' : 'In discesa'} ${Math.abs(Math.round(up))} m: ${P.aim ? 'il mirino ' : ''}gioca <b>${D(dT + up)}</b></span>` : ''}${gf?.est ? '<span class="src">Green stimato: coperto dall’ombra nella foto. Controllalo sul campo.</span>' : ''}${gf?.t && !gf.s ? `<span class="src">Green, probabile: ${slopeInfo([[0, 0, ...gf.t]], G.bearing(h.line.at(-2), h.line.at(-1))).toLowerCase().replace(', in media', ', circa')}</span>` : ''}${windText(w.at, tgt)}${gf?.s ? '<button data-do="slopes">Pendenze green</button>' : ''}<span class="src ${w.live ? (gps.acc > 15 ? 'warn' : '') : 'warn'}">${w.live ? `GPS ±${Math.round(gps.acc)} m` : gpsErr || (gps ? 'Lontano dalla buca:' : 'Senza GPS:') + (P.pre ? ' misuro dal punto scelto' : ' misuro dal tee')}</span>`;
     const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     if (P.aim) {
       ln.push(['#ffffff', [w.at, P.aim, flag]]);
@@ -326,7 +328,7 @@ function tap(p) {
   // Riporta la correzione anche nel campo salvato.
   const c = courses.find(x => x.id === round.course), ch = c?.routes[round.route]?.holes.find(x => x.n === h.n);
   if (ch) { ch.line = clone(h.line); ch.g = h.g; saveCourses(); }
-  goHole(round.cur); toast('Buca ' + h.n + ' salvata.');
+  goHole(round.cur); toast('Buca ' + num(h) + ' salvata.');
 }
 
 // ---- Pannelli ----
@@ -339,7 +341,7 @@ function scoreSheet() {
   const { i, pl } = sc, h = round.holes[i], x = round.score[pl][i], rec = recOf(round, pl)[i], n = round.shots[i].length;
   const b = (f, v, l, c = '') => `<button class="${c}" data-do="set" data-f="${f}" data-v="${v}" aria-pressed="${String(x[f]) === String(v)}">${l}</button>`;
   const nm = { [-3]: 'albatross', [-2]: 'eagle', [-1]: 'birdie', 0: 'par', 1: 'bogey', 2: 'doppio' };
-  sheet(`<h2>Buca ${h.n}, par ${h.par}</h2>
+  sheet(`<h2>Buca ${num(h)}, par ${h.par}</h2>
    ${round.players.length > 1 ? `<div class="grid four">${round.players.map((p, k) => `<button style="font:600 15px Barlow" data-do="score" data-i="${i}" data-pl="${k}" aria-pressed="${k === pl}">${esc(p.name)}</button>`).join('')}</div>` : ''}
    <p class="soft">${rec > 0 ? `Colpi ricevuti: ${rec}. ` : rec < 0 ? `Colpi restituiti: ${-rec}. ` : ''}${x.s != null ? `Punti Stableford: ${G.points(x.s, h.par, rec)}.` : ''}${!pl && n ? ` Hai segnato ${n} ${n === 1 ? 'colpo' : 'colpi'} col GPS.` : ''}</p>
    <b>Colpi totali</b><div class="grid">${Array.from({ length: 14 }, (_, k) => b('s', k + 1, `${k + 1}<small>${k + 1 === 1 && h.par === 3 ? 'buca in uno' : k ? nm[k + 1 - h.par] || '' : ''}</small>`, k + 1 === h.par ? 'par' : '')).join('')}${b('s', 'X', 'X<small>non finita</small>')}</div>
@@ -388,7 +390,7 @@ const DO = {
   confirmCard: () => { const r = S.c.routes[S.r]; if (new Set(r.holes.map(h => h.si)).size < r.holes.length) return toast('Due buche hanno lo stesso HCP: controlla la colonna.'); delete r.guessSi; r.holes.forEach(h => delete h.guessPar); keep(S.c); setup(); },
   start: () => {
     if (round && !confirm(`Hai un giro in corso a ${round.name}. Lo abbandono e ne inizio uno nuovo?`)) return;
-    const c = S.c, hs = clone(part()), par = hs.reduce((s, h) => s + h.par, 0);
+    const c = S.c, hs = clone(part()).map((h, i) => S.c.routes[S.r].holes.length === 27 ? { ...h, d: i + 1 } : h), par = hs.reduce((s, h) => s + h.par, 0);
     const ps = [cfg, ...cfg.mates].map(p => ({ name: p.name, ch: rate(p, par, hs.length) }));
     round = { course: c.id, route: S.r, name: c.name, at: c.at, demo: !!c.demo, date: Date.now(), cur: 0, holes: hs, feats: c.feats, q: c.q, pins: {}, players: ps, score: ps.map(() => hs.map(blankScore)), shots: hs.map(() => []) };
     saveRound(); enter();

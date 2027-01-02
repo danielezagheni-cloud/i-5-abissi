@@ -14,3 +14,7 @@ Dati: © collaboratori di OpenStreetMap (ODbL), ricerca Nominatim, immagini Esri
 ## Score dei campi
 
 `score.json` contiene par, HCP delle buche, course rating e slope di alcuni campi, con la fonte. `python3 punteggi.py` li applica a `campi/`: va lanciato per ultimo, dopo `build-campi.mjs`, `pendenze.py` e `quote.py`. Quando i dati cambiano aumentare `V` nello script: l'app propone di aggiornare la copia salvata sul telefono.
+
+## Buche disegnate da noi
+
+`tracciati.json` contiene le buche tracciate sulle foto satellitari, con il numero ricavato dalle mappe dei circoli e le distanze confrontate con gli score: Rovedine (campionato ed executive), Molinetto, Zoate, Tolcinasco Rosso, Arzaga Gary Player e l'executive di Chervò. Le applica `punteggi.py`. I green con `est` sono stimati perché in ombra o poco visibili nella foto.
